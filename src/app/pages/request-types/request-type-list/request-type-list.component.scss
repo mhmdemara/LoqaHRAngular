@@ -1,0 +1,61 @@
+$primary-Color: var(--brand-primary);
+
+.add {
+  text-align: end;
+}
+
+.title-col {
+  margin-top: 0px;
+}
+
+.title {
+  font-size: 2rem;
+  color: $primary-Color;
+}
+
+.actions {
+  display: flex;
+  flex-direction: row;
+}
+
+.icon-verified {
+  color: var(--brand-success);
+}
+
+.icon-canceled {
+  background-color: var(--brand-danger);
+}
+
+.img-action {
+  width: 40px;
+  height: 40px;
+  border-radius: 10%;
+  cursor: pointer;
+}
+
+.filter-header {
+  background-color: $primary-Color;
+  border-radius: 5px 5px 0px 0px;
+
+  * {
+    color: white;
+  }
+}
+
+.actions-img {
+  width: 30px;
+  height: 30px;
+}
+
+.search-field {
+  margin-top: 16px;
+}
+
+.icon-yes {
+  color: var(--brand-success);
+}
+
+.icon-no {
+  color: var(--brand-danger);
+  opacity: 0.6;
+}

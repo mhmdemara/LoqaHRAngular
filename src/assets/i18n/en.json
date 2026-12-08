@@ -649,6 +649,48 @@
       "to": "To"
     }
   },
+  "requestTypes": {
+    "NO.": "NO.",
+    "addTitle": "Add {{type}}",
+    "editTitle": "Edit {{type}}",
+    "singular": {
+      "leave": "leave type",
+      "travel": "travel type",
+      "training": "training type",
+      "resignation": "resignation type",
+      "loan": "loan type",
+      "expense": "expense type"
+    },
+    "confirmDelete": "Delete \"{{name}}\"? Types already used in requests can't be deleted.",
+    "fields": {
+      "name": "Name",
+      "travelTo": "Travel destination",
+      "travelToERPCode": "ERP code",
+      "erpCode": "ERP code",
+      "days": "Days",
+      "payEvery": "Every (years)",
+      "takeAfter": "Available after (days)",
+      "gender": "Gender",
+      "isImgRequired": "Attachment required",
+      "workingDaysOnly": "Working days only",
+      "dependsOnWorkingDays": "Depends on working days"
+    },
+    "hints": {
+      "payEvery": "How often the balance is granted, in years (0 = once).",
+      "takeAfter": "Days of service before the employee can request it."
+    },
+    "gender": {
+      "All": "All",
+      "Male": "Male",
+      "Female": "Female"
+    },
+    "errors": {
+      "duplicate": "This name already exists.",
+      "range": "Enter a value from {{min}} to {{max}}.",
+      "wholeNumber": "Enter a whole number.",
+      "deleteFailed": "Couldn't delete this type."
+    }
+  },
   "permissionType": {
     "list": {
       "NO.": "NO.",
@@ -1120,6 +1162,12 @@
       "basicSettings": "General",
       "shifts": "Shifts",
       "permissionTypes": "Permission types",
+      "leaveTypes": "Leave types",
+      "travelTypes": "Travel types",
+      "trainingTypes": "Training types",
+      "resignationTypes": "Resignation types",
+      "loanTypes": "Loan types",
+      "expenseTypes": "Expense types",
       "branches": "Branches",
       "dashboardSettings": "Dashboard",
       "mobileAppSettings": "Mobile app",

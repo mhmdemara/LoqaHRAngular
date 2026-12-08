@@ -1,0 +1,55 @@
+<form [formGroup]="form" [dir]="(directionService.dir$ | async)" (ngSubmit)="submit()">
+  <div class="dialog-head" mat-dialog-title>
+    <span>{{ (isCreateMode() ? 'requestTypes.addTitle' : 'requestTypes.editTitle') | translate:{ type: (('requestTypes.singular.' + def.key) | translate) } }}</span>
+    <button class="text-secondary" mat-dialog-close mat-icon-button type="button">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+
+  <mat-divider class="-mx-6 text-border"></mat-divider>
+
+  <mat-dialog-content>
+    <div class="row">
+      <ng-container *ngFor="let f of def.fields">
+
+        <!-- text / number -->
+        <mat-form-field *ngIf="f.kind === 'text' || f.kind === 'number'" appearance="outline" subscriptSizing="dynamic"
+          [class]="f.key === def.nameKey ? 'col-12' : 'col-md-6'">
+          <mat-label>{{ ('requestTypes.fields.' + f.key) | translate }}</mat-label>
+          <input matInput [formControlName]="f.key" [type]="f.kind === 'number' ? 'number' : 'text'"
+            [required]="!!f.required" [attr.maxlength]="f.maxLength || null"
+            [attr.min]="f.min ?? null" [attr.max]="f.max ?? null" [attr.step]="f.kind === 'number' ? 1 : null">
+          <mat-hint *ngIf="f.hint">{{ ('requestTypes.hints.' + f.key) | translate }}</mat-hint>
+          <mat-hint align="end" *ngIf="f.maxLength && f.kind === 'text'">
+            {{ form.get(f.key)?.value?.length || 0 }} / {{ f.maxLength }}
+          </mat-hint>
+          <mat-error *ngIf="error(f) as e">{{ e.key | translate:e.params }}</mat-error>
+        </mat-form-field>
+
+        <!-- select -->
+        <mat-form-field *ngIf="f.kind === 'select'" appearance="outline" subscriptSizing="dynamic" class="col-md-6">
+          <mat-label>{{ ('requestTypes.fields.' + f.key) | translate }}</mat-label>
+          <mat-select [formControlName]="f.key" [required]="!!f.required">
+            <mat-option *ngFor="let o of f.options" [value]="o.value">{{ o.label | translate }}</mat-option>
+          </mat-select>
+          <mat-error *ngIf="error(f) as e">{{ e.key | translate:e.params }}</mat-error>
+        </mat-form-field>
+
+        <!-- checkbox -->
+        <div *ngIf="f.kind === 'checkbox'" class="col-md-6 check-cell">
+          <mat-checkbox [formControlName]="f.key" color="primary">
+            {{ ('requestTypes.fields.' + f.key) | translate }}
+          </mat-checkbox>
+        </div>
+
+      </ng-container>
+    </div>
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button mat-button mat-dialog-close type="button">{{'actions.cancel' | translate}}</button>
+    <button mat-raised-button type="submit" color="primary" [disabled]="form.invalid || saving">
+      {{ (isCreateMode() ? 'actions.create' : 'actions.update') | translate }}
+    </button>
+  </mat-dialog-actions>
+</form>

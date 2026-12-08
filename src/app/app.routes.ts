@@ -59,6 +59,13 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'request-types',
+        loadChildren: () =>
+          import('./pages/request-types/request-types.module').then(
+            (m) => m.RequestTypesModule
+          ),
+      },
+      {
         path: 'permissions',
         loadChildren: () =>
           import('./pages/permissions/permissions.module').then(
