@@ -66,6 +66,10 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'shifts',
+        loadChildren: () => import('./pages/shifts/shifts.module').then((m) => m.ShiftsModule),
+      },
+      {
         path: 'timesheet',
         loadChildren: () =>
           import('./pages/timesheet/timesheet.module').then((m) => m.TimesheetModule),
