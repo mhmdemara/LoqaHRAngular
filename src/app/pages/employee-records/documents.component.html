@@ -1,0 +1,120 @@
+<app-page-header></app-page-header>
+
+<mat-card class="cardWithShadow theme-card">
+  <mat-card-content>
+    <div class="tiles">
+      <div class="tile"><span class="v">{{ summary.total }}</span><span class="l">{{ 'records.docs.total' | translate }}</span></div>
+      <button type="button" class="tile t-danger clickable" [class.on]="state === 'Expired'" (click)="filterState('Expired')">
+        <span class="v">{{ summary.expired }}</span><span class="l">{{ 'records.state.Expired' | translate }}</span>
+      </button>
+      <button type="button" class="tile t-warning clickable" [class.on]="state === 'ExpiringSoon'" (click)="filterState('ExpiringSoon')">
+        <span class="v">{{ summary.expiringSoon }}</span><span class="l">{{ 'records.state.ExpiringSoon' | translate }}</span>
+      </button>
+      <button type="button" class="tile t-info clickable" (click)="tab = 1">
+        <span class="v">{{ summary.employeesMissingMandatory }}</span><span class="l">{{ 'records.docs.missingTile' | translate }}</span>
+      </button>
+    </div>
+
+    <mat-tab-group [(selectedIndex)]="tab" animationDuration="0ms">
+      <mat-tab [label]="'records.docs.tabAll' | translate">
+        <div class="rec-toolbar">
+          <mat-form-field appearance="outline" subscriptSizing="dynamic" class="f-md">
+            <mat-label>{{ 'records.docs.type' | translate }}</mat-label>
+            <mat-select [(ngModel)]="typeId" (selectionChange)="load()">
+              <mat-option [value]="null">{{ 'timesheet.all' | translate }}</mat-option>
+              <mat-option *ngFor="let t of types" [value]="t.id">{{ t.name }}</mat-option>
+            </mat-select>
+          </mat-form-field>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic" class="f-md">
+            <mat-label>{{ 'records.status' | translate }}</mat-label>
+            <mat-select [(ngModel)]="state" (selectionChange)="load()">
+              <mat-option value="">{{ 'timesheet.all' | translate }}</mat-option>
+              <mat-option *ngFor="let s of states" [value]="s">{{ ('records.state.' + s) | translate }}</mat-option>
+            </mat-select>
+          </mat-form-field>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic" class="f-lg">
+            <mat-label>{{ 'records.searchHint' | translate }}</mat-label>
+            <mat-icon matPrefix>search</mat-icon>
+            <input matInput [(ngModel)]="search" (keyup.enter)="load()" />
+          </mat-form-field>
+          <span class="spacer"></span>
+          <button mat-flat-button color="primary" type="button" (click)="edit()"><mat-icon>add</mat-icon>{{ 'records.docs.add' | translate }}</button>
+        </div>
+        <mat-progress-bar mode="indeterminate" *ngIf="loading"></mat-progress-bar>
+
+        <div class="table-responsive">
+          <table mat-table [dataSource]="rows" class="w-100" [hidden]="!rows.length">
+            <ng-container matColumnDef="worker">
+              <th mat-header-cell *matHeaderCellDef>{{ 'records.employee' | translate }}</th>
+              <td mat-cell *matCellDef="let d"><div class="worker">{{ d.workerName }}</div><small class="muted-text">{{ d.workerCode }}</small></td>
+            </ng-container>
+            <ng-container matColumnDef="type">
+              <th mat-header-cell *matHeaderCellDef>{{ 'records.docs.type' | translate }}</th>
+              <td mat-cell *matCellDef="let d">{{ d.documentTypeName }}</td>
+            </ng-container>
+            <ng-container matColumnDef="number">
+              <th mat-header-cell *matHeaderCellDef>{{ 'records.docs.number' | translate }}</th>
+              <td mat-cell *matCellDef="let d" dir="ltr" class="num">{{ d.number || '—' }}</td>
+            </ng-container>
+            <ng-container matColumnDef="issue">
+              <th mat-header-cell *matHeaderCellDef>{{ 'records.docs.issueDate' | translate }}</th>
+              <td mat-cell *matCellDef="let d" dir="ltr" class="num">{{ (d.issueDate | date: 'dd/MM/yyyy') || '—' }}</td>
+            </ng-container>
+            <ng-container matColumnDef="expiry">
+              <th mat-header-cell *matHeaderCellDef>{{ 'records.docs.expiryDate' | translate }}</th>
+              <td mat-cell *matCellDef="let d" class="num">
+                <span dir="ltr">{{ (d.expiryDate | date: 'dd/MM/yyyy') || '—' }}</span>
+                <small class="muted-text d-block" *ngIf="d.daysLeft != null && d.daysLeft >= 0">{{ 'records.daysLeft' | translate: { n: d.daysLeft } }}</small>
+                <small class="danger-text d-block" *ngIf="d.daysLeft != null && d.daysLeft < 0">{{ 'records.daysAgo' | translate: { n: -d.daysLeft } }}</small>
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="state">
+              <th mat-header-cell *matHeaderCellDef>{{ 'records.status' | translate }}</th>
+              <td mat-cell *matCellDef="let d"><span class="st" [ngClass]="'s-' + d.state">{{ ('records.state.' + d.state) | translate }}</span></td>
+            </ng-container>
+            <ng-container matColumnDef="file">
+              <th mat-header-cell *matHeaderCellDef>{{ 'records.file' | translate }}</th>
+              <td mat-cell *matCellDef="let d">
+                <button mat-icon-button type="button" *ngIf="d.fileId" (click)="download(d)" [matTooltip]="d.fileName"><mat-icon>download</mat-icon></button>
+                <span class="muted-text" *ngIf="!d.fileId">—</span>
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="actions">
+              <th mat-header-cell *matHeaderCellDef></th>
+              <td mat-cell *matCellDef="let d" class="nowrap">
+                <button mat-icon-button type="button" (click)="edit(d)" [matTooltip]="'actions.edit' | translate"><mat-icon>edit</mat-icon></button>
+                <button mat-icon-button type="button" (click)="remove(d)" [matTooltip]="'actions.delete' | translate"><mat-icon>delete</mat-icon></button>
+              </td>
+            </ng-container>
+            <tr mat-header-row *matHeaderRowDef="cols"></tr>
+            <tr mat-row *matRowDef="let r; columns: cols" [class.row-danger]="r.state === 'Expired'"></tr>
+          </table>
+        </div>
+        <div class="empty" *ngIf="!loading && !rows.length">{{ 'records.docs.empty' | translate }}</div>
+      </mat-tab>
+
+      <mat-tab>
+        <ng-template mat-tab-label>
+          {{ 'records.docs.tabMissing' | translate }}
+          <span class="tab-count" *ngIf="missing.length">{{ missing.length }}</span>
+        </ng-template>
+        <div class="ess-note m-t-12 m-b-12">{{ 'records.docs.missingNote' | translate }}</div>
+        <div class="table-responsive" *ngIf="missing.length; else noMissing">
+          <table mat-table [dataSource]="missing" class="w-100">
+            <ng-container matColumnDef="worker">
+              <th mat-header-cell *matHeaderCellDef>{{ 'records.employee' | translate }}</th>
+              <td mat-cell *matCellDef="let m"><div class="worker">{{ m.workerName }}</div><small class="muted-text">{{ m.workerCode }}<ng-container *ngIf="m.departmentCode"> · {{ m.departmentCode }}</ng-container></small></td>
+            </ng-container>
+            <ng-container matColumnDef="missing">
+              <th mat-header-cell *matHeaderCellDef>{{ 'records.docs.missingDocs' | translate }}</th>
+              <td mat-cell *matCellDef="let m"><span class="ess-chip danger" *ngFor="let x of m.missing">{{ x }}</span></td>
+            </ng-container>
+            <tr mat-header-row *matHeaderRowDef="['worker', 'missing']"></tr>
+            <tr mat-row *matRowDef="let r; columns: ['worker', 'missing']"></tr>
+          </table>
+        </div>
+        <ng-template #noMissing><div class="empty">{{ 'records.docs.noMissing' | translate }}</div></ng-template>
+      </mat-tab>
+    </mat-tab-group>
+  </mat-card-content>
+</mat-card>
