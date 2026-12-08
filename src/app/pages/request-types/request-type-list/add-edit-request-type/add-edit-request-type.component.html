@@ -10,13 +10,13 @@
 
   <mat-dialog-content>
     <div class="row">
-      <ng-container *ngFor="let f of def.fields">
+      <ng-container *ngFor="let f of fields">
 
-        <!-- text / number -->
-        <mat-form-field *ngIf="f.kind === 'text' || f.kind === 'number'" appearance="outline" subscriptSizing="dynamic"
+        <!-- text / number / date -->
+        <mat-form-field *ngIf="f.kind === 'text' || f.kind === 'number' || f.kind === 'date'" appearance="outline" subscriptSizing="dynamic"
           [class]="f.key === def.nameKey ? 'col-12' : 'col-md-6'">
           <mat-label>{{ ('requestTypes.fields.' + f.key) | translate }}</mat-label>
-          <input matInput [formControlName]="f.key" [type]="f.kind === 'number' ? 'number' : 'text'"
+          <input matInput [formControlName]="f.key" [type]="f.kind === 'number' ? 'number' : f.kind === 'date' ? 'date' : 'text'"
             [required]="!!f.required" [attr.maxlength]="f.maxLength || null"
             [attr.min]="f.min ?? null" [attr.max]="f.max ?? null" [attr.step]="f.kind === 'number' ? 1 : null">
           <mat-hint *ngIf="f.hint">{{ ('requestTypes.hints.' + f.key) | translate }}</mat-hint>
@@ -30,7 +30,8 @@
         <mat-form-field *ngIf="f.kind === 'select'" appearance="outline" subscriptSizing="dynamic" class="col-md-6">
           <mat-label>{{ ('requestTypes.fields.' + f.key) | translate }}</mat-label>
           <mat-select [formControlName]="f.key" [required]="!!f.required">
-            <mat-option *ngFor="let o of f.options" [value]="o.value">{{ o.label | translate }}</mat-option>
+            <mat-option *ngIf="!f.required" [value]="null">—</mat-option>
+            <mat-option *ngFor="let o of optionsOf(f)" [value]="o.value">{{ o.label | translate }}</mat-option>
           </mat-select>
           <mat-error *ngIf="error(f) as e">{{ e.key | translate:e.params }}</mat-error>
         </mat-form-field>

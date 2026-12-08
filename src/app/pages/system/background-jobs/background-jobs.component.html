@@ -1,0 +1,153 @@
+<app-page-header></app-page-header>
+
+<!-- queue health -->
+<div class="stats" *ngIf="stats">
+  <button type="button" class="stat" [class.active]="status === ''" (click)="filterBy('')">
+    <span class="num">{{ stats.pending + stats.scheduled + stats.processing }}</span>
+    <span class="lbl">{{ 'jobs.inQueue' | translate }}</span>
+    <span class="sub">{{ 'jobs.scheduledCount' | translate: { count: stats.scheduled } }}</span>
+  </button>
+  <button type="button" class="stat" [class.active]="status === 'Processing'" (click)="filterBy('Processing')">
+    <span class="num">{{ stats.processing }}</span>
+    <span class="lbl">{{ 'jobs.status.Processing' | translate }}</span>
+  </button>
+  <button type="button" class="stat ok" [class.active]="status === 'Succeeded'" (click)="filterBy('Succeeded')">
+    <span class="num">{{ stats.succeededLast24h }}</span>
+    <span class="lbl">{{ 'jobs.succeeded24h' | translate }}</span>
+    <span class="sub" *ngIf="stats.avgDurationMsLast24h != null">{{ 'jobs.avgMs' | translate: { ms: (stats.avgDurationMsLast24h | number: '1.0-0') } }}</span>
+  </button>
+  <button type="button" class="stat bad" [class.active]="status === 'DeadLetter'" (click)="filterBy('DeadLetter')">
+    <span class="num">{{ stats.deadLetter }}</span>
+    <span class="lbl">{{ 'jobs.status.DeadLetter' | translate }}</span>
+    <span class="sub">{{ 'jobs.failedAttempts24h' | translate: { count: stats.failedAttemptsLast24h } }}</span>
+  </button>
+</div>
+
+<!-- jobs -->
+<mat-card class="cardWithShadow theme-card">
+  <mat-card-content>
+    <div class="toolbar">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>{{ 'jobs.statusLabel' | translate }}</mat-label>
+        <mat-select [(ngModel)]="status" (selectionChange)="filterBy(status)">
+          <mat-option value="">{{ 'audit.all' | translate }}</mat-option>
+          <mat-option *ngFor="let s of statuses" [value]="s">{{ ('jobs.status.' + s) | translate }}</mat-option>
+        </mat-select>
+      </mat-form-field>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>{{ 'jobs.type' | translate }}</mat-label>
+        <mat-select [(ngModel)]="jobType" (selectionChange)="filterBy(status)">
+          <mat-option value="">{{ 'audit.all' | translate }}</mat-option>
+          <mat-option *ngFor="let t of stats?.registeredJobTypes || []" [value]="t">{{ t }}</mat-option>
+        </mat-select>
+      </mat-form-field>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic" class="wide">
+        <mat-label>{{ 'audit.search' | translate }}</mat-label>
+        <mat-icon matPrefix>search</mat-icon>
+        <input matInput [(ngModel)]="search" (keyup.enter)="filterBy(status)" [placeholder]="'jobs.searchHint' | translate" />
+      </mat-form-field>
+      <span class="spacer"></span>
+      <button mat-stroked-button type="button" (click)="refresh()"><mat-icon>refresh</mat-icon>{{ 'jobs.refresh' | translate }}</button>
+      <button mat-flat-button color="warn" type="button" *ngIf="stats?.deadLetter" (click)="retryAllFailed()">
+        <mat-icon>replay</mat-icon>{{ 'jobs.retryAll' | translate }}
+      </button>
+    </div>
+
+    <div class="table-responsive">
+      <table mat-table [dataSource]="rows" class="w-100" [hidden]="!rows.length">
+        <ng-container matColumnDef="createdAt">
+          <th mat-header-cell *matHeaderCellDef>{{ 'jobs.created' | translate }}</th>
+          <td mat-cell *matCellDef="let r" class="nowrap">{{ utc(r.createdAt) | date: 'yyyy-MM-dd HH:mm:ss' }}</td>
+        </ng-container>
+        <ng-container matColumnDef="jobType">
+          <th mat-header-cell *matHeaderCellDef>{{ 'jobs.type' | translate }}</th>
+          <td mat-cell *matCellDef="let r" class="type-cell">
+            <code>{{ r.jobType }}</code> <span class="sub">{{ r.queue }}</span>
+            <div class="err" *ngIf="r.lastError" [title]="r.lastError" dir="ltr">{{ r.lastError | slice: 0 : 140 }}</div>
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="status">
+          <th mat-header-cell *matHeaderCellDef>{{ 'jobs.statusLabel' | translate }}</th>
+          <td mat-cell *matCellDef="let r">
+            <span class="chip" [ngClass]="'s-' + r.status">{{ ('jobs.status.' + r.status) | translate }}</span>
+            <div class="sub" *ngIf="r.status === 'Pending' && utc(r.runAt)! > now()">{{ 'jobs.runsAt' | translate }} {{ utc(r.runAt) | date: 'HH:mm' }}</div>
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="attempts">
+          <th mat-header-cell *matHeaderCellDef>{{ 'jobs.attempts' | translate }}</th>
+          <td mat-cell *matCellDef="let r"><span dir="ltr">{{ r.attempts }} / {{ r.maxAttempts }}</span></td>
+        </ng-container>
+        <ng-container matColumnDef="duration">
+          <th mat-header-cell *matHeaderCellDef>{{ 'jobs.duration' | translate }}</th>
+          <td mat-cell *matCellDef="let r" class="nowrap"><span dir="ltr">{{ r.durationMs != null ? (r.durationMs | number) + ' ms' : '' }}</span></td>
+        </ng-container>
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef></th>
+          <td mat-cell *matCellDef="let r" class="nowrap">
+            <button mat-icon-button type="button" (click)="open(r)" [matTooltip]="'audit.details' | translate"><mat-icon>visibility</mat-icon></button>
+            <button mat-icon-button type="button" *ngIf="r.status === 'DeadLetter' || r.status === 'Cancelled' || r.status === 'Succeeded'"
+              (click)="retry(r)" [matTooltip]="'jobs.retry' | translate"><mat-icon>replay</mat-icon></button>
+            <button mat-icon-button type="button" *ngIf="r.status === 'Pending'" (click)="cancel(r)"
+              [matTooltip]="'jobs.cancel' | translate"><mat-icon>block</mat-icon></button>
+          </td>
+        </ng-container>
+        <tr mat-header-row *matHeaderRowDef="columns"></tr>
+        <tr mat-row *matRowDef="let row; columns: columns"></tr>
+      </table>
+      <div class="ess-empty" *ngIf="!loading && !rows.length">
+        <mat-icon>inbox</mat-icon>
+        <p>{{ 'shared.noDataAvailable' | translate }}</p>
+      </div>
+      <mat-progress-bar mode="indeterminate" *ngIf="loading"></mat-progress-bar>
+      <mat-paginator [length]="total" [pageSize]="pageSize" [pageSizeOptions]="[25, 50, 100]" (page)="page($event)"
+        showFirstLastButtons [hidden]="!total"></mat-paginator>
+    </div>
+  </mat-card-content>
+</mat-card>
+
+<!-- one job -->
+<mat-card class="cardWithShadow theme-card details" *ngIf="details">
+  <mat-card-header class="details-head">
+    <h3><code>{{ details.jobType }}</code> <span class="chip" [ngClass]="'s-' + details.status">{{ ('jobs.status.' + details.status) | translate }}</span></h3>
+    <button mat-icon-button type="button" (click)="details = null"><mat-icon>close</mat-icon></button>
+  </mat-card-header>
+  <mat-card-content>
+    <div class="grid">
+      <div><h4>{{ 'jobs.payload' | translate }}</h4><pre>{{ pretty(details.payload) }}</pre></div>
+      <div *ngIf="details.result"><h4>{{ 'jobs.result' | translate }}</h4><pre>{{ pretty(details.result) }}</pre></div>
+    </div>
+    <div *ngIf="details.lastError"><h4>{{ 'jobs.lastError' | translate }}</h4><pre class="err-block">{{ details.lastError }}</pre></div>
+  </mat-card-content>
+</mat-card>
+
+<!-- recurring -->
+<mat-card class="cardWithShadow theme-card">
+  <mat-card-header><h3 class="section-title">{{ 'jobs.recurring' | translate }}</h3></mat-card-header>
+  <mat-card-content>
+    <table class="plain w-100" *ngIf="recurring.length; else noRecurring">
+      <thead>
+        <tr>
+          <th>{{ 'jobs.name' | translate }}</th>
+          <th>{{ 'jobs.type' | translate }}</th>
+          <th>{{ 'jobs.schedule' | translate }}</th>
+          <th>{{ 'jobs.nextRun' | translate }}</th>
+          <th>{{ 'jobs.lastRun' | translate }}</th>
+          <th>{{ 'jobs.active' | translate }}</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let r of recurring">
+          <td>{{ r.name }}</td>
+          <td><code>{{ r.jobType }}</code></td>
+          <td>{{ schedule(r).key | translate: schedule(r).params }}</td>
+          <td class="nowrap">{{ utc(r.nextRunAt) | date: 'yyyy-MM-dd HH:mm' }}</td>
+          <td class="nowrap">{{ utc(r.lastRunAt) | date: 'yyyy-MM-dd HH:mm' }}</td>
+          <td><mat-slide-toggle [checked]="r.isActive" (change)="toggle(r)"></mat-slide-toggle></td>
+          <td><button mat-stroked-button type="button" (click)="trigger(r)"><mat-icon>play_arrow</mat-icon>{{ 'jobs.runNow' | translate }}</button></td>
+        </tr>
+      </tbody>
+    </table>
+    <ng-template #noRecurring><p class="sub">{{ 'shared.noDataAvailable' | translate }}</p></ng-template>
+  </mat-card-content>
+</mat-card>

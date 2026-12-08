@@ -658,9 +658,13 @@
       "training": "نوع تدريب",
       "resignation": "نوع استقالة",
       "loan": "نوع سلفة",
-      "expense": "نوع مصروف"
+      "expense": "نوع مصروف",
+      "department": "قسم",
+      "businessUnit": "وحدة أعمال",
+      "position": "وظيفة",
+      "holiday": "عطلة رسمية"
     },
-    "confirmDelete": "حذف \"{{name}}\"؟ لا يمكن حذف نوع مستخدم في طلبات سابقة.",
+    "confirmDelete": "حذف \"{{name}}\"؟ لا يمكن حذف عنصر مستخدم.",
     "fields": {
       "name": "الاسم",
       "travelTo": "جهة السفر",
@@ -672,11 +676,29 @@
       "gender": "الجنس",
       "isImgRequired": "المرفق إلزامي",
       "workingDaysOnly": "أيام العمل فقط",
-      "dependsOnWorkingDays": "تعتمد على أيام العمل"
+      "dependsOnWorkingDays": "تعتمد على أيام العمل",
+      "code": "الكود",
+      "parentId": "القسم الأعلى",
+      "businessUnitId": "وحدة الأعمال",
+      "managerUserId": "المدير",
+      "costCenterCode": "مركز التكلفة",
+      "description": "الوصف",
+      "employeeCount": "الموظفون",
+      "isActive": "نشط",
+      "title": "المسمى الوظيفي",
+      "departmentId": "القسم",
+      "reportsToId": "يتبع وظيفة",
+      "grade": "الدرجة",
+      "headcount": "المقاعد المعتمدة",
+      "filled": "المشغول",
+      "vacant": "الشاغر",
+      "date": "التاريخ"
     },
     "hints": {
       "payEvery": "كل كم سنة يُمنح الرصيد (0 = مرة واحدة).",
-      "takeAfter": "عدد أيام الخدمة قبل أن يحق للموظف طلبها."
+      "takeAfter": "عدد أيام الخدمة قبل أن يحق للموظف طلبها.",
+      "code": "كما هو في نظام ERP.",
+      "headcount": "المشغول يُحسب من الموظفين بنفس المسمى الوظيفي."
     },
     "gender": {
       "All": "الكل",
@@ -684,10 +706,10 @@
       "Female": "أنثى"
     },
     "errors": {
-      "duplicate": "هذا الاسم موجود بالفعل.",
+      "duplicate": "هذه القيمة موجودة بالفعل.",
       "range": "أدخل قيمة من {{min}} إلى {{max}}.",
       "wholeNumber": "أدخل رقماً صحيحاً.",
-      "deleteFailed": "تعذّر حذف هذا النوع."
+      "deleteFailed": "تعذّر حذف هذا العنصر."
     }
   },
   "permissionType": {
@@ -1110,7 +1132,8 @@
       "evaluationSetup": "إعداد تقييم 360°",
       "administration": "الإدارة",
       "settings": "الإعدادات",
-      "recruitment": "التوظيف"
+      "recruitment": "التوظيف",
+      "organization": "الهيكل التنظيمي"
     },
     "items": {
       "dashboard": "لوحة التحكم",
@@ -1195,7 +1218,14 @@
       "teamOnboarding": "انضمام فريقي",
       "blog": "المدونة",
       "companyDashboard": "لوحة الشركة",
-      "platformDashboard": "لوحة المنصة"
+      "platformDashboard": "لوحة المنصة",
+      "orgChart": "المخطط التنظيمي",
+      "departments": "الأقسام",
+      "businessUnits": "وحدات الأعمال",
+      "jobPositions": "الوظائف",
+      "holidays": "العطل الرسمية",
+      "auditLog": "سجل التدقيق",
+      "backgroundJobs": "المهام الخلفية"
     }
   },
   "tableTools": {
@@ -3201,5 +3231,83 @@
       "toWhom": "موجه إلى",
       "withSalary": "إظهار الراتب في الخطاب"
     }
+  },
+  "audit": {
+    "entity": "نوع السجل",
+    "action": "العملية",
+    "all": "الكل",
+    "recordId": "رقم السجل",
+    "from": "من",
+    "to": "إلى",
+    "search": "بحث",
+    "searchHint": "المستخدم أو المسار أو القيمة المعدلة",
+    "reset": "مسح",
+    "when": "التاريخ",
+    "user": "المستخدم",
+    "system": "النظام",
+    "fields": "الحقول",
+    "details": "التفاصيل",
+    "history": "تاريخ هذا السجل",
+    "field": "الحقل",
+    "old": "القيمة السابقة",
+    "new": "القيمة الجديدة",
+    "noFields": "لا توجد تفاصيل للحقول.",
+    "actions": {
+      "Added": "إضافة",
+      "Modified": "تعديل",
+      "Deleted": "حذف"
+    }
+  },
+  "jobs": {
+    "inQueue": "في الانتظار",
+    "scheduledCount": "{{count}} مجدولة",
+    "succeeded24h": "نجحت (24 ساعة)",
+    "avgMs": "المتوسط {{ms}} مللي ثانية",
+    "failedAttempts24h": "{{count}} محاولة فاشلة خلال 24 ساعة",
+    "statusLabel": "الحالة",
+    "status": {
+      "Pending": "بالانتظار",
+      "Processing": "قيد التنفيذ",
+      "Succeeded": "نجحت",
+      "DeadLetter": "فشلت",
+      "Cancelled": "ملغاة"
+    },
+    "type": "نوع المهمة",
+    "searchHint": "النوع أو رقم التتبع أو نص الخطأ",
+    "refresh": "تحديث",
+    "retryAll": "إعادة كل الفاشلة",
+    "created": "الإنشاء",
+    "queue": "الطابور",
+    "runsAt": "تعمل الساعة",
+    "attempts": "المحاولات",
+    "duration": "المدة",
+    "retry": "تشغيل مرة أخرى",
+    "cancel": "إلغاء",
+    "payload": "البيانات",
+    "result": "النتيجة",
+    "lastError": "آخر خطأ",
+    "recurring": "المهام المتكررة",
+    "name": "الاسم",
+    "schedule": "التوقيت",
+    "nextRun": "التشغيل القادم",
+    "lastRun": "آخر تشغيل",
+    "active": "نشطة",
+    "runNow": "تشغيل الآن",
+    "dailyAt": "يومياً الساعة {{time}} UTC",
+    "every": "كل {{minutes}} دقيقة",
+    "retried": "أُعيدت للطابور",
+    "cancelled": "أُلغيت",
+    "triggered": "بدأ التشغيل",
+    "confirmRetryAll": "إعادة تشغيل {{count}} مهمة فاشلة؟",
+    "confirmCancel": "إلغاء مهمة {{type}}؟"
+  },
+  "orgChart": {
+    "searchHint": "الاسم أو الوظيفة أو القسم",
+    "people": "{{count}} موظف",
+    "expandAll": "فتح الكل",
+    "collapseAll": "طي",
+    "noManager": "{{count}} موظف بلا مدير وبلا فريق",
+    "noManagerHint": "حدد المدير في بيانات الموظف ليظهر في المخطط.",
+    "teamSize": "{{count}} شخص في هذا الفريق"
   }
 }

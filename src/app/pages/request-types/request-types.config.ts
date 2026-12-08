@@ -4,18 +4,29 @@ import { LoanTypeController } from 'src/base/APIs/LoanTypeController';
 import { ResignationTypeController } from 'src/base/APIs/ResignationTypeController';
 import { TrainingTypeController } from 'src/base/APIs/TrainingTypeController';
 import { TravelTypeController } from 'src/base/APIs/TravelTypeController';
+import {
+  BusinessUnitController,
+  DepartmentController,
+  HolidayController,
+  JobPositionController,
+} from 'src/base/APIs/OrganizationController';
+import { EmployeeController } from 'src/base/APIs/EmployeeController';
 
 /**
- * Setup screens for the request types (leave, travel, training, resignation, loan, expense).
+ * Setup screens for the request types (leave, travel, training, resignation, loan, expense)
+ * and the company structure (departments, business units, job positions, holidays).
  * One list page + one add/edit dialog read this config, so a new type = one entry here,
  * one API file in src/base/APIs, a menu item and the translations.
  *
  * The limits below match the API validation (LoqaHR.Services/RequestTypes/*Repo.cs).
  * Labels: "requestTypes.fields.<key>"; page title: "nav.items.<navLabel>".
  */
-export type RequestTypeKey = 'leave' | 'travel' | 'training' | 'resignation' | 'loan' | 'expense';
+export type RequestTypeKey =
+  | 'leave' | 'travel' | 'training' | 'resignation' | 'loan' | 'expense'
+  | 'department' | 'businessUnit' | 'position' | 'holiday';
 
-export type FieldKind = 'text' | 'number' | 'checkbox' | 'select';
+/** display = a column only (computed by the API, e.g. employee count), never in the form */
+export type FieldKind = 'text' | 'number' | 'checkbox' | 'select' | 'date' | 'display';
 
 export interface RequestTypeField {
   /** property name in the API JSON (camelCase) */
@@ -29,6 +40,14 @@ export interface RequestTypeField {
   default?: any;
   /** select options: value + translation key */
   options?: { value: any; label: string }[];
+  /** select options loaded from the API: GET url -> [{ id, <optionLabelKey> }] */
+  optionsUrl?: string;
+  /** label property of the loaded options (default "name") */
+  optionLabelKey?: string;
+  /** loaded options: leave out the row being edited (e.g. a department can't be its own parent) */
+  excludeSelf?: boolean;
+  /** the list shows this property instead of the value (e.g. parentId -> parentName) */
+  displayKey?: string;
   /** shown as a column in the list (checkbox -> yes / no) */
   column?: boolean;
   /** hint under the field ("requestTypes.hints.<key>") */
@@ -45,11 +64,15 @@ export interface RequestTypeApi {
 
 export interface RequestTypeDef {
   key: RequestTypeKey;
+  /** list order: by this property (default nameKey) */
+  sortKey?: string;
   api: RequestTypeApi;
   /** "nav.items.<navLabel>" */
   navLabel: string;
-  /** field that holds the display name (unique per company) */
+  /** field that holds the display name (shown in the delete confirmation) */
   nameKey: string;
+  /** field that must be unique in the company (default nameKey) */
+  uniqueKey?: string;
   fields: RequestTypeField[];
 }
 
@@ -60,6 +83,8 @@ const NAME = (maxLength = 60): RequestTypeField => ({
   maxLength,
   column: true,
 });
+
+const CODE: RequestTypeField = { key: 'code', kind: 'text', required: true, maxLength: 60, column: true, hint: true };
 
 export const GENDER_OPTIONS = [
   { value: 'All', label: 'requestTypes.gender.All' },
@@ -122,5 +147,72 @@ export const REQUEST_TYPES: Record<RequestTypeKey, RequestTypeDef> = {
     navLabel: 'expenseTypes',
     nameKey: 'name',
     fields: [NAME(), { key: 'isImgRequired', kind: 'checkbox', default: false, column: true }],
+  },
+
+  // ---------------------------------------------------------------- company structure
+  // employees are linked by code (AppUser.DepartmentCode / BusinessUnitCode, as the ERP sends them)
+
+  department: {
+    key: 'department',
+    uniqueKey: 'code',
+    api: DepartmentController,
+    navLabel: 'departments',
+    nameKey: 'name',
+    fields: [
+      NAME(120),
+      CODE,
+      { key: 'parentId', kind: 'select', optionsUrl: DepartmentController.getall, excludeSelf: true, displayKey: 'parentName', column: true },
+      { key: 'businessUnitId', kind: 'select', optionsUrl: BusinessUnitController.getall, displayKey: 'businessUnitName', column: true },
+      { key: 'managerUserId', kind: 'select', optionsUrl: EmployeeController.getDropDownList, displayKey: 'managerName', column: true },
+      { key: 'costCenterCode', kind: 'text', maxLength: 60, default: '' },
+      { key: 'description', kind: 'text', maxLength: 300, default: '' },
+      { key: 'employeeCount', kind: 'display', column: true },
+      { key: 'isActive', kind: 'checkbox', default: true, column: true },
+    ],
+  },
+  businessUnit: {
+    key: 'businessUnit',
+    uniqueKey: 'code',
+    api: BusinessUnitController,
+    navLabel: 'businessUnits',
+    nameKey: 'name',
+    fields: [
+      NAME(120),
+      CODE,
+      { key: 'managerUserId', kind: 'select', optionsUrl: EmployeeController.getDropDownList, displayKey: 'managerName', column: true },
+      { key: 'description', kind: 'text', maxLength: 300, default: '' },
+      { key: 'employeeCount', kind: 'display', column: true },
+      { key: 'isActive', kind: 'checkbox', default: true, column: true },
+    ],
+  },
+  position: {
+    key: 'position',
+    uniqueKey: 'code',
+    api: JobPositionController,
+    navLabel: 'jobPositions',
+    nameKey: 'title',
+    fields: [
+      { key: 'title', kind: 'text', required: true, maxLength: 120, column: true },
+      CODE,
+      { key: 'departmentId', kind: 'select', optionsUrl: DepartmentController.getall, displayKey: 'departmentName', column: true },
+      { key: 'reportsToId', kind: 'select', optionsUrl: JobPositionController.getall, optionLabelKey: 'title', excludeSelf: true, displayKey: 'reportsToTitle' },
+      { key: 'grade', kind: 'text', maxLength: 40, default: '', column: true },
+      { key: 'headcount', kind: 'number', required: true, min: 0, max: 10000, default: 1, column: true, hint: true },
+      { key: 'filled', kind: 'display', column: true },
+      { key: 'vacant', kind: 'display', column: true },
+      { key: 'isActive', kind: 'checkbox', default: true },
+    ],
+  },
+  holiday: {
+    key: 'holiday',
+    uniqueKey: 'date',
+    api: HolidayController,
+    navLabel: 'holidays',
+    nameKey: 'name',
+    sortKey: 'date',
+    fields: [
+      { key: 'date', kind: 'date', required: true, column: true },
+      NAME(120),
+    ],
   },
 };
