@@ -22,6 +22,8 @@ export interface RequestFormData {
   mode: RequestMode;
   /** edit mode: the stored request (list row merged with GetById) */
   record?: any;
+  /** new request: initial values (field key -> value, dates as yyyy-MM-dd) */
+  prefill?: any;
 }
 
 @Component({
@@ -218,14 +220,16 @@ export class RequestFormDialogComponent implements OnInit, OnDestroy {
       });
       this.buildOptions();
       if (this.isEdit) this.fillFromRecord(this.data.record);
+      else if (this.data.prefill) this.fillFromRecord(this.data.prefill, true);
       this.loading = false;
       this.refresh();
     });
   }
 
-  private fillFromRecord(r: any): void {
+  private fillFromRecord(r: any, onlyGiven = false): void {
     for (const f of this.type.fields) {
       if (f.kind === 'file') continue;
+      if (onlyGiven && !(f.key in r)) continue;
       let val = this.pick(r, f.record ?? [f.key]);
       if (f.kind === 'select') {
         const opts = this.options(f);

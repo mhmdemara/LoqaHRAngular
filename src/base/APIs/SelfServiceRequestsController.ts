@@ -69,6 +69,18 @@ export const SelfServiceRequestsController = {
     delete: `${BaseURL}/EmploymentCertificate/delete`,
     types: `${BaseURL}/EmploymentCertificate/getlettertype`,
   },
+  attendanceCorrection: {
+    mine: `${BaseURL}/AttendanceCorrection/getMine`,
+    all: `${BaseURL}/AttendanceCorrection/getAll`,
+    create: `${BaseURL}/AttendanceCorrection/create`,
+    delete: `${BaseURL}/AttendanceCorrection/delete`,
+  },
+  overtime: {
+    mine: `${BaseURL}/Overtime/getMine`,
+    all: `${BaseURL}/Overtime/getAll`,
+    create: `${BaseURL}/Overtime/create`,
+    delete: `${BaseURL}/Overtime/delete`,
+  },
   /** employees for the HR picker; query: _serch */
   employees: `${BaseURL}/Employee/getDropDownList`,
 };

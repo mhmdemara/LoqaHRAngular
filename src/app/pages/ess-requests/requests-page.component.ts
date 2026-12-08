@@ -72,6 +72,13 @@ export class RequestsPageComponent implements OnInit, OnDestroy {
         return;
       }
       this.setType(t);
+      // deep link "open the form with these values": /requests/overtime?add=1&workDate=2026-12-01
+      const q = { ...this.route.snapshot.queryParams };
+      if (q['add'] && this.canAdd) {
+        delete q['add'];
+        this.router.navigate([], { relativeTo: this.route, queryParams: {}, replaceUrl: true });
+        this.openForm(undefined, q);
+      }
     });
 
     this.search.valueChanges.pipe(debounceTime(350), takeUntil(this.destroy$)).subscribe((s) => {
@@ -173,6 +180,7 @@ export class RequestsPageComponent implements OnInit, OnDestroy {
     const v = this.raw(row, c);
     if (c.kind === 'bool') return v === true || v === 'true' ? 'shared.yes' : 'shared.no';
     if (v === 'ReentryVisa' || v === 'FinalExit') return `essRequests.visa.${v}`;
+    if (v === 'Overtime' || v === 'OnCall') return `essRequests.otKind.${v}`;
     return null;
   }
 
@@ -214,8 +222,8 @@ export class RequestsPageComponent implements OnInit, OnDestroy {
     });
   }
 
-  private openForm(record?: any): void {
-    const data: RequestFormData = { type: this.type, mode: this.mode, record };
+  private openForm(record?: any, prefill?: any): void {
+    const data: RequestFormData = { type: this.type, mode: this.mode, record, prefill };
     this.dialog
       .open(RequestFormDialogComponent, { data, width: '640px', maxWidth: '95vw', autoFocus: false })
       .afterClosed()

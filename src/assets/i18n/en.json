@@ -1225,7 +1225,14 @@
       "jobPositions": "Job positions",
       "holidays": "Official holidays",
       "auditLog": "Audit log",
-      "backgroundJobs": "Background jobs"
+      "backgroundJobs": "Background jobs",
+      "myAttendanceCorrections": "Punch corrections",
+      "myOvertime": "Overtime",
+      "myTimesheet": "Monthly timesheet",
+      "teamTimesheets": "Timesheet approval",
+      "timesheetsHr": "Monthly timesheets",
+      "allAttendanceCorrections": "Punch corrections",
+      "allOvertime": "Overtime requests"
     }
   },
   "tableTools": {
@@ -3171,7 +3178,9 @@
     "err": {
       "endBeforeStart": "The end date must be on or after the start date.",
       "timeOrder": "The end time must be after the start time.",
-      "attachmentRequired": "The selected leave type requires an attachment."
+      "attachmentRequired": "The selected leave type requires an attachment.",
+      "inOrOut": "Enter the check-in, the check-out or both.",
+      "timeOrderNextDay": "The end must be after the start, or mark it as the next day."
     },
     "types": {
       "leave": "Leaves",
@@ -3180,7 +3189,9 @@
       "resignation": "Resignation",
       "clearance": "Clearance",
       "permission": "Permissions",
-      "letter": "Introduction letters"
+      "letter": "Introduction letters",
+      "attendanceCorrection": "Punch correction",
+      "overtime": "Overtime & on-call"
     },
     "hrTypes": {
       "leave": "Leave for employee",
@@ -3189,7 +3200,9 @@
       "resignation": "Resignation for employee",
       "clearance": "Clearance for employee",
       "permission": "Permission for employee",
-      "letter": "Introduction letter for employee"
+      "letter": "Introduction letter for employee",
+      "attendanceCorrection": "Punch correction for an employee",
+      "overtime": "Overtime for an employee"
     },
     "visa": {
       "ReentryVisa": "Exit & re-entry",
@@ -3202,7 +3215,9 @@
       "workerCode": "Employee no.",
       "workerName": "Employee",
       "days": "Days",
-      "duration": "Duration"
+      "duration": "Duration",
+      "recordedIn": "Recorded in",
+      "recordedOut": "Recorded out"
     },
     "f": {
       "employee": "Employee",
@@ -3229,7 +3244,17 @@
       "toTime": "To",
       "letterType": "Letter type",
       "toWhom": "Addressed to",
-      "withSalary": "Show salary in the letter"
+      "withSalary": "Show salary in the letter",
+      "checkIn": "Check-in",
+      "checkOut": "Check-out",
+      "checkOutNextDay": "Check-out on the next day",
+      "reason": "Reason",
+      "overtimeKind": "Type",
+      "endsNextDay": "Ends on the next day"
+    },
+    "otKind": {
+      "Overtime": "Overtime",
+      "OnCall": "On-call"
     }
   },
   "audit": {
@@ -3309,5 +3334,76 @@
     "noManager": "{{count}} employees without a manager or a team",
     "noManagerHint": "Set their manager in the employee form to place them in the chart.",
     "teamSize": "{{count}} people in this team"
+  },
+  "timesheet": {
+    "employeeTitle": "Employee timesheet",
+    "backToTeam": "Back to the list",
+    "month": "Month",
+    "prevMonth": "Previous month",
+    "nextMonth": "Next month",
+    "all": "All",
+    "search": "Search by name or code",
+    "empty": "No employees for this month.",
+    "period": {
+      "Open": "Open",
+      "Approved": "Approved",
+      "Rejected": "Rejected"
+    },
+    "approvedBy": "Approved by {{name}}; the month is locked",
+    "rejectedBy": "Rejected by {{name}}",
+    "notEnded": "The month has not ended yet: it can be approved after its last day.",
+    "sum": {
+      "present": "Present days",
+      "absent": "Absent",
+      "missingPunch": "Missing punch",
+      "leave": "Leave days",
+      "worked": "Worked hours",
+      "late": "Late",
+      "overtime": "Overtime",
+      "onCall": "On-call",
+      "employees": "Employees",
+      "pendingRequests": "Pending requests"
+    },
+    "col": {
+      "date": "Day",
+      "status": "Status",
+      "scheduled": "Shift",
+      "in": "In",
+      "out": "Out",
+      "worked": "Worked",
+      "late": "Late",
+      "early": "Early out",
+      "overtime": "Extra",
+      "employee": "Employee",
+      "pending": "Pending"
+    },
+    "day": {
+      "Present": "Present",
+      "Absent": "Absent",
+      "MissingPunch": "Missing punch",
+      "Leave": "Leave",
+      "Holiday": "Holiday",
+      "OffDay": "Day off",
+      "Upcoming": "Upcoming"
+    },
+    "pendingCorrection": "A punch correction is pending",
+    "pendingOvertime": "An overtime request is pending",
+    "askCorrection": "Request a punch correction",
+    "askOvertime": "Request overtime",
+    "selected": "{{count}} selected",
+    "comment": "Comment (required to reject)",
+    "approve": "Approve",
+    "reject": "Reject",
+    "reopen": "Reopen",
+    "confirmApprove": "Approve the timesheets of {{count}} employees? The month will be locked against new corrections and overtime.",
+    "confirmReject": "Reject the timesheets of {{count}} employees?",
+    "confirmReopen": "Reopen the timesheets of {{count}} employees?",
+    "msg": {
+      "approved": "Timesheets approved",
+      "rejected": "Timesheets rejected",
+      "reopened": "Timesheets reopened",
+      "commentRequired": "Write the reason of the rejection in the comment",
+      "hasPending": "Decide the pending requests of these employees first:"
+    }
   }
 }
