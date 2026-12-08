@@ -1,0 +1,105 @@
+<app-page-header></app-page-header>
+
+<mat-card class="cardWithShadow theme-card">
+  <mat-card-content>
+    <mat-tab-group [(selectedIndex)]="tab" animationDuration="0ms">
+      <mat-tab [label]="'records.exit.tabLeavers' | translate">
+        <div class="rec-toolbar">
+          <mat-slide-toggle [(ngModel)]="includePast" (change)="load()" color="primary">{{ 'records.exit.includePast' | translate }}</mat-slide-toggle>
+        </div>
+        <mat-progress-bar mode="indeterminate" *ngIf="loading"></mat-progress-bar>
+
+        <div class="leavers">
+          <div class="leaver-list">
+            <button type="button" class="leaver" *ngFor="let l of leavers" [class.on]="open?.userId === l.userId" (click)="select(l)">
+              <div class="prob-main">
+                <div>
+                  <div class="worker">{{ l.workerName }}</div>
+                  <small class="muted-text">{{ l.workerCode }}<ng-container *ngIf="l.departmentCode"> · {{ l.departmentCode }}</ng-container></small>
+                </div>
+                <span class="kind" [ngClass]="l.source === 'Termination' ? 'k-Termination' : 'k-Resignation'">{{ ('records.exit.source.' + l.source) | translate }}</span>
+              </div>
+              <div class="small m-t-4">
+                {{ 'records.exit.lastDay' | translate }} <strong dir="ltr">{{ l.lastWorkingDate | date: 'dd/MM/yyyy' }}</strong>
+                <span [class.warn-text]="l.daysLeft >= 0 && l.daysLeft <= 7" class="muted-text"> · {{ (l.daysLeft >= 0 ? 'records.daysLeft' : 'records.daysAgo') | translate: { n: l.daysLeft >= 0 ? l.daysLeft : -l.daysLeft } }}</span>
+              </div>
+              <div class="steps">
+                <span class="step" [class.ok]="l.handoverOpen === 0 && l.handoverDone > 0" [class.todo]="l.handoverOpen > 0">
+                  <mat-icon>swap_horiz</mat-icon>{{ l.handoverDone }}/{{ l.handoverDone + l.handoverOpen }}
+                </span>
+                <span class="step" [class.ok]="l.exitInterviewStatus === 'Completed'" [class.todo]="l.exitInterviewStatus === 'Pending'">
+                  <mat-icon>forum</mat-icon>{{ l.exitInterviewStatus ? (('records.exit.istatus.' + l.exitInterviewStatus) | translate) : '—' }}
+                </span>
+                <span class="step" [class.ok]="l.clearanceState === 'Approved' || l.clearanceState === 'Completed'" [class.todo]="l.clearanceState === 'PendingApproval'">
+                  <mat-icon>verified</mat-icon>{{ l.clearanceState ? (('records.exit.clearance.' + l.clearanceState) | translate) : ('records.exit.clearance.none' | translate) }}
+                </span>
+              </div>
+            </button>
+            <div class="empty" *ngIf="!loading && !leavers.length">{{ 'records.exit.noLeavers' | translate }}</div>
+          </div>
+
+          <div class="leaver-panel" *ngIf="open">
+            <div class="prob-main m-b-12">
+              <div>
+                <div class="worker">{{ open.workerName }}</div>
+                <small class="muted-text">{{ open.managerName }}</small>
+              </div>
+              <button mat-flat-button color="primary" type="button" *ngIf="open.canManage" (click)="addTask()"><mat-icon>add</mat-icon>{{ 'records.exit.addTask' | translate }}</button>
+            </div>
+            <div class="ess-note m-b-12">{{ 'records.exit.handoverNote' | translate }}</div>
+            <app-handover-list [tasks]="tasks" (edit)="addTask($event)"></app-handover-list>
+          </div>
+          <div class="leaver-panel empty" *ngIf="!open && leavers.length">{{ 'records.exit.pickLeaver' | translate }}</div>
+        </div>
+      </mat-tab>
+
+      <mat-tab *ngIf="isHr" [label]="'records.exit.tabInterviews' | translate">
+        <div class="tiles m-t-16" *ngIf="interviews.length">
+          <div class="tile"><span class="v">{{ interviews.length }}</span><span class="l">{{ 'records.exit.total' | translate }}</span></div>
+          <div class="tile t-success"><span class="v" dir="ltr">{{ avg('rateManagement') }}</span><span class="l">{{ 'records.exit.rate.management' | translate }}</span></div>
+          <div class="tile t-success"><span class="v" dir="ltr">{{ avg('rateEnvironment') }}</span><span class="l">{{ 'records.exit.rate.environment' | translate }}</span></div>
+          <div class="tile t-warning"><span class="v" dir="ltr">{{ avg('rateCompensation') }}</span><span class="l">{{ 'records.exit.rate.compensation' | translate }}</span></div>
+          <div class="tile t-info"><span class="v" dir="ltr">{{ avg('rateGrowth') }}</span><span class="l">{{ 'records.exit.rate.growth' | translate }}</span></div>
+        </div>
+        <div class="reasons" *ngIf="reasons.length">
+          <div class="section-label">{{ 'records.exit.topReasons' | translate }}</div>
+          <div class="bar-row" *ngFor="let r of reasons">
+            <span class="bar-label">{{ ('records.exit.reason.' + r.key) | translate }}</span>
+            <span class="bar"><span class="fill" [style.width.%]="r.pct"></span></span>
+            <span class="bar-val" dir="ltr">{{ r.count }}</span>
+          </div>
+        </div>
+        <div class="table-responsive m-t-16">
+          <table mat-table [dataSource]="interviews" class="w-100" [hidden]="!interviews.length">
+            <ng-container matColumnDef="worker">
+              <th mat-header-cell *matHeaderCellDef>{{ 'records.employee' | translate }}</th>
+              <td mat-cell *matCellDef="let e"><div class="worker">{{ e.workerName }}</div><small class="muted-text">{{ e.workerCode }}</small></td>
+            </ng-container>
+            <ng-container matColumnDef="last">
+              <th mat-header-cell *matHeaderCellDef>{{ 'records.exit.lastDay' | translate }}</th>
+              <td mat-cell *matCellDef="let e" dir="ltr" class="num">{{ e.lastWorkingDate | date: 'dd/MM/yyyy' }}</td>
+            </ng-container>
+            <ng-container matColumnDef="reason">
+              <th mat-header-cell *matHeaderCellDef>{{ 'records.exit.mainReason' | translate }}</th>
+              <td mat-cell *matCellDef="let e">{{ e.mainReason ? (('records.exit.reason.' + e.mainReason) | translate) : '—' }}</td>
+            </ng-container>
+            <ng-container matColumnDef="status">
+              <th mat-header-cell *matHeaderCellDef>{{ 'records.status' | translate }}</th>
+              <td mat-cell *matCellDef="let e"><span class="st" [ngClass]="e.status === 'Completed' ? 's-cActive' : e.status === 'Pending' ? 's-rPending' : ''">{{ ('records.exit.istatus.' + e.status) | translate }}</span></td>
+            </ng-container>
+            <ng-container matColumnDef="actions">
+              <th mat-header-cell *matHeaderCellDef></th>
+              <td mat-cell *matCellDef="let e" class="nowrap">
+                <button mat-icon-button type="button" *ngIf="e.status === 'Completed'" (click)="view(e)" [matTooltip]="'records.probation.details' | translate"><mat-icon>visibility</mat-icon></button>
+                <button mat-icon-button type="button" *ngIf="e.status === 'Pending'" (click)="skip(e)" [matTooltip]="'records.exit.skip' | translate"><mat-icon>skip_next</mat-icon></button>
+              </td>
+            </ng-container>
+            <tr mat-header-row *matHeaderRowDef="['worker', 'last', 'reason', 'status', 'actions']"></tr>
+            <tr mat-row *matRowDef="let r; columns: ['worker', 'last', 'reason', 'status', 'actions']"></tr>
+          </table>
+        </div>
+        <div class="empty" *ngIf="!interviews.length">{{ 'records.exit.noInterviews' | translate }}</div>
+      </mat-tab>
+    </mat-tab-group>
+  </mat-card-content>
+</mat-card>

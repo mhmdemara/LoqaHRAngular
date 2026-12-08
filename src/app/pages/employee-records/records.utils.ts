@@ -113,3 +113,45 @@ export class EmployeePickerComponent {
     this.picked.emit(p);
   }
 }
+
+// ---------------------------------------------------------------------- actions / exit / provisioning
+
+export type ActionKind = 'Promotion' | 'Termination' | 'Rehire';
+export const TERMINATION_REASONS = ['EndOfContract', 'ByEmployer', 'MutualAgreement', 'ProbationNotPassed', 'Resignation', 'Retirement', 'Death', 'Other'];
+export const EXIT_REASONS = ['BetterOffer', 'Compensation', 'Management', 'CareerGrowth', 'WorkEnvironment', 'WorkLifeBalance', 'Relocation', 'Personal', 'Retirement', 'Other'];
+export const PROVISION_KINDS = ['Laptop', 'Phone', 'EmailAccount', 'SystemAccess', 'AccessCard', 'Desk', 'Vehicle', 'Other'];
+export const PARTIES = ['It', 'Administration', 'Security', 'Finance', 'Hr'];
+
+export interface EmployeeAction {
+  id: number; userId: number; workerCode?: string; workerName?: string; kind: ActionKind; effectiveDate: string; reason?: string;
+  terminationReason?: string; newJobTitle?: string; newDepartmentCode?: string; newManagerName?: string; newBasicSalary?: number;
+  oldJobTitle?: string; oldDepartmentCode?: string; oldManagerName?: string; oldBasicSalary?: number;
+  status: string; createdAt: string; requestedByName?: string; approvedOn?: string; appliedAt?: string; isScheduled: boolean;
+}
+export interface EmployeeJob {
+  userId: number; workerCode?: string; workerName?: string; jobTitle?: string; departmentCode?: string; managerId?: number; managerName?: string;
+  basicSalary?: number; isActive: boolean; dateOfJoining?: string;
+}
+export interface Leaver {
+  userId: number; workerCode?: string; workerName?: string; departmentCode?: string; managerName?: string; source: 'Resignation' | 'Termination';
+  sourceId: number; lastWorkingDate: string; daysLeft: number; exitInterviewId?: number; exitInterviewStatus?: string;
+  handoverOpen: number; handoverDone: number; clearanceState?: string; canManage: boolean;
+}
+export interface ExitInterview {
+  id: number; userId: number; workerCode?: string; workerName?: string; departmentCode?: string; source: string; lastWorkingDate: string;
+  status: 'Pending' | 'Completed' | 'Skipped'; mainReason?: string; rateManagement?: number; rateEnvironment?: number; rateCompensation?: number;
+  rateGrowth?: number; wouldRecommend?: boolean; wouldReturn?: boolean; comments?: string; submittedAt?: string; submittedByName?: string;
+}
+export interface HandoverTask {
+  id: number; userId: number; leaverName?: string; title: string; description?: string; receiverId?: number; receiverName?: string;
+  dueDate?: string; status: 'Open' | 'Done' | 'Cancelled'; doneAt?: string; doneByName?: string; notes?: string; isOverdue: boolean;
+  canUpdate: boolean; canEdit: boolean;
+}
+export interface ProvisionItem {
+  id: number; requestId: number; kind: string; details?: string; party: string; status: string; reference?: string; handledByName?: string;
+  handledAt?: string; notes?: string; canHandle: boolean; userId: number; workerName?: string; neededBy: string;
+}
+export interface ProvisionRequest {
+  id: number; userId: number; workerCode?: string; workerName?: string; neededBy: string; notes?: string; status: string;
+  requestedByName?: string; createdAt: string; done: number; total: number; items: ProvisionItem[];
+}

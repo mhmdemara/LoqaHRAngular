@@ -8,7 +8,7 @@ import { HttpService } from 'src/base/services/http.service';
 import { RecruitmentAccessService } from '../common/recruitment-common';
 import { errorsOf } from '../hiring/hiring.component';
 import {
-  AssignableParties, CandidateDocCategories, EmploymentTypes, Lookup, MessageTemplate, OnboardingParties, OnboardingTaskTemplate, PartyAssignee,
+  AssignableParties, CandidateDocCategories, EmploymentTypes, Lookup, MessageTemplate, OnboardingCategories, OnboardingParties, OnboardingTaskTemplate, PartyAssignee,
   PreEmploymentTemplate, PreEmploymentTypes, RecLookups, TaskPriorities,
 } from '../recruitment.models';
 
@@ -198,7 +198,8 @@ export class PreTemplateDialogComponent {
               <th>{{ 'recruitment.onboarding.appliesTo' | translate }}</th><th></th></tr></thead>
             <tbody>
               <tr *ngFor="let t of templates" [class.rec-inactive]="!t.isActive">
-                <td><span class="f-w-600">{{ ar && t.nameAr ? t.nameAr : t.name }}</span> <span class="ess-chip" *ngIf="!t.isMandatory">{{ 'recruitment.onboarding.optional' | translate }}</span></td>
+                <td><span class="f-w-600">{{ ar && t.nameAr ? t.nameAr : t.name }}</span> <span class="ess-chip" *ngIf="!t.isMandatory">{{ 'recruitment.onboarding.optional' | translate }}</span>
+                  <span class="ess-chip muted" *ngIf="t.category && t.category !== 'General'">{{ 'recruitment.enums.taskCategory.' + t.category | translate }}</span></td>
                 <td>{{ 'recruitment.enums.party.' + t.party | translate }}</td>
                 <td class="ess-num">{{ t.dueDaysFromJoining > 0 ? '+' : '' }}{{ t.dueDaysFromJoining }}</td>
                 <td>{{ t.departmentCode || t.jobTitle ? [t.departmentCode, t.jobTitle].join(' ') : ('shared.all' | translate) }}</td>
@@ -265,6 +266,8 @@ export class OnboardingSetupComponent implements OnInit {
         <mat-form-field appearance="outline"><mat-label>{{ 'recruitment.setup.nameAr' | translate }}</mat-label><input matInput [(ngModel)]="m.nameAr" maxlength="200" dir="rtl" /></mat-form-field>
         <mat-form-field appearance="outline"><mat-label>{{ 'recruitment.onboarding.party' | translate }}</mat-label>
           <mat-select [(ngModel)]="m.party"><mat-option *ngFor="let p of parties" [value]="p">{{ 'recruitment.enums.party.' + p | translate }}</mat-option></mat-select></mat-form-field>
+        <mat-form-field appearance="outline"><mat-label>{{ 'recruitment.onboarding.category' | translate }}</mat-label>
+          <mat-select [(ngModel)]="m.category"><mat-option *ngFor="let c of categories" [value]="c">{{ 'recruitment.enums.taskCategory.' + c | translate }}</mat-option></mat-select></mat-form-field>
         <mat-form-field appearance="outline"><mat-label>{{ 'recruitment.onboarding.dueDays' | translate }}</mat-label>
           <input matInput type="number" min="-60" max="180" [(ngModel)]="m.dueDaysFromJoining" /><mat-hint>{{ 'recruitment.onboarding.dueDaysHint' | translate }}</mat-hint></mat-form-field>
         <mat-form-field appearance="outline"><mat-label>{{ 'recruitment.onboarding.priority' | translate }}</mat-label>
@@ -293,12 +296,13 @@ export class OnboardingSetupComponent implements OnInit {
 })
 export class OnboardingTemplateDialogComponent {
   parties = OnboardingParties;
+  categories = OnboardingCategories;
   priorities = TaskPriorities;
   m: OnboardingTaskTemplate;
   error = '';
 
   constructor(@Inject(MAT_DIALOG_DATA) public data: { t: OnboardingTaskTemplate | null; lookups: RecLookups }, private ref: MatDialogRef<OnboardingTemplateDialogComponent>, private http: HttpService, private alert: AlertService) {
-    this.m = data.t ? { ...data.t } : { id: 0, name: '', party: 'Hr', priority: 'Normal', dueDaysFromJoining: 0, isMandatory: true, isActive: true, sortOrder: 50 };
+    this.m = data.t ? { category: 'General', ...data.t } : { id: 0, name: '', party: 'Hr', category: 'General', priority: 'Normal', dueDaysFromJoining: 0, isMandatory: true, isActive: true, sortOrder: 50 };
   }
 
   save(): void {

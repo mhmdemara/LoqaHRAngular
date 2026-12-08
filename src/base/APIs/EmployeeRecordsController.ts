@@ -52,3 +52,41 @@ export const ProbationController = {
   cancelEvaluation: `${BaseURL}/Probation/cancelEvaluation`,
   delete: `${BaseURL}/Probation/delete`,
 };
+
+/** Promotions, terminations, rehires (LoqaHRAPI EmployeeActionController). */
+export const EmployeeActionController = {
+  /** ?kind&status&userId */
+  list: `${BaseURL}/EmployeeAction/list`,
+  /** ?userId */
+  employeeJob: `${BaseURL}/EmployeeAction/employeeJob`,
+  create: `${BaseURL}/EmployeeAction/create`,
+  cancel: `${BaseURL}/EmployeeAction/cancel`,
+};
+
+/** Leaving employees (LoqaHRAPI ExitController). */
+export const ExitController = {
+  /** ?includePast */
+  leavers: `${BaseURL}/Exit/leavers`,
+  /** ?status */
+  interviews: `${BaseURL}/Exit/interviews`,
+  myInterview: `${BaseURL}/Exit/myInterview`,
+  submitInterview: `${BaseURL}/Exit/submitInterview`,
+  skipInterview: `${BaseURL}/Exit/skipInterview`,
+  /** ?userId */
+  handover: `${BaseURL}/Exit/handover`,
+  myHandover: `${BaseURL}/Exit/myHandover`,
+  saveHandover: `${BaseURL}/Exit/saveHandover`,
+  setHandoverStatus: `${BaseURL}/Exit/setHandoverStatus`,
+  deleteHandover: `${BaseURL}/Exit/deleteHandover`,
+};
+
+/** Provisioning requests (LoqaHRAPI ProvisioningController). */
+export const ProvisioningController = {
+  /** ?status */
+  requests: `${BaseURL}/Provisioning/requests`,
+  /** ?openOnly */
+  myItems: `${BaseURL}/Provisioning/myItems`,
+  create: `${BaseURL}/Provisioning/create`,
+  cancel: `${BaseURL}/Provisioning/cancel`,
+  updateItem: `${BaseURL}/Provisioning/updateItem`,
+};

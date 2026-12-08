@@ -588,7 +588,9 @@
       "RelativesRequests": "طلبات الأقارب",
       "AttendanceCorrections": "تصحيح البصمة",
       "OvertimeRequests": "العمل الإضافي",
-      "ProbationEvaluations": "تقييم فترة التجربة"
+      "ProbationEvaluations": "تقييم فترة التجربة",
+      "EmployeeActions": "ترقية / إنهاء خدمة / إعادة تعيين",
+      "ProvisioningRequests": "طلب تجهيز"
     },
     "delegation": {
       "title": "تفويضاتي",
@@ -1358,7 +1360,14 @@
       "employeeContracts": "عقود الموظفين",
       "probations": "فترات التجربة",
       "documentTypes": "أنواع الوثائق",
-      "probationCriteria": "معايير تقييم التجربة"
+      "probationCriteria": "معايير تقييم التجربة",
+      "myExit": "التسليم ومقابلة الخروج",
+      "teamActions": "ترقيات الفريق",
+      "teamLeavers": "المغادرون من الفريق",
+      "provisioning": "طلبات التجهيز",
+      "employeeActions": "الترقيات وإنهاء الخدمة",
+      "leavers": "الموظفون المغادرون",
+      "provisioningHr": "طلبات التجهيز"
     }
   },
   "tableTools": {
@@ -1615,6 +1624,11 @@
         "WhatsApp": "واتساب",
         "Meeting": "اجتماع",
         "Other": "أخرى"
+      },
+      "taskCategory": {
+        "General": "عام",
+        "Orientation": "توجيه وتعريف",
+        "Provisioning": "تجهيز"
       }
     },
     "audit": {
@@ -2369,7 +2383,8 @@
       "task": "المهمة",
       "dueDays": "الموعد (أيام من المباشرة)",
       "dueDaysHint": "بالسالب = قبل المباشرة",
-      "appliesTo": "تنطبق على"
+      "appliesTo": "تنطبق على",
+      "category": "التصنيف"
     },
     "talent": {
       "subtitle": "المرشحون السابقون والحاليون: بحث ووسوم وتواصل وترشيح لوظائف جديدة دون تكرار الملف.",
@@ -3720,6 +3735,179 @@
       "noDocuments": "لا توجد وثائق مسجلة.",
       "noContracts": "لا توجد عقود مسجلة.",
       "docsNote": "لتحديث وثيقة تواصل مع الموارد البشرية."
+    },
+    "actions": {
+      "type": "النوع",
+      "kind": {
+        "Promotion": "ترقية / تغيير وظيفي",
+        "Termination": "إنهاء خدمة",
+        "Rehire": "إعادة تعيين"
+      },
+      "new": {
+        "Promotion": "ترقية / تغيير وظيفي",
+        "Termination": "إنهاء خدمة",
+        "Rehire": "إعادة تعيين"
+      },
+      "jobTitle": "المسمى الحالي",
+      "department": "القسم",
+      "manager": "المدير",
+      "active": "على رأس العمل",
+      "inactive": "غير نشط",
+      "notActive": "الموظف غير نشط.",
+      "alreadyActive": "الموظف نشط بالفعل.",
+      "effective": "تاريخ السريان",
+      "lastDay": "آخر يوم عمل",
+      "terminationReason": "سبب الإنهاء",
+      "changes": "التغييرات",
+      "newJobTitle": "المسمى الجديد",
+      "newDepartment": "القسم الجديد",
+      "noChange": "بدون تغيير",
+      "newManager": "المدير الجديد",
+      "newSalary": "الراتب الأساسي الجديد",
+      "reason": "السبب / ملاحظات",
+      "detailsRequired": "تفاصيل الإنهاء (مطلوب)",
+      "dateRequired": "تاريخ السريان مطلوب",
+      "reasonRequired": "اختر سبب الإنهاء",
+      "detailsMissing": "اكتب تفاصيل الإنهاء",
+      "changeSomething": "غيّر حقلاً واحداً على الأقل",
+      "note": {
+        "Promotion": "بعد الاعتماد تُحدَّث بيانات الموظف في تاريخ السريان.",
+        "Termination": "بعد الاعتماد تُفتح مقابلة الخروج، وفي آخر يوم يُعطَّل حساب الموظف وينتهي عقده وفترة تجربته وورديته الدوارة.",
+        "Rehire": "بعد الاعتماد يعود حساب الموظف نشطاً في تاريخ السريان بتاريخ التحاق جديد. سجّل عقداً جديداً من شاشة العقود."
+      },
+      "treason": {
+        "EndOfContract": "انتهاء العقد",
+        "ByEmployer": "إنهاء من صاحب العمل",
+        "MutualAgreement": "اتفاق الطرفين",
+        "ProbationNotPassed": "عدم اجتياز فترة التجربة",
+        "Resignation": "استقالة",
+        "Retirement": "تقاعد",
+        "Death": "وفاة",
+        "Other": "أخرى"
+      },
+      "applied": "تم التطبيق",
+      "scheduled": "معتمد · بانتظار السريان",
+      "cancel": "إلغاء",
+      "confirmCancel": "إلغاء طلب {{name}}؟",
+      "empty": "لا توجد طلبات."
+    },
+    "exit": {
+      "tabLeavers": "المغادرون",
+      "tabInterviews": "مقابلات الخروج",
+      "includePast": "إظهار آخر 6 أشهر",
+      "source": {
+        "Resignation": "استقالة",
+        "Termination": "إنهاء خدمة"
+      },
+      "lastDay": "آخر يوم",
+      "istatus": {
+        "Pending": "المقابلة معلقة",
+        "Completed": "تمت المقابلة",
+        "Skipped": "بدون مقابلة"
+      },
+      "clearance": {
+        "none": "لا إخلاء طرف",
+        "PendingApproval": "إخلاء طرف معلق",
+        "Approved": "تم إخلاء الطرف",
+        "Completed": "تم إخلاء الطرف",
+        "Rejected": "إخلاء طرف مرفوض",
+        "Submitted": "إخلاء طرف مرسل",
+        "Canceled": "إخلاء طرف ملغى",
+        "NotSubmitted": "لا إخلاء طرف",
+        "Skipped": "—"
+      },
+      "noLeavers": "لا يوجد موظفون مغادرون.",
+      "pickLeaver": "اختر موظفاً لعرض مهام التسليم.",
+      "addTask": "مهمة تسليم",
+      "editTask": "تعديل مهمة التسليم",
+      "taskTitle": "المهمة",
+      "taskDescription": "التفاصيل",
+      "receiver": "المستلم",
+      "dueDate": "قبل تاريخ",
+      "due": "قبل",
+      "noReceiver": "بدون مستلم",
+      "cancelled": "ملغاة",
+      "cancelTask": "إلغاء المهمة",
+      "confirmCancelTask": "إلغاء المهمة \"{{name}}\"؟",
+      "noTasks": "لا توجد مهام تسليم.",
+      "titleRequired": "اكتب المهمة",
+      "handoverNote": "لا يمكن طلب إخلاء الطرف قبل إنجاز كل مهام التسليم.",
+      "total": "المقابلات",
+      "topReasons": "أكثر أسباب المغادرة",
+      "mainReason": "السبب الرئيسي للمغادرة",
+      "skip": "تخطي المقابلة",
+      "confirmSkip": "تخطي مقابلة خروج {{name}}؟",
+      "noInterviews": "لا توجد مقابلات خروج.",
+      "reason": {
+        "BetterOffer": "عرض أفضل",
+        "Compensation": "الراتب والمزايا",
+        "Management": "الإدارة المباشرة",
+        "CareerGrowth": "التطور الوظيفي",
+        "WorkEnvironment": "بيئة العمل",
+        "WorkLifeBalance": "التوازن بين العمل والحياة",
+        "Relocation": "الانتقال لمدينة أخرى",
+        "Personal": "أسباب شخصية",
+        "Retirement": "التقاعد",
+        "Other": "أخرى"
+      },
+      "rate": {
+        "management": "الإدارة",
+        "environment": "بيئة العمل",
+        "compensation": "الراتب والمزايا",
+        "growth": "فرص التطور"
+      },
+      "wouldRecommend": "هل تنصح غيرك بالعمل لدينا؟",
+      "wouldReturn": "هل تعود للعمل معنا مستقبلاً؟",
+      "yes": "نعم",
+      "no": "لا",
+      "myInterview": "مقابلة الخروج",
+      "interviewIntro": "آخر يوم عمل لك {{date}}. رأيك يساعدنا على التحسن، والإجابات تصل للموارد البشرية فقط.",
+      "comments": "ملاحظات إضافية",
+      "submit": "إرسال",
+      "fillAll": "اختر السبب وقيّم كل البنود",
+      "thanks": "شكراً لك، تم إرسال المقابلة",
+      "myHandover": "مهام التسليم"
+    },
+    "prov": {
+      "new": "طلب تجهيز",
+      "neededBy": "مطلوب قبل",
+      "items": "المطلوب",
+      "details": "التفاصيل",
+      "party": "الجهة المنفذة",
+      "pickItems": "اختر ما يلزم من الأعلى",
+      "describeOther": "اكتب تفاصيل البند \"أخرى\"",
+      "note": "يُرسل الطلب للاعتماد، وبعده يُحال كل بند لجهته (تقنية المعلومات، الشؤون الإدارية، الأمن...).",
+      "kind": {
+        "Laptop": "جهاز محمول",
+        "Phone": "هاتف",
+        "EmailAccount": "بريد إلكتروني",
+        "SystemAccess": "صلاحيات أنظمة",
+        "AccessCard": "بطاقة دخول",
+        "Desk": "مكتب",
+        "Vehicle": "سيارة",
+        "Other": "أخرى"
+      },
+      "status": {
+        "Waiting": "بانتظار الاعتماد",
+        "Open": "قيد التنفيذ",
+        "Done": "تم",
+        "NotPossible": "تعذّر",
+        "Cancelled": "ملغى"
+      },
+      "reference": "المرجع",
+      "referenceHint": "الرقم التسلسلي للجهاز، أو البريد، أو رقم البطاقة...",
+      "whyNot": "سبب التعذر (مطلوب)",
+      "whyNotRequired": "اكتب سبب التعذر",
+      "tabRequests": "الطلبات",
+      "tabItems": "مهام فريقي",
+      "intro": "أجهزة وحسابات وصلاحيات لموظف جديد أو منقول أو معاد تعيينه.",
+      "confirmCancel": "إلغاء طلب {{name}}؟",
+      "empty": "لا توجد طلبات.",
+      "openOnly": "المفتوحة فقط",
+      "itemsNote": "البنود المسندة لجهتك (حسب مسؤولي التهيئة في إعدادات التوظيف).",
+      "item": "البند",
+      "handle": "تحديث",
+      "noItems": "لا توجد مهام."
     }
   }
 }

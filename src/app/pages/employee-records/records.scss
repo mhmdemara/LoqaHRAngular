@@ -163,3 +163,117 @@ h4.section {
     button { align-self: flex-start; margin-inline-start: -8px; }
   }
 }
+
+// ---------- employee actions / exit / provisioning
+.current {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin: 10px 0 14px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--brand-hover);
+  > div { display: flex; flex-direction: column; gap: 2px; font-size: 13px; }
+}
+
+.kind {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 600;
+  &.k-Promotion { background: color-mix(in srgb, var(--brand-success) 14%, transparent); color: var(--brand-success); }
+  &.k-Termination { background: color-mix(in srgb, var(--brand-danger) 14%, transparent); color: var(--brand-danger); }
+  &.k-Rehire { background: color-mix(in srgb, var(--brand-info) 14%, transparent); color: var(--brand-info); }
+  &.k-Resignation { background: color-mix(in srgb, var(--brand-warning) 18%, transparent); color: var(--brand-warning); }
+}
+
+td.changes { font-size: 13px; padding-block: 6px; .ltr-line { text-align: end; } }
+
+.leavers {
+  display: grid;
+  grid-template-columns: minmax(280px, 380px) 1fr;
+  gap: 16px;
+  margin-top: 8px;
+  @media (max-width: 900px) { grid-template-columns: 1fr; }
+}
+.leaver-list { display: grid; gap: 8px; align-content: start; }
+.leaver {
+  font: inherit;
+  text-align: start;
+  background: transparent;
+  cursor: pointer;
+  border: 1px solid var(--brand-border, rgba(0, 0, 0, 0.08));
+  border-radius: 10px;
+  padding: 10px 12px;
+  &.on { border-color: var(--brand-primary); box-shadow: 0 0 0 1px var(--brand-primary) inset; }
+}
+.steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+  .step {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-size: 12px;
+    padding: 1px 8px;
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--brand-text-muted) 10%, transparent);
+    color: var(--brand-text-muted);
+    mat-icon { font-size: 14px; width: 14px; height: 14px; }
+    &.ok { background: color-mix(in srgb, var(--brand-success) 14%, transparent); color: var(--brand-success); }
+    &.todo { background: color-mix(in srgb, var(--brand-warning) 18%, transparent); color: var(--brand-warning); }
+  }
+}
+.leaver-panel {
+  border: 1px solid var(--brand-border, rgba(0, 0, 0, 0.08));
+  border-radius: 10px;
+  padding: 14px;
+  align-self: start;
+}
+
+.ho {
+  border-bottom: 1px solid var(--brand-border, rgba(0, 0, 0, 0.06));
+  padding: 8px 0;
+  .ho-main { display: flex; align-items: flex-start; gap: 6px; }
+  .ho-text { flex: 1 1 auto; }
+  &.h-Done .worker { text-decoration: line-through; color: var(--brand-text-muted); }
+  &.h-Cancelled { opacity: 0.6; }
+  &.late .worker { color: var(--brand-danger); }
+}
+
+.reasons { margin: 8px 0; max-width: 640px; .bar-row { display: grid; grid-template-columns: minmax(140px, 34%) 1fr 36px; align-items: center; gap: 8px; margin: 4px 0; font-size: 13px; } }
+.bar-row { display: grid; grid-template-columns: minmax(120px, 34%) 1fr 36px; align-items: center; gap: 8px; margin: 4px 0; font-size: 13px; }
+.comment { padding: 8px 10px; border-radius: 8px; background: var(--brand-hover); font-size: 13px; white-space: pre-wrap; }
+
+.yn { display: flex; align-items: center; justify-content: space-between; gap: 12px; max-width: 520px; margin-top: 10px; }
+.f-wide { width: 100%; max-width: 420px; }
+
+.kind-picks { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; .chip mat-icon { font-size: 16px; width: 16px; height: 16px; vertical-align: middle; } }
+.prov-item {
+  display: grid;
+  grid-template-columns: 110px 1fr 170px 40px;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  @media (max-width: 640px) { grid-template-columns: 1fr; }
+}
+
+.item-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.item-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  padding: 2px 10px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--brand-text-muted) 10%, transparent);
+  color: var(--brand-text-muted);
+  mat-icon { font-size: 15px; width: 15px; height: 15px; }
+  &.i-Open { background: color-mix(in srgb, var(--brand-info) 14%, transparent); color: var(--brand-info); }
+  &.i-Done { background: color-mix(in srgb, var(--brand-success) 14%, transparent); color: var(--brand-success); }
+  &.i-NotPossible { background: color-mix(in srgb, var(--brand-danger) 14%, transparent); color: var(--brand-danger); }
+}
+.inline-ic { font-size: 18px; width: 18px; height: 18px; vertical-align: middle; }
