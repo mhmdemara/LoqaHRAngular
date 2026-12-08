@@ -1,0 +1,72 @@
+<app-page-header [titleKey]="'nav.items.orgChart'"></app-page-header>
+
+<mat-card class="cardWithShadow theme-card">
+  <mat-card-content>
+    <div class="toolbar">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic" class="wide">
+        <mat-label>{{ 'actions.search' | translate }}</mat-label>
+        <mat-icon matPrefix>search</mat-icon>
+        <input matInput [(ngModel)]="search" (input)="applyFilter()" [placeholder]="'orgChart.searchHint' | translate" />
+      </mat-form-field>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>{{ 'requestTypes.fields.departmentId' | translate }}</mat-label>
+        <mat-select [(ngModel)]="department" (selectionChange)="applyFilter()">
+          <mat-option value="">{{ 'audit.all' | translate }}</mat-option>
+          <mat-option *ngFor="let d of departments" [value]="d.code">{{ d.name }}</mat-option>
+        </mat-select>
+      </mat-form-field>
+      <span class="spacer"></span>
+      <span class="count">{{ 'orgChart.people' | translate: { count: people } }}</span>
+      <button mat-stroked-button type="button" (click)="expandAll(true)">{{ 'orgChart.expandAll' | translate }}</button>
+      <button mat-stroked-button type="button" (click)="expandAll(false)">{{ 'orgChart.collapseAll' | translate }}</button>
+    </div>
+
+    <mat-progress-bar mode="indeterminate" *ngIf="loading"></mat-progress-bar>
+
+    <ul class="tree" *ngIf="!loading && roots.length">
+      <ng-container *ngFor="let n of managersOnly; trackBy: trackId">
+        <ng-container *ngTemplateOutlet="node; context: { $implicit: n }"></ng-container>
+      </ng-container>
+    </ul>
+
+    <div class="loners" *ngIf="!loading && loners.length">
+      <h4>{{ 'orgChart.noManager' | translate: { count: loners.length } }}</h4>
+      <p class="hint">{{ 'orgChart.noManagerHint' | translate }}</p>
+      <div class="chips">
+        <span class="person-chip" *ngFor="let n of loners; trackBy: trackId" [class.hit]="matches.has(n.id)">
+          {{ n.name }}<small *ngIf="n.jobName"> · {{ n.jobName }}</small>
+        </span>
+      </div>
+    </div>
+
+    <div class="ess-empty" *ngIf="!loading && !roots.length">
+      <mat-icon>account_tree</mat-icon>
+      <p>{{ 'shared.noDataAvailable' | translate }}</p>
+    </div>
+  </mat-card-content>
+</mat-card>
+
+<ng-template #node let-n>
+  <li>
+    <div class="card" [class.hit]="matches.has(n.id)" [class.dim]="(matches.size || 0) > 0 && !matches.has(n.id)">
+      <button type="button" class="twisty" *ngIf="n.children.length" (click)="toggle(n)"
+        [attr.aria-expanded]="open.has(n.id)" [attr.aria-label]="n.name">
+        <mat-icon>{{ open.has(n.id) ? 'expand_more' : 'chevron_left' }}</mat-icon>
+      </button>
+      <span class="twisty-space" *ngIf="!n.children.length"></span>
+      <span class="avatar">{{ initials(n.name) }}</span>
+      <span class="who">
+        <span class="name">{{ n.name }}</span>
+        <span class="job">{{ n.jobName }}<ng-container *ngIf="n.jobName && n.departmentName"> · </ng-container>{{ n.departmentName }}</span>
+      </span>
+      <span class="team" *ngIf="n.teamSize" [matTooltip]="'orgChart.teamSize' | translate: { count: n.teamSize }">
+        <mat-icon>groups</mat-icon>{{ n.teamSize }}
+      </span>
+    </div>
+    <ul *ngIf="n.children.length && open.has(n.id)">
+      <ng-container *ngFor="let c of n.children; trackBy: trackId">
+        <ng-container *ngTemplateOutlet="node; context: { $implicit: c }"></ng-container>
+      </ng-container>
+    </ul>
+  </li>
+</ng-template>

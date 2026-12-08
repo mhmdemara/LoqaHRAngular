@@ -659,9 +659,13 @@
       "training": "training type",
       "resignation": "resignation type",
       "loan": "loan type",
-      "expense": "expense type"
+      "expense": "expense type",
+      "department": "department",
+      "businessUnit": "business unit",
+      "position": "job position",
+      "holiday": "holiday"
     },
-    "confirmDelete": "Delete \"{{name}}\"? Types already used in requests can't be deleted.",
+    "confirmDelete": "Delete \"{{name}}\"? Items already in use can't be deleted.",
     "fields": {
       "name": "Name",
       "travelTo": "Travel destination",
@@ -673,11 +677,29 @@
       "gender": "Gender",
       "isImgRequired": "Attachment required",
       "workingDaysOnly": "Working days only",
-      "dependsOnWorkingDays": "Depends on working days"
+      "dependsOnWorkingDays": "Depends on working days",
+      "code": "Code",
+      "parentId": "Parent department",
+      "businessUnitId": "Business unit",
+      "managerUserId": "Manager",
+      "costCenterCode": "Cost center",
+      "description": "Description",
+      "employeeCount": "Employees",
+      "isActive": "Active",
+      "title": "Job title",
+      "departmentId": "Department",
+      "reportsToId": "Reports to",
+      "grade": "Grade",
+      "headcount": "Approved seats",
+      "filled": "Filled",
+      "vacant": "Vacant",
+      "date": "Date"
     },
     "hints": {
       "payEvery": "How often the balance is granted, in years (0 = once).",
-      "takeAfter": "Days of service before the employee can request it."
+      "takeAfter": "Days of service before the employee can request it.",
+      "code": "As in the ERP.",
+      "headcount": "Filled seats are counted from employees with the same job title."
     },
     "gender": {
       "All": "All",
@@ -685,10 +707,10 @@
       "Female": "Female"
     },
     "errors": {
-      "duplicate": "This name already exists.",
+      "duplicate": "This value already exists.",
       "range": "Enter a value from {{min}} to {{max}}.",
       "wholeNumber": "Enter a whole number.",
-      "deleteFailed": "Couldn't delete this type."
+      "deleteFailed": "Couldn't delete this item."
     }
   },
   "permissionType": {
@@ -1110,7 +1132,8 @@
       "evaluationSetup": "360° evaluation setup",
       "administration": "Administration",
       "settings": "Settings",
-      "recruitment": "Recruitment"
+      "recruitment": "Recruitment",
+      "organization": "Organization"
     },
     "items": {
       "dashboard": "Dashboard",
@@ -1195,7 +1218,14 @@
       "teamOnboarding": "Onboarding of my team",
       "blog": "Blog",
       "companyDashboard": "Company dashboard",
-      "platformDashboard": "Platform dashboard"
+      "platformDashboard": "Platform dashboard",
+      "orgChart": "Org chart",
+      "departments": "Departments",
+      "businessUnits": "Business units",
+      "jobPositions": "Job positions",
+      "holidays": "Official holidays",
+      "auditLog": "Audit log",
+      "backgroundJobs": "Background jobs"
     }
   },
   "tableTools": {
@@ -3070,7 +3100,7 @@
       "joined": "Joined"
     }
   },
-   "blog": {
+  "blog": {
     "title": "%BRAND% blog",
     "subtitle": "Practical articles on HR operations, employee self-service and Saudi labor rules.",
     "metaDescription": "Articles on HR management and employee self-service from the %BRAND% team.",
@@ -3201,5 +3231,83 @@
       "toWhom": "Addressed to",
       "withSalary": "Show salary in the letter"
     }
+  },
+  "audit": {
+    "entity": "Record type",
+    "action": "Action",
+    "all": "All",
+    "recordId": "Record #",
+    "from": "From",
+    "to": "To",
+    "search": "Search",
+    "searchHint": "User, path or changed value",
+    "reset": "Reset",
+    "when": "When",
+    "user": "User",
+    "system": "System",
+    "fields": "Fields",
+    "details": "Details",
+    "history": "History of this record",
+    "field": "Field",
+    "old": "Old value",
+    "new": "New value",
+    "noFields": "No field details.",
+    "actions": {
+      "Added": "Added",
+      "Modified": "Modified",
+      "Deleted": "Deleted"
+    }
+  },
+  "jobs": {
+    "inQueue": "In queue",
+    "scheduledCount": "{{count}} scheduled",
+    "succeeded24h": "Succeeded (24 h)",
+    "avgMs": "avg {{ms}} ms",
+    "failedAttempts24h": "{{count}} failed attempts in 24 h",
+    "statusLabel": "Status",
+    "status": {
+      "Pending": "Pending",
+      "Processing": "Running",
+      "Succeeded": "Succeeded",
+      "DeadLetter": "Failed",
+      "Cancelled": "Cancelled"
+    },
+    "type": "Job type",
+    "searchHint": "Type, correlation or error text",
+    "refresh": "Refresh",
+    "retryAll": "Retry all failed",
+    "created": "Created",
+    "queue": "Queue",
+    "runsAt": "runs at",
+    "attempts": "Attempts",
+    "duration": "Duration",
+    "retry": "Run again",
+    "cancel": "Cancel",
+    "payload": "Payload",
+    "result": "Result",
+    "lastError": "Last error",
+    "recurring": "Recurring jobs",
+    "name": "Name",
+    "schedule": "Schedule",
+    "nextRun": "Next run",
+    "lastRun": "Last run",
+    "active": "Active",
+    "runNow": "Run now",
+    "dailyAt": "Daily at {{time}} UTC",
+    "every": "Every {{minutes}} min",
+    "retried": "Queued again",
+    "cancelled": "Cancelled",
+    "triggered": "Started",
+    "confirmRetryAll": "Run the {{count}} failed jobs again?",
+    "confirmCancel": "Cancel this {{type}} job?"
+  },
+  "orgChart": {
+    "searchHint": "Name, job or department",
+    "people": "{{count}} employees",
+    "expandAll": "Expand all",
+    "collapseAll": "Collapse",
+    "noManager": "{{count}} employees without a manager or a team",
+    "noManagerHint": "Set their manager in the employee form to place them in the chart.",
+    "teamSize": "{{count}} people in this team"
   }
 }

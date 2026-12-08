@@ -1,0 +1,105 @@
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+
+  mat-form-field { width: 220px; }
+  .wide { flex: 1 1 260px; }
+  .spacer { flex: 1 1 0; }
+  .count { color: var(--brand-text-muted); font-size: 13px; }
+}
+
+.tree,
+.tree ul {
+  list-style: none;
+  margin: 0;
+  padding-inline-start: 0;
+}
+
+.tree ul {
+  margin-inline-start: 22px;
+  padding-inline-start: 18px;
+  border-inline-start: 1px dashed var(--brand-border);
+}
+
+.tree li { margin: 6px 0; }
+
+.card {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 12px 6px 6px;
+  border: 1px solid var(--brand-border-soft);
+  border-radius: 10px;
+  background: var(--brand-surface);
+  min-width: 260px;
+  max-width: 100%;
+
+  &.hit { border-color: var(--brand-primary); box-shadow: 0 0 0 1px var(--brand-primary) inset; }
+  &.dim { opacity: 0.55; }
+}
+
+.twisty {
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  padding: 0;
+  display: flex;
+  color: var(--brand-text-muted);
+}
+
+.twisty-space { width: 24px; }
+
+:host-context([dir='ltr']) .twisty mat-icon { transform: scaleX(-1); }
+
+.avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--brand-primary);
+  background: color-mix(in srgb, var(--brand-primary) 12%, transparent);
+  flex: none;
+}
+
+.who {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+
+  .name { font-weight: 600; }
+  .job { color: var(--brand-text-muted); font-size: 12px; }
+}
+
+.team {
+  margin-inline-start: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  color: var(--brand-text-muted);
+  font-size: 12px;
+
+  mat-icon { font-size: 16px; width: 16px; height: 16px; }
+}
+
+.loners {
+  margin-top: 24px;
+  h4 { margin: 0 0 4px; }
+  .hint { color: var(--brand-text-muted); font-size: 13px; margin: 0 0 10px; }
+}
+
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+
+.person-chip {
+  padding: 4px 10px;
+  border-radius: 14px;
+  border: 1px solid var(--brand-border-soft);
+  font-size: 13px;
+  small { color: var(--brand-text-muted); }
+  &.hit { border-color: var(--brand-primary); }
+}

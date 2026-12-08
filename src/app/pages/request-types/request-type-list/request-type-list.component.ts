@@ -44,7 +44,13 @@ export class RequestTypeListComponent extends BaseService implements OnInit, OnD
     super(injector);
     // search in every shown column (numbers / yes-no included)
     this.dataSource.filterPredicate = (row, filter) =>
-      this.columns.some((c) => String(row?.[c.key] ?? '').toLowerCase().includes(filter));
+      this.columns.some((c) => String(this.cellValue(c, row) ?? '').toLowerCase().includes(filter));
+    // sort by what the cell shows (e.g. the parent's name, not its id)
+    this.dataSource.sortingDataAccessor = (row, key) => {
+      const col = this.columns.find((c) => c.key === key);
+      const v = col ? this.cellValue(col, row) : row?.[key];
+      return typeof v === 'number' ? v : String(v ?? '').toLowerCase();
+    };
   }
 
   ngOnInit() {
@@ -76,7 +82,9 @@ export class RequestTypeListComponent extends BaseService implements OnInit, OnD
       if (def !== this.def) return; // the user switched type meanwhile
       this.loading = false;
       if (res.isSuccess) {
-        this.dataSource.data = res.data ?? [];
+        const sortKey = def.sortKey ?? def.nameKey;
+        this.dataSource.data = [...(res.data ?? [])].sort((a, b) =>
+          String(a?.[sortKey] ?? '').localeCompare(String(b?.[sortKey] ?? ''), undefined, { numeric: true }));
       } else {
         this.alert.fromResponse(res);
       }
@@ -91,6 +99,13 @@ export class RequestTypeListComponent extends BaseService implements OnInit, OnD
 
   optionLabel(field: RequestTypeField, value: any): string {
     return field.options?.find((o) => o.value === value)?.label ?? String(value ?? '');
+  }
+
+  /** what a cell shows: the display property (parentName), the option label, a yyyy-MM-dd date, or the value */
+  cellValue(col: RequestTypeField, row: any): any {
+    if (col.displayKey) return row?.[col.displayKey] ?? '';
+    if (col.kind === 'date') return String(row?.[col.key] ?? '').slice(0, 10);
+    return row?.[col.key];
   }
 
   createObject() {

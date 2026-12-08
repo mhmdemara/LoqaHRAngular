@@ -49,8 +49,10 @@
                   {{ element[col.key] ? 'check_circle' : 'remove_circle_outline' }}
                 </mat-icon>
               </ng-container>
-              <ng-container *ngSwitchCase="'select'">{{ optionLabel(col, element[col.key])|translate }}</ng-container>
-              <ng-container *ngSwitchDefault>{{ element[col.key] }}</ng-container>
+              <ng-container *ngSwitchCase="'select'">
+                {{ col.displayKey ? cellValue(col, element) : (optionLabel(col, element[col.key])|translate) }}
+              </ng-container>
+              <ng-container *ngSwitchDefault>{{ cellValue(col, element) }}</ng-container>
             </ng-container>
           </td>
         </ng-container>

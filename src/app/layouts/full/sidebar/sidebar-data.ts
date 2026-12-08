@@ -136,13 +136,26 @@ export const navSections: NavSection[] = [
     ],
   },
   {
+    id: 'organization',
+    roles: HR,
+    items: [
+      { label: 'orgChart', icon: 'hierarchy-2', route: '/organization/chart' },
+      { label: 'departments', icon: 'building-community', route: '/organization/department' },
+      { label: 'businessUnits', icon: 'briefcase', route: '/organization/businessUnit' },
+      { label: 'jobPositions', icon: 'id-badge-2', route: '/organization/position' },
+      { label: 'holidays', icon: 'calendar-event', route: '/organization/holiday' },
+    ],
+  },
+  {
     id: 'administration',
-    roles: [RolesEnum.Admin, RolesEnum.HR, RolesEnum.ITSupport],
+    roles: [RolesEnum.Admin, RolesEnum.HR, RolesEnum.ITSupport, RolesEnum.SuperAdmin],
     items: [
       { label: 'users', icon: 'users', route: '/users/list', roles: [RolesEnum.Admin, RolesEnum.HR, RolesEnum.ITSupport] },
       { label: 'timeKeepers', icon: 'user-cog', route: '/users/users-time-keeper-list', roles: HR },
       { label: 'workflows', icon: 'git-branch', route: '/workflow-management/list', roles: HR },
       { label: 'allDelegations', icon: 'arrows-exchange', route: '/workflow/admin/delegations', roles: HR },
+      { label: 'auditLog', icon: 'history', route: '/system/audit-log', roles: [RolesEnum.Admin, RolesEnum.HR, RolesEnum.SuperAdmin] },
+      { label: 'backgroundJobs', icon: 'list-check', route: '/system/background-jobs', roles: [RolesEnum.SuperAdmin] },
     ],
   },
   {

@@ -9,6 +9,7 @@ import {
   Validators,
 } from '@angular/forms';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
+import { forkJoin, of } from 'rxjs';
 import { DirectionService } from 'src/app/services/layout/direction.service';
 import { AlertService } from 'src/base/services/alert.service';
 import { BaseService } from 'src/base/services/base.service';
@@ -32,6 +33,10 @@ export class AddEditRequestTypeComponent extends BaseService implements OnInit {
   form: FormGroup;
   model: 'create' | 'update' = 'create';
   def: RequestTypeDef;
+  /** form fields (display-only columns are not edited) */
+  fields: RequestTypeField[] = [];
+  /** options of the selects that load them from the API, by field key */
+  loaded: Record<string, { value: any; label: string }[]> = {};
   saving = false;
 
   constructor(
@@ -48,14 +53,35 @@ export class AddEditRequestTypeComponent extends BaseService implements OnInit {
 
   ngOnInit() {
     this.def = this.data.def;
+    this.fields = this.def.fields.filter((f) => f.kind !== 'display');
     this.model = this.data.item ? 'update' : 'create';
     this.initForm();
     if (this.isUpdateMode()) this.setFormData();
+    this.loadOptions();
+  }
+
+  private loadOptions() {
+    const remote = this.fields.filter((f) => f.kind === 'select' && f.optionsUrl);
+    if (!remote.length) return;
+    forkJoin(remote.map((f) => this.httpService.GET(f.optionsUrl!))).subscribe((results) => {
+      remote.forEach((f, i) => {
+        const res = results[i];
+        const label = f.optionLabelKey ?? 'name';
+        const selfId = this.data.item?.id;
+        this.loaded[f.key] = (res?.isSuccess && Array.isArray(res.data) ? res.data : [])
+          .filter((r: any) => !(f.excludeSelf && selfId != null && r?.id === selfId))
+          .map((r: any) => ({ value: r?.id, label: String(r?.[label] ?? r?.id ?? '') }));
+      });
+    });
+  }
+
+  optionsOf(f: RequestTypeField) {
+    return f.optionsUrl ? this.loaded[f.key] ?? [] : f.options ?? [];
   }
 
   initForm() {
     const controls: Record<string, FormControl> = {};
-    for (const f of this.def.fields) {
+    for (const f of this.fields) {
       controls[f.key] = new FormControl(f.default ?? (f.kind === 'text' ? '' : null), this.validators(f));
     }
     this.form = this.fb.group(controls);
@@ -68,25 +94,26 @@ export class AddEditRequestTypeComponent extends BaseService implements OnInit {
     if (f.min !== undefined) v.push(Validators.min(f.min));
     if (f.max !== undefined) v.push(Validators.max(f.max));
     if (f.kind === 'number') v.push(wholeNumber);
-    if (f.key === this.def.nameKey) v.push(this.uniqueName);
+    if (f.key === (this.def.uniqueKey ?? this.def.nameKey)) v.push(this.uniqueName);
     return v;
   }
 
-  /** same name (case and spaces ignored) as another row of this company */
+  /** same value (case and spaces ignored; dates by day) as another row of this company */
   private uniqueName: ValidatorFn = (c: AbstractControl): ValidationErrors | null => {
-    const value = String(c.value ?? '').trim().toLowerCase();
+    const norm = (v: any) => String(v ?? '').trim().toLowerCase().slice(0, this.def.uniqueKey === 'date' ? 10 : undefined);
+    const value = norm(c.value);
     if (!value) return null;
+    const key = this.def.uniqueKey ?? this.def.nameKey;
     const currentId = this.data.item?.id;
-    const taken = (this.data.existing ?? []).some(
-      (r) => r.id !== currentId && String(r?.[this.def.nameKey] ?? '').trim().toLowerCase() === value
-    );
+    const taken = (this.data.existing ?? []).some((r) => r.id !== currentId && norm(r?.[key]) === value);
     return taken ? { duplicate: true } : null;
   };
 
   setFormData() {
     const patch: any = {};
-    for (const f of this.def.fields) {
-      const v = this.data.item?.[f.key];
+    for (const f of this.fields) {
+      let v = this.data.item?.[f.key];
+      if (f.kind === 'date' && v) v = String(v).slice(0, 10);
       patch[f.key] = v === undefined || v === null ? f.default ?? (f.kind === 'text' ? '' : null) : v;
     }
     this.form.patchValue(patch);
@@ -119,11 +146,12 @@ export class AddEditRequestTypeComponent extends BaseService implements OnInit {
       return;
     }
     const body: any = {};
-    for (const f of this.def.fields) {
+    for (const f of this.fields) {
       let v = this.form.value[f.key];
       if (f.kind === 'text') v = String(v ?? '').trim();
       if (f.kind === 'number') v = Number(v ?? 0);
       if (f.kind === 'checkbox') v = !!v;
+      if (f.kind === 'select' && (v === '' || v === undefined)) v = null;
       body[f.key] = v;
     }
     if (this.isUpdateMode()) body.id = this.data.item.id;
