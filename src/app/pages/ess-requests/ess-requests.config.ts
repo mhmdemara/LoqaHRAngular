@@ -39,7 +39,9 @@ export type RequestTypeKey =
   | 'resignation'
   | 'clearance'
   | 'permission'
-  | 'letter';
+  | 'letter'
+  | 'attendanceCorrection'
+  | 'overtime';
 
 export type RequestMode = 'self' | 'hr';
 
@@ -454,6 +456,93 @@ export const REQUEST_TYPES: RequestTypeDef[] = [
       toWhom: v.toWhom,
       letterTypeId: v.letterTypeId,
       withSalary: !!v.withSalary,
+    }),
+  },
+  // 8) Punch correction (forgot / wrong check-in or check-out) ----------------------------
+  {
+    key: 'attendanceCorrection',
+    icon: 'fingerprint',
+    title: 'essRequests.types.attendanceCorrection',
+    hrTitle: 'essRequests.hrTypes.attendanceCorrection',
+    api: API.attendanceCorrection,
+    canEdit: false, // cancel and submit again
+    dateFormat: 'yyyy-MM-dd',
+    fields: [
+      { key: 'attendanceDate', label: 'essRequests.f.date', kind: 'date', required: true, default: today, span: true },
+      { key: 'checkIn', label: 'essRequests.f.checkIn', kind: 'time' },
+      { key: 'checkOut', label: 'essRequests.f.checkOut', kind: 'time' },
+      { key: 'checkOutNextDay', label: 'essRequests.f.checkOutNextDay', kind: 'checkbox', span: true, visibleIf: (v) => !!v.checkOut },
+      { key: 'reason', label: 'essRequests.f.reason', kind: 'textarea', required: true, maxLength: 300, span: true },
+    ],
+    columns: [
+      { keys: ['attendanceDate'], label: 'essRequests.f.date', kind: 'date' },
+      { keys: ['originalCheckIn'], label: 'essRequests.col.recordedIn' },
+      { keys: ['originalCheckOut'], label: 'essRequests.col.recordedOut' },
+      { keys: ['checkIn'], label: 'essRequests.f.checkIn' },
+      { keys: ['checkOut'], label: 'essRequests.f.checkOut' },
+      { keys: ['reason'], label: 'essRequests.f.reason' },
+      STATUS_COL,
+      CREATED_COL,
+    ],
+    validate: (v) => {
+      if (!v.checkIn && !v.checkOut) return 'essRequests.err.inOrOut';
+      if (v.checkIn && v.checkOut && !v.checkOutNextDay && toMin(v.checkOut) <= toMin(v.checkIn)) return 'essRequests.err.timeOrderNextDay';
+      return null;
+    },
+    toPayload: (v) => ({
+      attendanceDate: v.attendanceDate,
+      checkIn: v.checkIn || null,
+      checkOut: v.checkOut || null,
+      checkOutNextDay: !!v.checkOut && !!v.checkOutNextDay,
+      reason: v.reason ?? '',
+    }),
+  },
+
+  // 9) Overtime / on-call --------------------------------------------------------------------
+  {
+    key: 'overtime',
+    icon: 'clock-plus',
+    title: 'essRequests.types.overtime',
+    hrTitle: 'essRequests.hrTypes.overtime',
+    api: API.overtime,
+    canEdit: false,
+    dateFormat: 'yyyy-MM-dd',
+    fields: [
+      {
+        key: 'kind',
+        label: 'essRequests.f.overtimeKind',
+        kind: 'select',
+        required: true,
+        default: () => 'Overtime',
+        options: [
+          { value: 'Overtime', label: 'essRequests.otKind.Overtime' },
+          { value: 'OnCall', label: 'essRequests.otKind.OnCall' },
+        ],
+      },
+      { key: 'workDate', label: 'essRequests.f.date', kind: 'date', required: true, default: today },
+      { key: 'fromTime', label: 'essRequests.f.fromTime', kind: 'time', required: true },
+      { key: 'toTime', label: 'essRequests.f.toTime', kind: 'time', required: true },
+      { key: 'endsNextDay', label: 'essRequests.f.endsNextDay', kind: 'checkbox', span: true },
+      { key: 'reason', label: 'essRequests.f.reason', kind: 'textarea', required: true, maxLength: 300, span: true },
+    ],
+    columns: [
+      { keys: ['kind'], label: 'essRequests.f.overtimeKind' },
+      { keys: ['workDate'], label: 'essRequests.f.date', kind: 'date' },
+      { keys: ['fromTime'], label: 'essRequests.f.fromTime' },
+      { keys: ['toTime'], label: 'essRequests.f.toTime' },
+      { keys: ['duration'], label: 'essRequests.col.duration' },
+      STATUS_COL,
+      CREATED_COL,
+    ],
+    validate: (v) =>
+      v.fromTime && v.toTime && !v.endsNextDay && toMin(v.toTime) <= toMin(v.fromTime) ? 'essRequests.err.timeOrderNextDay' : null,
+    toPayload: (v) => ({
+      kind: v.kind,
+      workDate: v.workDate,
+      fromTime: v.fromTime,
+      toTime: v.toTime,
+      endsNextDay: !!v.endsNextDay,
+      reason: v.reason ?? '',
     }),
   },
 ];

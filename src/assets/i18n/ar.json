@@ -1225,7 +1225,14 @@
       "jobPositions": "الوظائف",
       "holidays": "العطل الرسمية",
       "auditLog": "سجل التدقيق",
-      "backgroundJobs": "المهام الخلفية"
+      "backgroundJobs": "المهام الخلفية",
+      "myAttendanceCorrections": "تصحيح البصمة",
+      "myOvertime": "العمل الإضافي",
+      "myTimesheet": "كشف الدوام الشهري",
+      "teamTimesheets": "اعتماد كشوف الدوام",
+      "timesheetsHr": "كشوف الدوام الشهرية",
+      "allAttendanceCorrections": "طلبات تصحيح البصمة",
+      "allOvertime": "طلبات العمل الإضافي"
     }
   },
   "tableTools": {
@@ -3171,7 +3178,9 @@
     "err": {
       "endBeforeStart": "تاريخ النهاية يجب أن يكون بعد تاريخ البداية أو يساويه.",
       "timeOrder": "وقت النهاية يجب أن يكون بعد وقت البداية.",
-      "attachmentRequired": "نوع الإجازة المختار يتطلب إرفاق مستند."
+      "attachmentRequired": "نوع الإجازة المختار يتطلب إرفاق مستند.",
+      "inOrOut": "أدخل وقت الحضور أو الانصراف أو كليهما.",
+      "timeOrderNextDay": "وقت النهاية يجب أن يكون بعد وقت البداية، أو حدد أنه في اليوم التالي."
     },
     "types": {
       "leave": "الإجازات",
@@ -3180,7 +3189,9 @@
       "resignation": "الاستقالة",
       "clearance": "إخلاء الطرف",
       "permission": "الاستئذان",
-      "letter": "خطابات التعريف"
+      "letter": "خطابات التعريف",
+      "attendanceCorrection": "تصحيح البصمة",
+      "overtime": "العمل الإضافي والاستدعاء"
     },
     "hrTypes": {
       "leave": "إجازة لموظف",
@@ -3189,7 +3200,9 @@
       "resignation": "استقالة لموظف",
       "clearance": "إخلاء طرف لموظف",
       "permission": "استئذان لموظف",
-      "letter": "خطاب تعريف لموظف"
+      "letter": "خطاب تعريف لموظف",
+      "attendanceCorrection": "تصحيح بصمة لموظف",
+      "overtime": "عمل إضافي لموظف"
     },
     "visa": {
       "ReentryVisa": "خروج وعودة",
@@ -3202,7 +3215,9 @@
       "workerCode": "الرقم الوظيفي",
       "workerName": "اسم الموظف",
       "days": "عدد الأيام",
-      "duration": "المدة"
+      "duration": "المدة",
+      "recordedIn": "الحضور المسجل",
+      "recordedOut": "الانصراف المسجل"
     },
     "f": {
       "employee": "الموظف",
@@ -3229,7 +3244,17 @@
       "toTime": "إلى الساعة",
       "letterType": "نوع الخطاب",
       "toWhom": "موجه إلى",
-      "withSalary": "إظهار الراتب في الخطاب"
+      "withSalary": "إظهار الراتب في الخطاب",
+      "checkIn": "وقت الحضور",
+      "checkOut": "وقت الانصراف",
+      "checkOutNextDay": "الانصراف في اليوم التالي",
+      "reason": "السبب",
+      "overtimeKind": "النوع",
+      "endsNextDay": "ينتهي في اليوم التالي"
+    },
+    "otKind": {
+      "Overtime": "عمل إضافي",
+      "OnCall": "استدعاء (On-call)"
     }
   },
   "audit": {
@@ -3309,5 +3334,76 @@
     "noManager": "{{count}} موظف بلا مدير وبلا فريق",
     "noManagerHint": "حدد المدير في بيانات الموظف ليظهر في المخطط.",
     "teamSize": "{{count}} شخص في هذا الفريق"
+  },
+  "timesheet": {
+    "employeeTitle": "كشف دوام موظف",
+    "backToTeam": "رجوع للقائمة",
+    "month": "الشهر",
+    "prevMonth": "الشهر السابق",
+    "nextMonth": "الشهر التالي",
+    "all": "الكل",
+    "search": "بحث بالاسم أو الكود",
+    "empty": "لا يوجد موظفون لهذا الشهر.",
+    "period": {
+      "Open": "مفتوح",
+      "Approved": "معتمد",
+      "Rejected": "مرفوض"
+    },
+    "approvedBy": "اعتمده {{name}} والشهر مقفل",
+    "rejectedBy": "رفضه {{name}}",
+    "notEnded": "الشهر لم ينتهِ بعد: يمكن اعتماده بعد آخر يوم فيه.",
+    "sum": {
+      "present": "أيام الحضور",
+      "absent": "الغياب",
+      "missingPunch": "بصمة ناقصة",
+      "leave": "أيام الإجازة",
+      "worked": "ساعات العمل",
+      "late": "التأخير",
+      "overtime": "العمل الإضافي",
+      "onCall": "الاستدعاء",
+      "employees": "الموظفون",
+      "pendingRequests": "طلبات معلقة"
+    },
+    "col": {
+      "date": "اليوم",
+      "status": "الحالة",
+      "scheduled": "الوردية",
+      "in": "الحضور",
+      "out": "الانصراف",
+      "worked": "العمل",
+      "late": "تأخير",
+      "early": "خروج مبكر",
+      "overtime": "إضافي",
+      "employee": "الموظف",
+      "pending": "معلق"
+    },
+    "day": {
+      "Present": "حاضر",
+      "Absent": "غائب",
+      "MissingPunch": "بصمة ناقصة",
+      "Leave": "إجازة",
+      "Holiday": "عطلة رسمية",
+      "OffDay": "راحة",
+      "Upcoming": "قادم"
+    },
+    "pendingCorrection": "يوجد طلب تصحيح بصمة معلق",
+    "pendingOvertime": "يوجد طلب عمل إضافي معلق",
+    "askCorrection": "طلب تصحيح البصمة",
+    "askOvertime": "طلب عمل إضافي",
+    "selected": "تم اختيار {{count}}",
+    "comment": "ملاحظة (مطلوبة عند الرفض)",
+    "approve": "اعتماد",
+    "reject": "رفض",
+    "reopen": "إعادة فتح",
+    "confirmApprove": "اعتماد كشوف {{count}} موظف؟ سيُقفل الشهر أمام أي تصحيح أو عمل إضافي جديد.",
+    "confirmReject": "رفض كشوف {{count}} موظف؟",
+    "confirmReopen": "إعادة فتح كشوف {{count}} موظف؟",
+    "msg": {
+      "approved": "تم اعتماد الكشوف",
+      "rejected": "تم رفض الكشوف",
+      "reopened": "تمت إعادة فتح الكشوف",
+      "commentRequired": "اكتب سبب الرفض في الملاحظة",
+      "hasPending": "لا يمكن الاعتماد قبل البت في الطلبات المعلقة لهؤلاء الموظفين:"
+    }
   }
 }
