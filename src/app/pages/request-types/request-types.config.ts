@@ -1,3 +1,4 @@
+import { EmployeeDocumentTypeController, ProbationCriterionController } from 'src/base/APIs/EmployeeRecordsController';
 import { ExpenseTypeController } from 'src/base/APIs/ExpenseTypeController';
 import { LeaveTypeController } from 'src/base/APIs/LeaveTypeController';
 import { LoanTypeController } from 'src/base/APIs/LoanTypeController';
@@ -23,7 +24,8 @@ import { EmployeeController } from 'src/base/APIs/EmployeeController';
  */
 export type RequestTypeKey =
   | 'leave' | 'travel' | 'training' | 'resignation' | 'loan' | 'expense'
-  | 'department' | 'businessUnit' | 'position' | 'holiday';
+  | 'department' | 'businessUnit' | 'position' | 'holiday'
+  | 'documentType' | 'probationCriterion';
 
 /** display = a column only (computed by the API, e.g. employee count), never in the form */
 export type FieldKind = 'text' | 'number' | 'checkbox' | 'select' | 'date' | 'display';
@@ -213,6 +215,33 @@ export const REQUEST_TYPES: Record<RequestTypeKey, RequestTypeDef> = {
     fields: [
       { key: 'date', kind: 'date', required: true, column: true },
       NAME(120),
+    ],
+  },
+  documentType: {
+    key: 'documentType',
+    api: EmployeeDocumentTypeController,
+    navLabel: 'documentTypes',
+    nameKey: 'name',
+    fields: [
+      NAME(100),
+      { key: 'requiresExpiry', kind: 'checkbox', default: true, column: true },
+      { key: 'alertDaysBefore', kind: 'number', required: true, min: 0, max: 365, default: 30, column: true, hint: true },
+      { key: 'isMandatory', kind: 'checkbox', default: false, column: true, hint: true },
+      { key: 'isActive', kind: 'checkbox', default: true, column: true },
+    ],
+  },
+  probationCriterion: {
+    key: 'probationCriterion',
+    api: ProbationCriterionController,
+    navLabel: 'probationCriteria',
+    nameKey: 'name',
+    sortKey: 'sortOrder',
+    fields: [
+      NAME(100),
+      { key: 'description', kind: 'text', maxLength: 300, default: '' },
+      { key: 'weight', kind: 'number', required: true, min: 1, max: 100, default: 1, column: true, hint: true },
+      { key: 'sortOrder', kind: 'number', min: 0, max: 999, default: 0, column: true },
+      { key: 'isActive', kind: 'checkbox', default: true, column: true },
     ],
   },
 };

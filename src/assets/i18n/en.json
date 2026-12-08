@@ -588,7 +588,8 @@
       "TrainingRequests": "Training Requests",
       "RelativesRequests": "Relatives Requests",
       "AttendanceCorrections": "Punch correction",
-      "OvertimeRequests": "Overtime"
+      "OvertimeRequests": "Overtime",
+      "ProbationEvaluations": "Probation evaluation"
     },
     "delegation": {
       "title": "My Delegations",
@@ -766,7 +767,9 @@
       "department": "department",
       "businessUnit": "business unit",
       "position": "job position",
-      "holiday": "holiday"
+      "holiday": "holiday",
+      "documentType": "document type",
+      "probationCriterion": "evaluation criterion"
     },
     "confirmDelete": "Delete \"{{name}}\"? Items already in use can't be deleted.",
     "fields": {
@@ -796,13 +799,21 @@
       "headcount": "Approved seats",
       "filled": "Filled",
       "vacant": "Vacant",
-      "date": "Date"
+      "date": "Date",
+      "requiresExpiry": "Has an expiry date",
+      "alertDaysBefore": "Alert before (days)",
+      "isMandatory": "Mandatory for everyone",
+      "weight": "Weight",
+      "sortOrder": "Order"
     },
     "hints": {
       "payEvery": "How often the balance is granted, in years (0 = once).",
       "takeAfter": "Days of service before the employee can request it.",
       "code": "As in the ERP.",
-      "headcount": "Filled seats are counted from employees with the same job title."
+      "headcount": "Filled seats are counted from employees with the same job title.",
+      "alertDaysBefore": "The employee and HR are alerted this many days before the document expires.",
+      "isMandatory": "Listed under \"Missing documents\" for every employee without one.",
+      "weight": "How much the criterion counts in the final score (1 to 100)."
     },
     "gender": {
       "All": "All",
@@ -1340,7 +1351,14 @@
       "shiftAssignments": "Shift assignments",
       "teamRoster": "Team roster",
       "shiftRoster": "Shift roster",
-      "workflowAnalytics": "Approval performance"
+      "workflowAnalytics": "Approval performance",
+      "myRecords": "My records",
+      "teamProbation": "Probation",
+      "employeeDocuments": "Employee documents",
+      "employeeContracts": "Employee contracts",
+      "probations": "Probation periods",
+      "documentTypes": "Document types",
+      "probationCriteria": "Probation criteria"
     }
   },
   "tableTools": {
@@ -3550,5 +3568,158 @@
     "pendingNow": "Pending now",
     "noData": "No data in this period.",
     "howTo": "Set the time to act and escalation per step in the workflow screen. Overdue requests are escalated every 30 minutes."
+  },
+  "records": {
+    "employee": "Employee",
+    "status": "Status",
+    "file": "File",
+    "notes": "Notes",
+    "download": "Download",
+    "chooseFile": "Choose file",
+    "replaceFile": "Replace file",
+    "pickEmployee": "Choose the employee",
+    "fileTooLarge": "The file is larger than 5 MB",
+    "fileNotAvailable": "The file is not available",
+    "daysLeft": "{{n}} days left",
+    "daysAgo": "{{n}} days ago",
+    "searchHint": "Search by name, code or number",
+    "state": {
+      "NoExpiry": "No expiry",
+      "Valid": "Valid",
+      "ExpiringSoon": "Expiring soon",
+      "Expired": "Expired"
+    },
+    "kind": {
+      "Limited": "Fixed term",
+      "Unlimited": "Open-ended"
+    },
+    "cstatus": {
+      "Active": "Active",
+      "Renewed": "Renewed",
+      "Ended": "Ended"
+    },
+    "pstatus": {
+      "InProgress": "In progress",
+      "UnderReview": "Under approval",
+      "Confirmed": "Confirmed",
+      "Terminated": "Not confirmed"
+    },
+    "rstatus": {
+      "Pending": "Pending approval",
+      "Approved": "Approved",
+      "Rejected": "Rejected",
+      "Cancelled": "Cancelled"
+    },
+    "reco": {
+      "Confirm": "Confirm the employee",
+      "Extend": "Extend the probation",
+      "Terminate": "Do not confirm (end)"
+    },
+    "docs": {
+      "add": "Add document",
+      "edit": "Edit document",
+      "type": "Document type",
+      "number": "Number",
+      "issueDate": "Issue date",
+      "expiryDate": "Expiry date",
+      "issuePlace": "Issue place",
+      "expiryRequired": "Expiry date is required for this type",
+      "typeRequired": "Choose the document type",
+      "expiryAfterIssue": "The expiry date must be after the issue date",
+      "total": "All documents",
+      "missingTile": "Employees missing documents",
+      "tabAll": "Documents",
+      "tabMissing": "Missing documents",
+      "missingNote": "Active employees without a document of a mandatory type.",
+      "missingDocs": "Missing",
+      "noMissing": "No mandatory documents are missing.",
+      "empty": "No documents.",
+      "noTypes": "Add document types first in settings.",
+      "confirmDelete": "Delete the document \"{{name}}\"?"
+    },
+    "contracts": {
+      "addTitle": "New contract",
+      "editTitle": "Edit contract",
+      "renewTitle": "Renew contract",
+      "endTitle": "End contract",
+      "number": "Contract number",
+      "kind": "Contract type",
+      "start": "Start date",
+      "end": "End date",
+      "year": "year",
+      "probationDays": "Probation (days)",
+      "probationHint": "The first contract with a probation starts its follow-up",
+      "jobTitle": "Job title",
+      "salary": "Salary",
+      "basic": "Basic",
+      "housing": "Housing",
+      "transport": "Transport",
+      "other": "Other allowances",
+      "total": "Total",
+      "signedCopy": "Signed copy",
+      "period": "Period",
+      "renewal": "Renewal",
+      "expired": "Expired (not renewed)",
+      "endingSoon": "Ending within 60 days",
+      "searchHint": "Search by name, code or contract number",
+      "renewAction": "Renew",
+      "endAction": "End contract",
+      "lastDay": "Last day of the contract",
+      "renewNote": "The current contract ends the day before the renewal starts and stays in the history.",
+      "endNote": "Ending a contract records the last day only. Termination and final settlement come in the next batch.",
+      "numberRequired": "Contract number is required",
+      "startRequired": "Start date is required",
+      "endRequired": "End date is required",
+      "endAfterStart": "The end date must be after the start",
+      "empty": "No contracts.",
+      "confirmDelete": "Delete contract {{name}}?"
+    },
+    "probation": {
+      "evaluateTitle": "Probation evaluation",
+      "evaluate": "Evaluate",
+      "details": "Details",
+      "totalDays": "{{n}} days",
+      "weight": "Weight",
+      "overall": "Overall score",
+      "recommendation": "Recommendation",
+      "extendDays": "Extension (days)",
+      "extendRoom": "{{n}} days available (180 days maximum)",
+      "commentOptional": "Comments (optional)",
+      "commentRequired": "Reason (required)",
+      "approvalNote": "The evaluation goes through the approval workflow; the decision applies once approved.",
+      "send": "Send for approval",
+      "sent": "Evaluation sent for approval",
+      "scoreAll": "Score every criterion",
+      "extendInvalid": "The extension is not valid",
+      "reasonRequired": "Write the reason of the recommendation",
+      "noCriteria": "No evaluation criteria yet: add them in Settings → Probation criteria.",
+      "scale": {
+        "1": "Poor",
+        "2": "Below expectations",
+        "3": "Meets expectations",
+        "4": "Very good",
+        "5": "Excellent"
+      },
+      "period": "Period",
+      "extended": "Extended",
+      "byDays": "{{n}} days",
+      "manager": "Manager",
+      "noEvaluations": "Not evaluated yet.",
+      "cancelEvaluation": "Cancel evaluation",
+      "confirmCancel": "Cancel the evaluation sent?",
+      "startTitle": "Start probation",
+      "startNote": "For an employee without a recorded contract. The first contract with a probation starts it automatically.",
+      "overdue": "Ended {{n}} days ago without a decision",
+      "lastScore": "Last score",
+      "empty": "No probation periods."
+    },
+    "my": {
+      "documents": "My documents",
+      "contracts": "My contracts",
+      "probation": "Probation",
+      "noDocuments": "No documents recorded.",
+      "noContracts": "No contracts recorded.",
+      "docsNote": "To update a document, contact HR."
+    }
   }
 }

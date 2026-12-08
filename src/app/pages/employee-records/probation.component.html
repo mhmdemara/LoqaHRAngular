@@ -1,0 +1,45 @@
+<app-page-header></app-page-header>
+
+<mat-card class="cardWithShadow theme-card">
+  <mat-card-content>
+    <div class="rec-toolbar">
+      <mat-button-toggle-group [(ngModel)]="status" (change)="load()">
+        <mat-button-toggle value="">{{ 'timesheet.all' | translate }}</mat-button-toggle>
+        <mat-button-toggle *ngFor="let s of statuses" [value]="s">{{ ('records.pstatus.' + s) | translate }}</mat-button-toggle>
+      </mat-button-toggle-group>
+      <span class="spacer"></span>
+      <button mat-stroked-button type="button" *ngIf="isHr" (click)="start()"><mat-icon>play_arrow</mat-icon>{{ 'records.probation.startTitle' | translate }}</button>
+    </div>
+    <div class="ess-note m-b-12" *ngIf="!criteria.length && !loading">{{ 'records.probation.noCriteria' | translate }}</div>
+    <mat-progress-bar mode="indeterminate" *ngIf="loading"></mat-progress-bar>
+
+    <div class="prob-list">
+      <div class="prob" *ngFor="let p of rows" [ngClass]="urgency(p)">
+        <div class="prob-main">
+          <div>
+            <div class="worker">{{ p.workerName }}</div>
+            <small class="muted-text">{{ p.workerCode }}<ng-container *ngIf="p.departmentCode"> · {{ p.departmentCode }}</ng-container><ng-container *ngIf="p.managerName"> · {{ p.managerName }}</ng-container></small>
+          </div>
+          <span class="st" [ngClass]="'s-p' + p.status">{{ ('records.pstatus.' + p.status) | translate }}</span>
+        </div>
+        <div class="prob-bar">
+          <span class="bar"><span class="fill" [style.width.%]="progress(p)"></span></span>
+          <span class="dates" dir="ltr">{{ p.startDate | date: 'dd/MM' }} → {{ p.endDate | date: 'dd/MM/yyyy' }}</span>
+        </div>
+        <div class="prob-foot">
+          <span *ngIf="p.status === 'InProgress' || p.status === 'UnderReview'" [class.danger-text]="p.daysLeft < 0" [class.warn-text]="p.daysLeft >= 0 && p.daysLeft <= 14">
+            {{ (p.daysLeft < 0 ? 'records.probation.overdue' : 'records.daysLeft') | translate: { n: p.daysLeft < 0 ? -p.daysLeft : p.daysLeft } }}
+          </span>
+          <span class="muted-text" *ngIf="p.extensionDays">· {{ 'records.probation.extended' | translate }} {{ 'records.probation.byDays' | translate: { n: p.extensionDays } }}</span>
+          <span class="muted-text" *ngIf="p.lastScore != null">· {{ 'records.probation.lastScore' | translate }} <span dir="ltr">{{ p.lastScore }}%</span></span>
+          <span class="spacer"></span>
+          <button mat-button type="button" (click)="details(p)">{{ 'records.probation.details' | translate }}</button>
+          <button mat-flat-button color="primary" type="button" *ngIf="p.canEvaluate" (click)="evaluate(p)">
+            <mat-icon>rate_review</mat-icon>{{ 'records.probation.evaluate' | translate }}
+          </button>
+        </div>
+      </div>
+    </div>
+    <div class="empty" *ngIf="!loading && !rows.length">{{ 'records.probation.empty' | translate }}</div>
+  </mat-card-content>
+</mat-card>
