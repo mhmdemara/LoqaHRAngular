@@ -640,7 +640,9 @@
       "NO.": "NO.",
       "title": "Title",
       "description": "Description",
-      "multiAttend": "Multi Attend"
+      "multiAttend": "Multi Attend",
+      "rotationNote": "These are the fixed schedules. Employees on shift rotations are scheduled from",
+      "rotationLink": "Shift rotations"
     },
     "addShift": {
       "mainTitle": "Add Shift",
