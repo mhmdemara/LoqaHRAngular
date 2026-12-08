@@ -1,0 +1,201 @@
+@use '../timesheet/timesheet.scss';
+
+.tab-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 16px 0;
+}
+
+.shift-form {
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px 16px;
+    margin: 6px 0 14px;
+    @media (max-width: 600px) { grid-template-columns: 1fr; }
+  }
+
+  .duration {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    strong { font-size: 18px; }
+  }
+}
+
+.colors, .brush, .quick {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.swatch {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  cursor: pointer;
+  &.on { border-color: var(--brand-text, #222); box-shadow: 0 0 0 2px #fff inset; }
+}
+
+.chip {
+  border: 1px solid var(--brand-border, rgba(0, 0, 0, 0.15));
+  background: transparent;
+  border-radius: 16px;
+  padding: 4px 12px;
+  cursor: pointer;
+  font: inherit;
+  font-size: 13px;
+  small { opacity: 0.8; margin-inline-start: 4px; }
+  &.on { border-color: transparent; background: var(--brand-primary); color: #fff; }
+}
+
+.cycle {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+
+  .cycle-day {
+    border: 1px dashed var(--brand-border, rgba(0, 0, 0, 0.2));
+    border-radius: 8px;
+    min-height: 48px;
+    padding: 4px;
+    cursor: pointer;
+    background: transparent;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font: inherit;
+    .n { font-size: 11px; opacity: 0.75; }
+    .c { font-weight: 700; }
+    &[style*='background'] { border-style: solid; border-color: transparent; }
+  }
+}
+
+.summary { margin: 8px 0 12px; }
+
+.code-pill {
+  display: inline-block;
+  min-width: 28px;
+  padding: 1px 8px;
+  margin-inline-end: 6px;
+  border-radius: 10px;
+  text-align: center;
+  font-weight: 700;
+  font-size: 12px;
+  background: var(--brand-hover);
+}
+
+.mini-cycle {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  margin-bottom: 2px;
+  max-width: 260px;
+  .mini-day {
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+    background: color-mix(in srgb, var(--brand-text-muted) 18%, transparent);
+  }
+}
+
+.picked {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 8px 0 14px;
+  .x { font-size: 14px; width: 14px; height: 14px; cursor: pointer; }
+}
+
+.preview-days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+  .pd {
+    border-radius: 6px;
+    padding: 4px;
+    text-align: center;
+    font-size: 11px;
+    background: color-mix(in srgb, var(--brand-text-muted) 10%, transparent);
+    display: flex;
+    flex-direction: column;
+    .c { font-weight: 700; font-size: 13px; }
+  }
+}
+
+.span-toggle { height: 40px; align-items: center; }
+
+.roster-wrap {
+  overflow: auto;
+  max-height: 70vh;
+  border: 1px solid var(--brand-border, rgba(0, 0, 0, 0.08));
+  border-radius: 10px;
+}
+
+table.roster {
+  border-collapse: separate;
+  border-spacing: 0;
+  width: 100%;
+  font-size: 12px;
+
+  th, td {
+    padding: 4px;
+    border-bottom: 1px solid var(--brand-border, rgba(0, 0, 0, 0.06));
+    text-align: center;
+    min-width: 54px;
+  }
+
+  thead th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: var(--mat-sys-surface, #fff);
+    font-weight: 600;
+    .dow { color: var(--brand-text-muted); font-weight: 500; }
+    &.weekend { color: var(--brand-text-muted); }
+  }
+
+  .sticky {
+    position: sticky;
+    inset-inline-start: 0;
+    z-index: 1;
+    background: var(--mat-sys-surface, #fff);
+    text-align: start;
+    min-width: 180px;
+    padding-inline: 10px;
+  }
+
+  thead .sticky { z-index: 3; }
+  .today { background: color-mix(in srgb, var(--brand-primary) 7%, transparent); }
+
+  .cell {
+    border-radius: 6px;
+    padding: 6px 2px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    &.plain { background: color-mix(in srgb, var(--brand-primary) 12%, transparent); color: var(--brand-primary); }
+    &.off { font-weight: 500; color: var(--brand-text-muted); background: transparent; }
+    .moon { font-size: 13px; width: 13px; height: 13px; }
+  }
+}
+
+.legend { font-size: 12px; }
+
+td.name-cell {
+  min-width: 170px;
+  max-width: none !important;
+  white-space: nowrap;
+  overflow: visible !important;
+  text-overflow: clip !important;
+}

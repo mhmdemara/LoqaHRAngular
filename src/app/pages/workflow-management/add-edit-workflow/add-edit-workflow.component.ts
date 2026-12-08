@@ -138,6 +138,9 @@ export class AddEditWorkflowComponent
       order: new FormControl<number>(0),
       // NEW: run-time condition (empty = the step always applies)
       condition: new FormControl<string>(''),
+      // time to act (hours, empty = company default) and escalation to the approver's manager
+      slaHours: new FormControl<number | null>(null, [Validators.min(1), Validators.max(720)]),
+      escalateToManager: new FormControl<boolean>(false),
       // Add a search control for autocomplete
       userSearch: new FormControl<string>(''),
     });
@@ -395,6 +398,8 @@ export class AddEditWorkflowComponent
         isFinalStep: element.isFinalStep,
         order: element.stepOrder,
         condition: element.condition ?? '',
+        slaHours: element.slaHours ?? null,
+        escalateToManager: !!element.escalateToManager,
       });
 
       // If it's a user type, set the search control with user name
@@ -466,6 +471,8 @@ export class AddEditWorkflowComponent
             : null,
         // FIX: was the literal 'string' for every step (now rejected by the API as an invalid condition)
         condition: element.condition?.trim() || null,
+        slaHours: element.slaHours ? Number(element.slaHours) : null,
+        escalateToManager: !!element.slaHours && !!element.escalateToManager,
       };
       workflowSteps.push(workflowStep);
     });

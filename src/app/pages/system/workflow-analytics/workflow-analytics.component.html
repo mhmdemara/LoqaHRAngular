@@ -1,0 +1,191 @@
+<app-page-header></app-page-header>
+
+<mat-card class="cardWithShadow theme-card">
+  <mat-card-content>
+    <div class="wa-toolbar">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>{{ 'workflowAnalytics.from' | translate }}</mat-label>
+        <input matInput type="date" [(ngModel)]="from" (change)="load()" />
+      </mat-form-field>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>{{ 'workflowAnalytics.to' | translate }}</mat-label>
+        <input matInput type="date" [(ngModel)]="to" (change)="load()" />
+      </mat-form-field>
+      <mat-button-toggle-group class="presets">
+        <mat-button-toggle (click)="preset(7)">7</mat-button-toggle>
+        <mat-button-toggle (click)="preset(30)">30</mat-button-toggle>
+        <mat-button-toggle (click)="preset(90)">90</mat-button-toggle>
+      </mat-button-toggle-group>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic" class="type-field">
+        <mat-label>{{ 'workflowAnalytics.type' | translate }}</mat-label>
+        <mat-select [(ngModel)]="targetEntity" (selectionChange)="load()">
+          <mat-option value="">{{ 'timesheet.all' | translate }}</mat-option>
+          <mat-option *ngFor="let t of allTypes" [value]="t.targetEntity">{{ ('workflow.targetEntities.' + t.targetEntity) | translate }}</mat-option>
+        </mat-select>
+      </mat-form-field>
+    </div>
+
+    <mat-progress-bar mode="indeterminate" *ngIf="loading"></mat-progress-bar>
+
+    <ng-container *ngIf="data">
+      <div class="kpis">
+        <div class="kpi">
+          <span class="v">{{ data.requests }}</span>
+          <span class="l">{{ 'workflowAnalytics.requests' | translate }}</span>
+          <div class="stack" *ngIf="data.requests" dir="ltr">
+            <span class="s ok" [style.width.%]="share(data.approved, data.requests)"></span>
+            <span class="s bad" [style.width.%]="share(data.rejected, data.requests)"></span>
+            <span class="s wait" [style.width.%]="share(data.pending, data.requests)"></span>
+          </div>
+          <span class="sub">
+            {{ 'workflowAnalytics.approvedN' | translate: { n: data.approved } }} ·
+            {{ 'workflowAnalytics.rejectedN' | translate: { n: data.rejected } }} ·
+            {{ 'workflowAnalytics.pendingN' | translate: { n: data.pending } }}
+          </span>
+        </div>
+        <div class="kpi">
+          <span class="v" dir="ltr">{{ dur(data.avgHoursToDecision) }}</span>
+          <span class="l">{{ 'workflowAnalytics.avgToDecision' | translate }}</span>
+          <span class="sub">{{ 'workflowAnalytics.avgPerStep' | translate }} <span dir="ltr">{{ dur(data.avgHoursPerStep) }}</span></span>
+        </div>
+        <div class="kpi" [ngClass]="onTimeClass(data.onTimePercent)">
+          <span class="v" dir="ltr">{{ pct(data.onTimePercent) }}</span>
+          <span class="l">{{ 'workflowAnalytics.onTime' | translate }}</span>
+          <span class="sub" *ngIf="data.onTimePercent == null">{{ 'workflowAnalytics.noSla' | translate }}</span>
+        </div>
+        <div class="kpi" [class.bad]="data.overdueNow > 0">
+          <span class="v">{{ data.overdueNow }}</span>
+          <span class="l">{{ 'workflowAnalytics.overdueNow' | translate }}</span>
+          <span class="sub">{{ 'workflowAnalytics.escalationsN' | translate: { n: data.escalations } }}</span>
+        </div>
+      </div>
+
+      <!-- ------------------------------------------------ overdue now -->
+      <h4 class="section">
+        <mat-icon>alarm</mat-icon>{{ 'workflowAnalytics.overdueTitle' | translate }}
+        <span class="count" *ngIf="data.overdue.length">{{ data.overdue.length }}</span>
+      </h4>
+      <div class="table-responsive" *ngIf="data.overdue.length; else noOverdue">
+        <table mat-table [dataSource]="data.overdue" class="w-100">
+          <ng-container matColumnDef="type">
+            <th mat-header-cell *matHeaderCellDef>{{ 'workflowAnalytics.type' | translate }}</th>
+            <td mat-cell *matCellDef="let o">{{ ('workflow.targetEntities.' + o.targetEntity) | translate }} <small class="muted-text">#{{ o.targetEntityId }}</small></td>
+          </ng-container>
+          <ng-container matColumnDef="requester">
+            <th mat-header-cell *matHeaderCellDef>{{ 'workflowAnalytics.requester' | translate }}</th>
+            <td mat-cell *matCellDef="let o">{{ o.requesterName }}</td>
+          </ng-container>
+          <ng-container matColumnDef="assigned">
+            <th mat-header-cell *matHeaderCellDef>{{ 'workflowAnalytics.waitingFor' | translate }}</th>
+            <td mat-cell *matCellDef="let o">{{ o.assignedTo }}</td>
+          </ng-container>
+          <ng-container matColumnDef="since">
+            <th mat-header-cell *matHeaderCellDef>{{ 'workflowAnalytics.since' | translate }}</th>
+            <td mat-cell *matCellDef="let o" dir="ltr" class="num">{{ utc(o.waitingSince) | date: 'dd/MM HH:mm' }}</td>
+          </ng-container>
+          <ng-container matColumnDef="late">
+            <th mat-header-cell *matHeaderCellDef>{{ 'workflowAnalytics.lateBy' | translate }}</th>
+            <td mat-cell *matCellDef="let o" class="num bad-text" dir="ltr">{{ dur(o.hoursOverdue) }}</td>
+          </ng-container>
+          <ng-container matColumnDef="escalated">
+            <th mat-header-cell *matHeaderCellDef>{{ 'workflowAnalytics.escalated' | translate }}</th>
+            <td mat-cell *matCellDef="let o">
+              <span class="ess-chip muted" *ngIf="o.escalationCount">
+                <mat-icon class="f-s-14" style="width:14px;height:14px">trending_up</mat-icon>{{ o.escalationCount }}
+              </span>
+              <small class="muted-text" *ngIf="o.escalatedFrom">{{ 'workflowAnalytics.from' | translate }} {{ o.escalatedFrom }}</small>
+            </td>
+          </ng-container>
+          <tr mat-header-row *matHeaderRowDef="overdueCols"></tr>
+          <tr mat-row *matRowDef="let r; columns: overdueCols"></tr>
+        </table>
+      </div>
+      <ng-template #noOverdue><div class="empty small">{{ 'workflowAnalytics.noOverdue' | translate }}</div></ng-template>
+
+      <!-- ------------------------------------------------ by type -->
+      <h4 class="section"><mat-icon>category</mat-icon>{{ 'workflowAnalytics.byType' | translate }}</h4>
+      <div class="table-responsive" *ngIf="data.byType.length; else noData">
+        <table mat-table [dataSource]="data.byType" class="w-100">
+          <ng-container matColumnDef="type">
+            <th mat-header-cell *matHeaderCellDef>{{ 'workflowAnalytics.type' | translate }}</th>
+            <td mat-cell *matCellDef="let t">{{ ('workflow.targetEntities.' + t.targetEntity) | translate }}</td>
+          </ng-container>
+          <ng-container matColumnDef="requests">
+            <th mat-header-cell *matHeaderCellDef>{{ 'workflowAnalytics.requests' | translate }}</th>
+            <td mat-cell *matCellDef="let t" class="num">{{ t.requests }}</td>
+          </ng-container>
+          <ng-container matColumnDef="approved">
+            <th mat-header-cell *matHeaderCellDef>{{ 'workflowAnalytics.approved' | translate }}</th>
+            <td mat-cell *matCellDef="let t" class="num">{{ t.approved }}</td>
+          </ng-container>
+          <ng-container matColumnDef="rejected">
+            <th mat-header-cell *matHeaderCellDef>{{ 'workflowAnalytics.rejected' | translate }}</th>
+            <td mat-cell *matCellDef="let t" class="num">{{ t.rejected }}</td>
+          </ng-container>
+          <ng-container matColumnDef="pending">
+            <th mat-header-cell *matHeaderCellDef>{{ 'workflowAnalytics.pending' | translate }}</th>
+            <td mat-cell *matCellDef="let t" class="num">{{ t.pending }}</td>
+          </ng-container>
+          <ng-container matColumnDef="avg">
+            <th mat-header-cell *matHeaderCellDef>{{ 'workflowAnalytics.avg' | translate }}</th>
+            <td mat-cell *matCellDef="let t" class="num" dir="ltr">{{ dur(t.avgHoursToDecision) }}</td>
+          </ng-container>
+          <ng-container matColumnDef="median">
+            <th mat-header-cell *matHeaderCellDef>{{ 'workflowAnalytics.median' | translate }}</th>
+            <td mat-cell *matCellDef="let t" class="num" dir="ltr">{{ dur(t.medianHoursToDecision) }}</td>
+          </ng-container>
+          <ng-container matColumnDef="onTime">
+            <th mat-header-cell *matHeaderCellDef>{{ 'workflowAnalytics.onTime' | translate }}</th>
+            <td mat-cell *matCellDef="let t" class="num" dir="ltr"><span class="pct" [ngClass]="onTimeClass(t.onTimePercent)">{{ pct(t.onTimePercent) }}</span></td>
+          </ng-container>
+          <ng-container matColumnDef="overdue">
+            <th mat-header-cell *matHeaderCellDef>{{ 'workflowAnalytics.overdueShort' | translate }}</th>
+            <td mat-cell *matCellDef="let t" class="num" [class.bad-text]="t.overdueNow">{{ t.overdueNow }}</td>
+          </ng-container>
+          <ng-container matColumnDef="escalations">
+            <th mat-header-cell *matHeaderCellDef>{{ 'workflowAnalytics.escalations' | translate }}</th>
+            <td mat-cell *matCellDef="let t" class="num">{{ t.escalations }}</td>
+          </ng-container>
+          <tr mat-header-row *matHeaderRowDef="typeCols"></tr>
+          <tr mat-row *matRowDef="let r; columns: typeCols"></tr>
+        </table>
+      </div>
+
+      <!-- ------------------------------------------------ approvers -->
+      <h4 class="section"><mat-icon>how_to_reg</mat-icon>{{ 'workflowAnalytics.approvers' | translate }}</h4>
+      <div class="table-responsive" *ngIf="data.approvers.length; else noData">
+        <table mat-table [dataSource]="data.approvers" class="w-100">
+          <ng-container matColumnDef="name">
+            <th mat-header-cell *matHeaderCellDef>{{ 'workflowAnalytics.approver' | translate }}</th>
+            <td mat-cell *matCellDef="let a">{{ a.name }}</td>
+          </ng-container>
+          <ng-container matColumnDef="decided">
+            <th mat-header-cell *matHeaderCellDef>{{ 'workflowAnalytics.decided' | translate }}</th>
+            <td mat-cell *matCellDef="let a" class="num">{{ a.decided }}</td>
+          </ng-container>
+          <ng-container matColumnDef="avg">
+            <th mat-header-cell *matHeaderCellDef>{{ 'workflowAnalytics.avgResponse' | translate }}</th>
+            <td mat-cell *matCellDef="let a" class="num" dir="ltr">{{ dur(a.avgHours) }}</td>
+          </ng-container>
+          <ng-container matColumnDef="onTime">
+            <th mat-header-cell *matHeaderCellDef>{{ 'workflowAnalytics.onTime' | translate }}</th>
+            <td mat-cell *matCellDef="let a" class="num" dir="ltr"><span class="pct" [ngClass]="onTimeClass(a.onTimePercent)">{{ pct(a.onTimePercent) }}</span></td>
+          </ng-container>
+          <ng-container matColumnDef="pending">
+            <th mat-header-cell *matHeaderCellDef>{{ 'workflowAnalytics.pendingNow' | translate }}</th>
+            <td mat-cell *matCellDef="let a" class="num">{{ a.pendingNow }}</td>
+          </ng-container>
+          <ng-container matColumnDef="overdue">
+            <th mat-header-cell *matHeaderCellDef>{{ 'workflowAnalytics.overdueShort' | translate }}</th>
+            <td mat-cell *matCellDef="let a" class="num" [class.bad-text]="a.overdueNow">{{ a.overdueNow }}</td>
+          </ng-container>
+          <tr mat-header-row *matHeaderRowDef="approverCols"></tr>
+          <tr mat-row *matRowDef="let r; columns: approverCols"></tr>
+        </table>
+      </div>
+      <ng-template #noData><div class="empty small">{{ 'workflowAnalytics.noData' | translate }}</div></ng-template>
+
+      <div class="ess-note m-t-16">{{ 'workflowAnalytics.howTo' | translate }}</div>
+    </ng-container>
+  </mat-card-content>
+</mat-card>

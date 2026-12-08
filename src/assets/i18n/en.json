@@ -66,7 +66,11 @@
     "noPendingStep": "This request has no step waiting for approval.",
     "delegatedFrom": "Delegated from {{name}}",
     "actionBy": "By {{name}}",
-    "onBehalfOf": "on behalf of {{name}}"
+    "onBehalfOf": "on behalf of {{name}}",
+    "overdue": "Overdue",
+    "dueAt": "Due",
+    "escalated": "Escalated",
+    "escalatedFrom": "Escalated from {{name}} (no action in time)"
   },
   "leaveRequest": {
     "title": "Leave Requests",
@@ -582,7 +586,9 @@
       "TransferRequest": "Transfer Requests",
       "ExpenseRequests": "Expense Requests",
       "TrainingRequests": "Training Requests",
-      "RelativesRequests": "Relatives Requests"
+      "RelativesRequests": "Relatives Requests",
+      "AttendanceCorrections": "Punch correction",
+      "OvertimeRequests": "Overtime"
     },
     "delegation": {
       "title": "My Delegations",
@@ -612,6 +618,12 @@
       "reasonPlaceholder": "e.g. Annual leave",
       "includeRoleTasks": "Also include tasks assigned to my role (e.g. HR)",
       "dialogHint": "The delegate is notified now and with every new request. You can still approve your requests during the period."
+    },
+    "sla": {
+      "hours": "Time to act (hours)",
+      "hoursHint": "Empty = company default",
+      "hoursRange": "1 to 720 hours",
+      "escalate": "When time is up, move the request to the approver's manager"
     }
   },
   "WorkflowAssignedLevels": {
@@ -628,7 +640,9 @@
       "NO.": "NO.",
       "title": "Title",
       "description": "Description",
-      "multiAttend": "Multi Attend"
+      "multiAttend": "Multi Attend",
+      "rotationNote": "These are the fixed schedules. Employees on shift rotations are scheduled from",
+      "rotationLink": "Shift rotations"
     },
     "addShift": {
       "mainTitle": "Add Shift",
@@ -647,6 +661,95 @@
     "addLine": {
       "from": "From",
       "to": "To"
+    },
+    "active": "Active",
+    "inactive": "Inactive",
+    "ended": "Ended",
+    "status": "Status",
+    "off": "Off",
+    "tabs": {
+      "shifts": "Shifts",
+      "rotations": "Rotations"
+    },
+    "template": {
+      "add": "New shift",
+      "edit": "Edit shift",
+      "name": "Shift name",
+      "code": "Code",
+      "codeHint": "One or two letters shown in the roster, e.g. M or N",
+      "start": "Start",
+      "end": "End",
+      "nextDay": "Ends the next day",
+      "grace": "Late grace (minutes)",
+      "flex": "Flexible start (minutes)",
+      "flexHint": "May start up to this much later, then works the full shift",
+      "autoCheckOut": "Auto check-out",
+      "duration": "Duration",
+      "color": "Colour",
+      "time": "Time",
+      "rules": "Rules",
+      "usedIn": "In rotations",
+      "graceShort": "Grace {{m}}m",
+      "flexShort": "Flexible {{m}}m",
+      "autoShort": "Auto check-out",
+      "intro": "Define shifts once, then use them in rotations.",
+      "empty": "No shifts yet.",
+      "confirmDelete": "Delete the shift \"{{name}}\"?"
+    },
+    "rotation": {
+      "add": "New rotation",
+      "edit": "Edit rotation",
+      "name": "Rotation name",
+      "cycleDays": "Cycle length (days)",
+      "description": "Description",
+      "cycleLocked": "Employees are on it: the cycle length is locked",
+      "quick": "Quick pattern (work / off):",
+      "brush": "Pick a shift, then click days:",
+      "summary": "{{work}} working days, {{off}} off",
+      "pattern": "Pattern",
+      "employees": "Employees",
+      "intro": "The pattern repeats after its last day, e.g. 4 days on then 4 off.",
+      "needShift": "Add at least one active shift first.",
+      "empty": "No rotations yet.",
+      "nameRequired": "Rotation name is required",
+      "needWorkDay": "The rotation needs at least one working day",
+      "confirmDelete": "Delete the rotation \"{{name}}\"?"
+    },
+    "assign": {
+      "add": "Assign employees",
+      "edit": "Edit assignment",
+      "employees": "Employees (search and add)",
+      "noneSelected": "Select at least one employee",
+      "rotation": "Rotation",
+      "startDay": "Start date is",
+      "startDayHint": "To stagger crews on different days of the cycle",
+      "dayN": "Day {{n}}",
+      "from": "From",
+      "to": "To",
+      "toHint": "Empty = open-ended",
+      "openEnded": "Open-ended",
+      "preview": "First two weeks:",
+      "generatedUntil": "Scheduled until",
+      "activeOnly": "Current only",
+      "end": "End today",
+      "empty": "No employees on rotations.",
+      "needRotation": "Add an active rotation first in shift setup.",
+      "rotationRequired": "Choose a rotation",
+      "fromRequired": "Start date is required",
+      "endBeforeStart": "The end date is before the start",
+      "editNote": "Changes apply from today; past days stay as they were.",
+      "confirmEnd": "End {{name}}'s rotation today?",
+      "confirmDelete": "Delete {{name}}'s rotation? Past days stay in the history."
+    },
+    "roster": {
+      "from": "From",
+      "prev": "Previous",
+      "next": "Next",
+      "week": "Week",
+      "twoWeeks": "2 weeks",
+      "fourWeeks": "4 weeks",
+      "empty": "No employees.",
+      "legend": "Coloured codes come from rotations; plain times from the employee's fixed schedule."
     }
   },
   "requestTypes": {
@@ -1232,7 +1335,12 @@
       "teamTimesheets": "Timesheet approval",
       "timesheetsHr": "Monthly timesheets",
       "allAttendanceCorrections": "Punch corrections",
-      "allOvertime": "Overtime requests"
+      "allOvertime": "Overtime requests",
+      "shiftRotations": "Shift rotations",
+      "shiftAssignments": "Shift assignments",
+      "teamRoster": "Team roster",
+      "shiftRoster": "Shift roster",
+      "workflowAnalytics": "Approval performance"
     }
   },
   "tableTools": {
@@ -3405,5 +3513,42 @@
       "commentRequired": "Write the reason of the rejection in the comment",
       "hasPending": "Decide the pending requests of these employees first:"
     }
+  },
+  "workflowAnalytics": {
+    "from": "From",
+    "to": "To",
+    "type": "Request type",
+    "requests": "Requests",
+    "approved": "Approved",
+    "rejected": "Rejected",
+    "pending": "Pending",
+    "approvedN": "{{n}} approved",
+    "rejectedN": "{{n}} rejected",
+    "pendingN": "{{n}} pending",
+    "avgToDecision": "Average time to decision",
+    "avgPerStep": "Per step",
+    "onTime": "On time",
+    "noSla": "No time limits set on steps",
+    "overdueNow": "Overdue now",
+    "escalationsN": "{{n}} escalations",
+    "overdueTitle": "Requests past their time limit now",
+    "requester": "Requester",
+    "waitingFor": "Waiting for",
+    "since": "Since",
+    "lateBy": "Late by",
+    "escalated": "Escalation",
+    "noOverdue": "No overdue requests.",
+    "byType": "By request type",
+    "avg": "Average",
+    "median": "Median",
+    "overdueShort": "Overdue",
+    "escalations": "Escalations",
+    "approvers": "Approvers",
+    "approver": "Approver",
+    "decided": "Decided",
+    "avgResponse": "Avg response",
+    "pendingNow": "Pending now",
+    "noData": "No data in this period.",
+    "howTo": "Set the time to act and escalation per step in the workflow screen. Overdue requests are escalated every 30 minutes."
   }
 }

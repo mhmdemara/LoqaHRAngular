@@ -62,6 +62,20 @@
               <mat-icon class="f-s-14" style="width:14px;height:14px">swap_horiz</mat-icon>
               {{ element.delegatedFromUserName }}
             </span>
+            <span class="ess-chip danger m-b-4" *ngIf="element.isOverdue"
+              [matTooltip]="('pendingRequests.dueAt' | translate) + ' ' + (element.dueAt + 'Z' | date: 'yyyy-MM-dd HH:mm')">
+              <mat-icon class="f-s-14" style="width:14px;height:14px">alarm</mat-icon>
+              {{ 'pendingRequests.overdue' | translate }}
+            </span>
+            <span class="ess-chip warning m-b-4" *ngIf="!element.isOverdue && element.dueAt">
+              <mat-icon class="f-s-14" style="width:14px;height:14px">schedule</mat-icon>
+              {{ 'pendingRequests.dueAt' | translate }} <span dir="ltr">{{ element.dueAt + 'Z' | date: 'dd/MM HH:mm' }}</span>
+            </span>
+            <span class="ess-chip muted m-b-4" *ngIf="element.escalatedFromUserName"
+              [matTooltip]="'pendingRequests.escalatedFrom' | translate: { name: element.escalatedFromUserName }">
+              <mat-icon class="f-s-14" style="width:14px;height:14px">trending_up</mat-icon>
+              {{ 'pendingRequests.escalated' | translate }}
+            </span>
             <div class="request-text">{{ element.requestDetails?.requestInfo }}</div>
           </td>
         </ng-container>

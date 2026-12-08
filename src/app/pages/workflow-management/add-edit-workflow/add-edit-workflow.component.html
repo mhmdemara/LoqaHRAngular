@@ -139,6 +139,21 @@
               </div>
             </div>
 
+            <!-- time limit (SLA) of the step -->
+            <div class="row step-sla">
+              <mat-form-field appearance="outline" class="col-md-3" subscriptSizing="dynamic">
+                <mat-label>{{ 'workflow.sla.hours' | translate }}</mat-label>
+                <input matInput type="number" min="1" max="720" formControlName="slaHours" />
+                <mat-hint>{{ 'workflow.sla.hoursHint' | translate }}</mat-hint>
+                <mat-error>{{ 'workflow.sla.hoursRange' | translate }}</mat-error>
+              </mat-form-field>
+              <div class="col-md-6 d-flex align-items-center">
+                <mat-checkbox formControlName="escalateToManager" color="primary">
+                  {{ 'workflow.sla.escalate' | translate }}
+                </mat-checkbox>
+              </div>
+            </div>
+
             <!-- NEW: step condition (evaluated when the request reaches this step) -->
             <app-condition-builder class="step-condition"
               [targetEntity]="form.get('targetEntity').value"
