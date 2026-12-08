@@ -1,0 +1,54 @@
+<div class="row main-title-container">
+  <span class="main-title">
+    {{'settings.mobileApp.title'|translate}}
+  </span>
+</div>
+
+
+<mat-card class="cardWithShadow theme-card" [formGroup]="form">
+
+  <mat-card-content>
+    <div class="row">
+      <mat-form-field appearance="outline" class="col-lg-6 col-md-6 col-sm-6 col-xs-12">
+        <mat-label>{{ 'settings.mobileApp.mAppVersion' | translate }}
+        </mat-label>
+        <input matInput formControlName="mAppVersion" required />
+        <mat-error *ngIf="form.get('mAppVersion').hasError('required') && form.get('mAppVersion').touched">
+          {{'errorMsg.This field is required'|translate}}
+        </mat-error>
+      </mat-form-field>
+      <mat-form-field appearance="outline" class="col-lg-6 col-md-6 col-sm-6 col-xs-12">
+        <mat-label>{{ 'settings.mobileApp.mLocationUpdateIntervalType' | translate }}
+        </mat-label>
+        <input matInput formControlName="mLocationUpdateIntervalType" required />
+        <mat-error *ngIf="form.get('mLocationUpdateIntervalType').hasError('required') && form.get('mLocationUpdateIntervalType').touched">
+          {{'errorMsg.This field is required'|translate}}
+        </mat-error>
+      </mat-form-field>
+      <mat-form-field appearance="outline" class="col-lg-6 col-md-6 col-sm-6 col-xs-12">
+        <mat-label>{{ 'settings.mobileApp.mLocationUpdateInterval' | translate }}
+        </mat-label>
+        <input matInput type="number" formControlName="mLocationUpdateInterval" required />
+        <mat-error *ngIf="form.get('mLocationUpdateInterval').hasError('required') && form.get('mLocationUpdateInterval').touched">
+          {{'errorMsg.This field is required'|translate}}
+        </mat-error>
+      </mat-form-field>
+      <mat-form-field appearance="outline" class="col-lg-6 col-md-6 col-sm-6 col-xs-12">
+        <mat-label>{{ 'settings.mobileApp.mPrivacyPolicyLink' | translate }}
+        </mat-label>
+        <input matInput formControlName="mPrivacyPolicyLink" required />
+        <mat-error *ngIf="form.get('mPrivacyPolicyLink').hasError('required') && form.get('mPrivacyPolicyLink').touched">
+          {{'errorMsg.This field is required'|translate}}
+        </mat-error>
+      </mat-form-field>
+      <mat-form-field appearance="outline" class="col-lg-6 col-md-6 col-sm-6 col-xs-12">
+        <mat-label>{{ 'settings.mobileApp.apiBaseUrl' | translate }}
+        </mat-label>
+        <input matInput formControlName="apiBaseUrl" required />
+        <mat-error *ngIf="form.get('apiBaseUrl').hasError('required') && form.get('apiBaseUrl').touched">
+          {{'errorMsg.This field is required'|translate}}
+        </mat-error>
+      </mat-form-field>
+    </div>
+  </mat-card-content>
+</mat-card>

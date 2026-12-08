@@ -1,0 +1,96 @@
+<div class="lq-auth">
+  <!-- brand panel -->
+  <aside class="lq-auth__brand">
+    <a routerLink="/" class="lq-auth__logo" [attr.aria-label]="'login.backHome' | translate">
+      <img [src]="brand.logoBilingualOnDark" [alt]="brand.fullName" />
+    </a>
+    <div class="lq-auth__pitch">
+      <h2>{{ 'login.brandTitle' | translate }}</h2>
+      <p>{{ 'login.brandText' | translate }}</p>
+    </div>
+  </aside>
+
+  <!-- form -->
+  <main class="lq-auth__main">
+    <div class="lq-auth__top">
+      <a routerLink="/" class="lq-auth__mobile-logo"><img [src]="brand.logo" [alt]="brand.name" /></a>
+      <a routerLink="/" class="lq-auth__back">{{ 'login.backHome' | translate }}</a>
+    </div>
+    <div class="lq-auth__box">
+      <h1>{{ 'login.welcomeTitle' | translate }}</h1>
+      <p class="lq-auth__sub">{{ 'login.welcomeSub' | translate }}</p>
+
+          <div class="row m-t-24 custom-row" style="display: flex;justify-content: space-around;">
+            <div class="col-8">
+              <button mat-stroked-button class="width-100" (click)="msalLogin()">
+                <div class="d-flex align-items-center">
+                  <img src="/assets/images/svgs/microsoft-icon.svg" alt="Microsoft" width="16" class="m-r-8" />
+                  <span>{{ 'login.continueWithMicrosoft' | translate }}</span>
+                </div>
+              </button>
+            </div>
+            <!-- <div class="col-6">
+              <button mat-stroked-button class="width-100 d-flex align-items-center">
+                <div class="d-flex align-items-center">
+                  <img src="/assets/images/svgs/facebook-icon.svg" alt="facebook" width="40" class="m-r-4" />
+                  <span class="d-none d-lg-block">Continue with Facebook</span>
+                </div>
+              </button>
+            </div> -->
+          </div>
+
+          <div class="or-border m-t-30">{{ 'login.orSignInWith' | translate }}</div>
+
+          <form class="m-t-30" [formGroup]="form" (ngSubmit)="login()">
+            <mat-label class="mat-subtitle-2 f-s-14 f-w-600 m-b-12 d-block">{{ 'login.username' | translate }}</mat-label>
+            <mat-form-field appearance="outline" class="width-100" color="primary">
+              <input matInput formControlName="username" required autocomplete="username" />
+              <mat-icon matPrefix>person</mat-icon>
+              <mat-error *ngIf="form.get('username').hasError('required') && form.get('username').touched">
+                {{ 'errorMsg.This field is required' | translate }}
+              </mat-error>
+            </mat-form-field>
+            <!-- password -->
+            <mat-label class="mat-subtitle-2 f-s-14 f-w-600 m-b-12 d-block">{{ 'login.password' | translate }}</mat-label>
+            <mat-form-field appearance="outline" class="width-100" color="primary">
+              <input matInput formControlName="password" [type]="hide ? 'password' : 'text'" autocomplete="current-password" />
+              <button mat-icon-button matSuffix type="button" (click)="hide = !hide"
+                [attr.aria-label]="(hide ? 'login.showPassword' : 'login.hidePassword') | translate"
+                [attr.aria-pressed]="hide" [matTooltip]="(hide ? 'login.showPassword' : 'login.hidePassword') | translate">
+                <mat-icon matSuffix>
+                  {{hide ? 'visibility_off' : 'visibility'}}
+                </mat-icon>
+
+              </button>
+              <mat-icon matPrefix>lock</mat-icon>
+              <mat-error *ngIf="form.get('password').hasError('required') && form.get('password').touched">
+                {{ 'errorMsg.This field is required' | translate }}
+              </mat-error>
+            </mat-form-field>
+
+            <div class="d-flex align-items-center m-b-12">
+              <mat-checkbox color="primary">{{ 'login.rememberDevice' | translate }}</mat-checkbox>
+              <a [routerLink]="['/authentication/forgot-password']" class="text-primary f-w-600 text-decoration-none m-s-auto f-s-14">{{ 'login.forgotPassword' | translate }}</a>
+            </div>
+            <div style="display: flex;">
+              <!-- <button mat-raised-button [disabled]="form.invalid"
+                [routerLink]="['/dashboard']" mat-flat-button color="primary"
+                class="width-100">
+                Sign In
+              </button> -->
+              <button type="submit" style="width: 100%;" [disabled]="loading" mat-fab extended color="primary"
+                class="width-100">
+                <!-- <mat-icon>login</mat-icon> -->
+                <span style="font-size: 25px;vertical-align: middle;" class="iconify routeIcon" matListItemIcon
+                  data-icon="solar:login-3-line-duotone"></span>
+                {{ 'login.signIn' | translate }}
+              </button>
+              <!-- input -->
+            </div>
+          </form>
+
+      <!--<p class="lq-auth__new">{{ 'login.noAccount' | translate }}
+        <a [routerLink]="['/']" fragment="signup">{{ 'login.createCompany' | translate }}</a></p>-->
+    </div>
+  </main>
+</div>

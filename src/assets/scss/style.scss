@@ -1,0 +1,58 @@
+@use "@angular/material" as mat;
+@include mat.core();
+
+@import "variables"; // pulls in brand/generated/brand-tokens
+@import "brand/generated/brand-root"; // :root { --brand-* } - emitted once, here
+@import "helpers/color";
+@import "helpers/icon-size";
+
+//Theme colors
+
+@import "themecolors/default_theme";
+@include mat.all-component-themes($bluetheme);
+
+//container layout
+@import "overrides/materialoverrides";
+@import "container";
+@import "layouts/layouts";
+@import "grid/grid";
+@import "helpers/custom-flex";
+@import "helpers/index";
+
+@import "pages/auth";
+@import "pages/dashboard";
+@import "pages/ess-modules";
+@import "pages/recruitment";
+
+
+
+
+/* Global base: fonts and brand helpers (values from src/brand/brand.config.ts) */
+
+html,
+body {
+  height: 100%;
+}
+body {
+  margin: 0;
+  font-family: var(--brand-font);
+}
+
+.lang-en {
+  font-family: var(--brand-font-en) !important;
+  font-optical-sizing: auto;
+}
+
+.lang-ar {
+  font-family: var(--brand-font-ar) !important;
+  font-optical-sizing: auto;
+}
+
+.primary-btn {
+  background-color: var(--brand-primary) !important;
+  color: var(--brand-on-primary) !important;
+}
+
+.btn {
+  border-radius: 2px 10px !important;
+}

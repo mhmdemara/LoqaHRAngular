@@ -1,0 +1,148 @@
+<form [formGroup]="form" (input)="changed.emit()">
+  <h4 class="rec-section-title"><mat-icon>person</mat-icon>{{ 'recruitment.profile.personal' | translate }}</h4>
+  <div class="ess-form-grid">
+    <mat-form-field appearance="outline">
+      <mat-label>{{ 'recruitment.profile.fullName' | translate }}</mat-label>
+      <input matInput formControlName="fullName" maxlength="150" required autocomplete="name" />
+      <mat-error>{{ 'errorMsg.This field is required' | translate }}</mat-error>
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>{{ 'recruitment.profile.email' | translate }}</mat-label>
+      <input matInput formControlName="email" type="email" maxlength="256" required autocomplete="email" />
+      <mat-hint *ngIf="emailReadonly">{{ 'recruitment.profile.emailLocked' | translate }}</mat-hint>
+      <mat-error>{{ 'recruitment.profile.emailInvalid' | translate }}</mat-error>
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>{{ 'recruitment.profile.mobile' | translate }}</mat-label>
+      <input matInput formControlName="mobile" maxlength="30" [required]="mobileRequired" autocomplete="tel" dir="ltr" />
+      <mat-error>{{ 'recruitment.profile.mobileInvalid' | translate }}</mat-error>
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>{{ 'recruitment.profile.dateOfBirth' | translate }}</mat-label>
+      <input matInput [matDatepicker]="dob" formControlName="dateOfBirth" />
+      <mat-datepicker-toggle matSuffix [for]="dob"></mat-datepicker-toggle>
+      <mat-datepicker #dob startView="multi-year"></mat-datepicker>
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>{{ 'recruitment.profile.nationality' | translate }}</mat-label>
+      <input matInput formControlName="nationality" maxlength="60" />
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>{{ 'recruitment.profile.city' | translate }}</mat-label>
+      <input matInput formControlName="city" maxlength="80" />
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>{{ 'recruitment.profile.country' | translate }}</mat-label>
+      <input matInput formControlName="country" maxlength="80" />
+    </mat-form-field>
+    <mat-form-field appearance="outline" *ngIf="showSource">
+      <mat-label>{{ 'recruitment.common.source' | translate }}</mat-label>
+      <mat-select formControlName="source">
+        <mat-option *ngFor="let s of sources" [value]="s">{{ 'recruitment.enums.source.' + s | translate }}</mat-option>
+      </mat-select>
+    </mat-form-field>
+  </div>
+
+  <h4 class="rec-section-title"><mat-icon>work</mat-icon>{{ 'recruitment.profile.professional' | translate }}</h4>
+  <div class="ess-form-grid">
+    <mat-form-field appearance="outline">
+      <mat-label>{{ 'recruitment.profile.currentJobTitle' | translate }}</mat-label>
+      <input matInput formControlName="currentJobTitle" maxlength="120" />
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>{{ 'recruitment.profile.currentEmployer' | translate }}</mat-label>
+      <input matInput formControlName="currentEmployer" maxlength="150" />
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>{{ 'recruitment.profile.experienceYears' | translate }}</mat-label>
+      <input matInput type="number" min="0" max="60" step="0.5" formControlName="totalExperienceYears" />
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>{{ 'recruitment.profile.expectedSalary' | translate }}</mat-label>
+      <input matInput type="number" min="0" formControlName="expectedSalary" />
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>{{ 'recruitment.profile.noticePeriod' | translate }}</mat-label>
+      <input matInput type="number" min="0" max="365" formControlName="noticePeriodDays" />
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>{{ 'recruitment.profile.availability' | translate }}</mat-label>
+      <input matInput [matDatepicker]="av" formControlName="availabilityDate" />
+      <mat-datepicker-toggle matSuffix [for]="av"></mat-datepicker-toggle>
+      <mat-datepicker #av></mat-datepicker>
+    </mat-form-field>
+    <mat-form-field appearance="outline" class="ess-span-all">
+      <mat-label>LinkedIn</mat-label>
+      <input matInput formControlName="linkedInUrl" maxlength="300" dir="ltr" placeholder="https://www.linkedin.com/in/..." />
+      <mat-error>{{ 'recruitment.profile.linkInvalid' | translate }}</mat-error>
+    </mat-form-field>
+  </div>
+
+  <!-- education -->
+  <div class="rec-lines-head">
+    <h4 class="rec-section-title"><mat-icon>school</mat-icon>{{ 'recruitment.profile.education' | translate }}</h4>
+    <button mat-stroked-button type="button" color="primary" (click)="add('educations')"><mat-icon>add</mat-icon>{{ 'actions.add' | translate }}</button>
+  </div>
+  <div formArrayName="educations">
+    <div class="rec-line" *ngFor="let g of educations.controls; let i = index" [formGroupName]="i">
+      <div class="ess-form-grid">
+        <mat-form-field appearance="outline"><mat-label>{{ 'recruitment.profile.degree' | translate }}</mat-label><input matInput formControlName="degree" maxlength="100" required /></mat-form-field>
+        <mat-form-field appearance="outline"><mat-label>{{ 'recruitment.profile.university' | translate }}</mat-label><input matInput formControlName="university" maxlength="150" /></mat-form-field>
+        <mat-form-field appearance="outline"><mat-label>{{ 'recruitment.profile.major' | translate }}</mat-label><input matInput formControlName="major" maxlength="120" /></mat-form-field>
+        <mat-form-field appearance="outline"><mat-label>{{ 'recruitment.profile.graduationYear' | translate }}</mat-label><input matInput type="number" formControlName="graduationYear" /></mat-form-field>
+        <mat-form-field appearance="outline"><mat-label>{{ 'recruitment.profile.gpa' | translate }}</mat-label><input matInput formControlName="gpa" maxlength="20" /></mat-form-field>
+      </div>
+      <button mat-icon-button color="warn" type="button" class="rec-line-remove" (click)="remove('educations', i)" [matTooltip]="'actions.delete' | translate"><mat-icon>delete</mat-icon></button>
+    </div>
+    <div class="text-muted m-b-16" *ngIf="!educations.length">{{ 'recruitment.profile.noLines' | translate }}</div>
+  </div>
+
+  <!-- experience -->
+  <div class="rec-lines-head">
+    <h4 class="rec-section-title"><mat-icon>business_center</mat-icon>{{ 'recruitment.profile.experience' | translate }}</h4>
+    <button mat-stroked-button type="button" color="primary" (click)="add('experiences')"><mat-icon>add</mat-icon>{{ 'actions.add' | translate }}</button>
+  </div>
+  <div formArrayName="experiences">
+    <div class="rec-line" *ngFor="let g of experiences.controls; let i = index" [formGroupName]="i">
+      <div class="ess-form-grid">
+        <mat-form-field appearance="outline"><mat-label>{{ 'recruitment.profile.company' | translate }}</mat-label><input matInput formControlName="company" maxlength="150" required /></mat-form-field>
+        <mat-form-field appearance="outline"><mat-label>{{ 'recruitment.profile.position' | translate }}</mat-label><input matInput formControlName="position" maxlength="120" required /></mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'shared.from' | translate }}</mat-label>
+          <input matInput [matDatepicker]="f" formControlName="fromDate" />
+          <mat-datepicker-toggle matSuffix [for]="f"></mat-datepicker-toggle><mat-datepicker #f startView="multi-year"></mat-datepicker>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'shared.to' | translate }}</mat-label>
+          <input matInput [matDatepicker]="t" formControlName="toDate" />
+          <mat-datepicker-toggle matSuffix [for]="t"></mat-datepicker-toggle><mat-datepicker #t startView="multi-year"></mat-datepicker>
+          <mat-hint>{{ 'recruitment.profile.currentJobHint' | translate }}</mat-hint>
+        </mat-form-field>
+        <mat-form-field appearance="outline" class="ess-span-all"><mat-label>{{ 'recruitment.profile.responsibilities' | translate }}</mat-label><textarea matInput rows="2" formControlName="responsibilities" maxlength="2000"></textarea></mat-form-field>
+      </div>
+      <button mat-icon-button color="warn" type="button" class="rec-line-remove" (click)="remove('experiences', i)" [matTooltip]="'actions.delete' | translate"><mat-icon>delete</mat-icon></button>
+    </div>
+    <div class="text-muted m-b-16" *ngIf="!experiences.length">{{ 'recruitment.profile.noLines' | translate }}</div>
+  </div>
+
+  <!-- skills -->
+  <div class="rec-lines-head">
+    <h4 class="rec-section-title"><mat-icon>psychology</mat-icon>{{ 'recruitment.profile.skills' | translate }}</h4>
+    <button mat-stroked-button type="button" color="primary" (click)="add('skills')"><mat-icon>add</mat-icon>{{ 'actions.add' | translate }}</button>
+  </div>
+  <div formArrayName="skills">
+    <div class="rec-line" *ngFor="let g of skills.controls; let i = index" [formGroupName]="i">
+      <div class="ess-form-grid">
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'recruitment.profile.kind' | translate }}</mat-label>
+          <mat-select formControlName="kind"><mat-option *ngFor="let k of skillKinds" [value]="k">{{ 'recruitment.enums.skillKind.' + k | translate }}</mat-option></mat-select>
+        </mat-form-field>
+        <mat-form-field appearance="outline"><mat-label>{{ 'recruitment.common.name' | translate }}</mat-label><input matInput formControlName="name" maxlength="120" required /></mat-form-field>
+        <mat-form-field appearance="outline"><mat-label>{{ 'recruitment.profile.level' | translate }}</mat-label><input matInput formControlName="level" maxlength="60" /></mat-form-field>
+        <mat-form-field appearance="outline"><mat-label>{{ 'recruitment.profile.issuer' | translate }}</mat-label><input matInput formControlName="issuer" maxlength="150" /></mat-form-field>
+      </div>
+      <button mat-icon-button color="warn" type="button" class="rec-line-remove" (click)="remove('skills', i)" [matTooltip]="'actions.delete' | translate"><mat-icon>delete</mat-icon></button>
+    </div>
+    <div class="text-muted m-b-16" *ngIf="!skills.length">{{ 'recruitment.profile.noLines' | translate }}</div>
+  </div>
+</form>

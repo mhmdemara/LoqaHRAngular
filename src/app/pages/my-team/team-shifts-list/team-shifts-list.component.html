@@ -1,0 +1,116 @@
+<app-page-header></app-page-header>
+
+<mat-card class="cardWithShadow theme-card ess-filter-card" [formGroup]="form">
+  <mat-card-content>
+    <div>
+      <mat-form-field appearance="outline" class="col-6">
+        <mat-label>{{ 'shared.searchKey' | translate }}
+        </mat-label>
+        <input formControlName="name" matInput type="text" />
+      </mat-form-field>
+
+    </div>
+    <div class="ess-filter-actions">
+      <button mat-flat-button color="primary" (click)="GetAll()">
+        <mat-icon>search</mat-icon>
+        {{'actions.search'|translate}}
+      </button>
+    </div>
+  </mat-card-content>
+</mat-card>
+
+<mat-card class="cardWithShadow theme-card">
+  <mat-card-header>
+    <div class="col-6 title-col">
+      <!-- <mat-card-title class="m-b-0 title">{{'shifts.list.title'|translate}}</mat-card-title> -->
+      <app-table-tools></app-table-tools>
+    </div>
+    <div class="col-6 title-col add-container">
+      <img src="assets/images/actions/add-shift.png" matTooltip="{{'shifts.list.addShift'|translate}}" alt="Add User"
+        class="add" (click)="createObject()">
+    </div>
+  </mat-card-header>
+
+
+  <mat-divider></mat-divider>
+  <mat-card-content>
+
+    <div class="table-responsive">
+      <table mat-table [dataSource]="dataSource" *ngIf="dataSource?.length; else noDataTemplate" class="w-100" matSort
+        (matSortChange)="announceSortChange($event)">
+        <!-- NO. Column -->
+        <ng-container matColumnDef="NO.">
+          <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-14 p-l-0">
+            {{'shifts.list.NO.'|translate}}
+          </th>
+          <td mat-cell *matCellDef="let element; let i = index" class="p-l-0">
+            <div class="d-flex align-items-center">
+              {{ element.id }}
+            </div>
+          </td>
+        </ng-container>
+
+        <!-- title Column -->
+        <ng-container matColumnDef="title">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-14">
+            {{'shifts.list.title'|translate}}
+          </th>
+          <td mat-cell *matCellDef="let element" class="mat-body-1">
+            {{element.title}}
+          </td>
+        </ng-container>
+
+        <!-- description Column -->
+        <ng-container matColumnDef="description">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-14">
+            {{'shifts.list.description'|translate}}
+          </th>
+          <td mat-cell *matCellDef="let element" class="mat-body-1">
+            {{ element.description }}
+          </td>
+        </ng-container>
+
+        <!-- multiAttend Column -->
+        <ng-container matColumnDef="multiAttend">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-14">
+            {{'shifts.list.multiAttend'|translate}}
+          </th>
+          <td mat-cell *matCellDef="let element" class="mat-body-1">
+            {{element.multiAttend}}
+          </td>
+        </ng-container>
+
+        <!-- actions Column -->
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-14"></th>
+          <td mat-cell *matCellDef="let element" class="mat-body-1 actions">
+            <div class="actions">
+              <img src="/assets/images/actions/view.png" matTooltip="{{'actions.view'|translate}}" alt=""
+                class="img-action" (click)="viewDetails(element)">
+              <img src="/assets/images/actions/edit.png" matTooltip="{{'actions.edit'|translate}}" alt=""
+                class="img-action" (click)="edit(element)">
+              <!--  <img *ngIf="element.status == pending" src="/assets/images/actions/reject.png" alt=""
+                matTooltip="{{'actions.reject'|translate}}" class="img-action"> -->
+            </div>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+      </table>
+      <mat-paginator (page)="handlePaginator($event)" [length]="totalCount" showFirstLastButtons
+        [pageSize]="MatPaginatorSize?.pageSize" [pageSizeOptions]="MatPaginatorSize?.pageSizeOptions"
+        aria-label="Select page">
+      </mat-paginator>
+
+      <!-- No Data Template -->
+      <ng-template #noDataTemplate>
+        <div class="ess-empty">
+          <mat-icon>inbox</mat-icon>
+          <p>{{ 'shared.noDataAvailable' | translate }}</p>
+        </div>
+      </ng-template>
+
+    </div>
+  </mat-card-content>
+</mat-card>

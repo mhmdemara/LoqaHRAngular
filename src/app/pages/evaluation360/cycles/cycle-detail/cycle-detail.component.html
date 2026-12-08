@@ -1,0 +1,272 @@
+<a class="ess-back-link" (click)="back()"><mat-icon>arrow_back</mat-icon>{{ 'evaluation.cycles.title' | translate }}</a>
+
+<ng-container *ngIf="dash as d; else loadingTpl">
+  <div class="ess-page-header">
+    <div>
+      <h2 class="ess-page-title">{{ d.cycle.name }} <app-status-badge [status]="d.cycle.status"></app-status-badge></h2>
+      <div class="ess-page-subtitle">
+        {{ d.cycle.startDate | localizedDate: 'dd/MM/yyyy' }} – {{ d.cycle.endDate | localizedDate: 'dd/MM/yyyy' }}
+        · {{ 'evaluation.cycles.ratingScale' | translate }} 1–{{ d.cycle.ratingScale }}
+        · {{ 'evaluation.cycles.anonymityThreshold' | translate }} {{ d.cycle.minRatersToShow }}
+      </div>
+    </div>
+    <div class="ess-page-actions">
+      <button mat-stroked-button color="primary" *ngIf="canEditParticipants" (click)="toggleGenerate()">
+        <mat-icon>group_add</mat-icon> {{ 'evaluation.cycleDetail.generate' | translate }}
+      </button>
+      <button mat-flat-button color="primary" *ngIf="status === 'Draft'" [disabled]="busy || !d.assignmentsTotal" (click)="launch()">
+        <mat-icon>rocket_launch</mat-icon> {{ 'evaluation.cycleDetail.launch' | translate }}
+      </button>
+      <button mat-stroked-button *ngIf="status === 'Active'" [disabled]="busy" (click)="remind()">
+        <mat-icon>notifications_active</mat-icon> {{ 'evaluation.cycleDetail.remind' | translate }}
+      </button>
+      <button mat-flat-button color="primary" *ngIf="status === 'Active'" [disabled]="busy" (click)="close()">
+        <mat-icon>lock</mat-icon> {{ 'evaluation.cycleDetail.close' | translate }}
+      </button>
+      <button mat-stroked-button *ngIf="status === 'Closed'" [disabled]="busy" (click)="reopen()">
+        <mat-icon>lock_open</mat-icon> {{ 'evaluation.cycleDetail.reopen' | translate }}
+      </button>
+      <button mat-flat-button color="primary" *ngIf="status === 'Closed'" [disabled]="busy" (click)="publish()">
+        <mat-icon>publish</mat-icon> {{ 'evaluation.cycleDetail.publish' | translate }}
+      </button>
+      <button mat-stroked-button *ngIf="status !== 'Draft' && status !== 'Cancelled'" (click)="exportExcel()">
+        <mat-icon>download</mat-icon> {{ 'actions.excel' | translate }}
+      </button>
+      <button mat-icon-button [matMenuTriggerFor]="more" *ngIf="status !== 'Published'"><mat-icon>more_vert</mat-icon></button>
+      <mat-menu #more="matMenu">
+        <button mat-menu-item *ngIf="status === 'Active' || status === 'Closed'" (click)="cancel()">
+          <mat-icon>block</mat-icon> {{ 'evaluation.cycleDetail.cancelCycle' | translate }}
+        </button>
+        <button mat-menu-item *ngIf="status === 'Draft' || status === 'Cancelled'" (click)="deleteCycle()">
+          <mat-icon color="warn">delete</mat-icon> {{ 'actions.delete' | translate }}
+        </button>
+      </mat-menu>
+    </div>
+  </div>
+
+  <mat-progress-bar mode="indeterminate" *ngIf="busy"></mat-progress-bar>
+
+  <!-- stats -->
+  <div class="ess-stats">
+    <div class="ess-stat">
+      <div class="ess-stat-icon"><mat-icon>groups</mat-icon></div>
+      <div><div class="ess-stat-value">{{ d.participantsCount }}</div><div class="ess-stat-label">{{ 'evaluation.cycleDetail.employeesEvaluated' | translate }}</div></div>
+    </div>
+    <div class="ess-stat">
+      <div class="ess-stat-icon success"><mat-icon>task_alt</mat-icon></div>
+      <div><div class="ess-stat-value">{{ d.completedParticipants }}</div><div class="ess-stat-label">{{ 'evaluation.cycleDetail.fullyCompleted' | translate }}</div></div>
+    </div>
+    <div class="ess-stat">
+      <div class="ess-stat-icon warning"><mat-icon>rate_review</mat-icon></div>
+      <div>
+        <div class="ess-stat-value">{{ d.assignmentsSubmitted }}/{{ d.assignmentsTotal }}</div>
+        <div class="ess-stat-label">{{ 'evaluation.cycleDetail.submitted' | translate }} ({{ d.cycle.completionPercent }}%)</div>
+      </div>
+    </div>
+    <div class="ess-stat">
+      <div class="ess-stat-icon accent"><mat-icon>insights</mat-icon></div>
+      <div>
+        <div class="ess-stat-value">{{ d.averageFinalScore != null ? (d.averageFinalScore | number: '1.0-1') + '%' : '—' }}</div>
+        <div class="ess-stat-label">{{ 'evaluation.cycleDetail.averageScore' | translate }}</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- progress by group -->
+  <mat-card class="cardWithShadow theme-card ess-card" *ngIf="d.byRaterType.length">
+    <mat-card-content>
+      <div class="ess-card-title"><mat-icon class="text-primary">bar_chart</mat-icon>{{ 'evaluation.cycleDetail.progressByGroup' | translate }}</div>
+      <div class="d-flex align-items-center m-b-8" style="gap: 12px" *ngFor="let g of d.byRaterType">
+        <span style="width: 170px" class="f-s-14">{{ raterKey(g.raterType) | translate }}</span>
+        <div class="ess-progress" style="flex: 1">
+          <mat-progress-bar mode="determinate" [value]="g.total ? (g.submitted * 100) / g.total : 0"></mat-progress-bar>
+          <span class="ess-progress-text">{{ g.submitted }}/{{ g.total }}</span>
+        </div>
+      </div>
+      <mat-expansion-panel class="m-t-12 mat-elevation-z0 bg-light-warning" *ngIf="d.warnings.length">
+        <mat-expansion-panel-header>
+          <mat-panel-title class="text-warning f-w-600">
+            <mat-icon class="m-r-8">warning</mat-icon>{{ 'evaluation.cycleDetail.minRatersWarning' | translate: { count: d.warnings.length } }}
+          </mat-panel-title>
+        </mat-expansion-panel-header>
+        <ul class="m-0"><li *ngFor="let w of d.warnings" class="f-s-13">{{ w }}</li></ul>
+      </mat-expansion-panel>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- generate -->
+  <mat-card class="cardWithShadow theme-card ess-card" *ngIf="showGenerate">
+    <mat-card-content>
+      <div class="ess-card-title"><mat-icon class="text-primary">group_add</mat-icon>{{ 'evaluation.cycleDetail.generateTitle' | translate }}</div>
+      <p class="ess-card-hint">{{ 'evaluation.cycleDetail.generateHint' | translate }}</p>
+      <div class="ess-check-grid">
+        <mat-checkbox *ngFor="let j of jobs" color="primary" [checked]="genJobs.has(j.jobName)" (change)="toggleGenJob(j.jobName)">
+          {{ j.jobName }} <span class="text-muted">({{ j.employeesCount }} · {{ j.templateName }})</span>
+        </mat-checkbox>
+      </div>
+      <div class="d-flex align-items-center m-t-16" style="gap: 12px; flex-wrap: wrap">
+        <mat-slide-toggle color="primary" [(ngModel)]="replaceExisting">{{ 'evaluation.cycleDetail.replaceExisting' | translate }}</mat-slide-toggle>
+        <span style="flex: 1"></span>
+        <button mat-flat-button color="primary" [disabled]="busy" (click)="generate()">
+          <mat-icon>play_arrow</mat-icon> {{ 'evaluation.cycleDetail.generateNow' | translate }}
+        </button>
+      </div>
+      <ng-container *ngIf="genResult as r">
+        <div class="ess-note success m-t-16">
+          <mat-icon>check_circle</mat-icon>
+          <span>{{ 'evaluation.cycleDetail.generateResult' | translate: { added: r.participantsAdded, replaced: r.participantsReplaced, assignments: r.assignmentsAdded } }}</span>
+        </div>
+        <div class="ess-note warning" *ngIf="r.employeesWithoutTemplate.length">
+          <mat-icon>info</mat-icon>
+          <div>
+            {{ 'evaluation.cycleDetail.withoutTemplate' | translate: { count: r.employeesWithoutTemplate.length } }}
+            <ul><li *ngFor="let x of r.employeesWithoutTemplate.slice(0, 30)">{{ x }}</li></ul>
+          </div>
+        </div>
+        <div class="ess-note warning" *ngIf="r.warnings.length">
+          <mat-icon>warning</mat-icon>
+          <ul><li *ngFor="let x of r.warnings.slice(0, 30)">{{ x }}</li></ul>
+        </div>
+      </ng-container>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- participants -->
+  <mat-card class="cardWithShadow theme-card ess-card">
+    <mat-card-content>
+      <div class="ess-page-header" style="margin-bottom: 8px">
+        <div class="ess-card-title" style="margin: 0"><mat-icon class="text-primary">badge</mat-icon>{{ 'evaluation.cycles.participants' | translate }} ({{ total }})</div>
+        <div class="ess-page-actions">
+          <mat-form-field appearance="outline" subscriptSizing="dynamic" style="width: 240px">
+            <mat-icon matPrefix>search</mat-icon>
+            <input matInput [formControl]="search" [placeholder]="'evaluation.cycleDetail.searchPlaceholder' | translate" />
+          </mat-form-field>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic" style="width: 180px">
+            <mat-select [(ngModel)]="statusFilter" (selectionChange)="onStatusFilter()" [placeholder]="'evaluation.common.status' | translate">
+              <mat-option value="">{{ 'evaluation.common.all' | translate }}</mat-option>
+              <mat-option value="Pending">{{ 'statuses.NotStarted' | translate }}</mat-option>
+              <mat-option value="InProgress">{{ 'statuses.InProgress' | translate }}</mat-option>
+              <mat-option value="Completed">{{ 'statuses.Completed' | translate }}</mat-option>
+            </mat-select>
+          </mat-form-field>
+        </div>
+      </div>
+
+      <div class="ess-table-wrap" *ngIf="participants.length; else noParticipants">
+        <table mat-table [dataSource]="participants" multiTemplateDataRows class="w-100 ess-table">
+          <ng-container matColumnDef="employee">
+            <th mat-header-cell *matHeaderCellDef class="f-w-600">{{ 'evaluation.common.employee' | translate }}</th>
+            <td mat-cell *matCellDef="let p"><span class="f-w-600">{{ p.employeeName }}</span><span class="ess-sub">{{ p.employeeCode }}</span></td>
+          </ng-container>
+          <ng-container matColumnDef="job">
+            <th mat-header-cell *matHeaderCellDef class="f-w-600 ess-hide-sm">{{ 'evaluation.cycleDetail.jobTemplate' | translate }}</th>
+            <td mat-cell *matCellDef="let p" class="ess-hide-sm">{{ p.jobName }}<span class="ess-sub">{{ p.templateName }}</span></td>
+          </ng-container>
+          <ng-container matColumnDef="manager">
+            <th mat-header-cell *matHeaderCellDef class="f-w-600 ess-hide-sm">{{ 'evaluation.common.manager' | translate }}</th>
+            <td mat-cell *matCellDef="let p" class="ess-hide-sm">{{ p.managerName || '—' }}</td>
+          </ng-container>
+          <ng-container matColumnDef="progress">
+            <th mat-header-cell *matHeaderCellDef class="f-w-600">{{ 'evaluation.cycles.completion' | translate }}</th>
+            <td mat-cell *matCellDef="let p" style="min-width: 150px">
+              <div class="ess-progress">
+                <mat-progress-bar mode="determinate" [value]="progress(p)"></mat-progress-bar>
+                <span class="ess-progress-text">{{ p.submittedRaters }}/{{ p.totalRaters }}</span>
+              </div>
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="score">
+            <th mat-header-cell *matHeaderCellDef class="f-w-600 ess-num">{{ 'evaluation.common.score' | translate }}</th>
+            <td mat-cell *matCellDef="let p" class="ess-num f-w-600">{{ p.finalScore != null ? (p.finalScore | number: '1.0-1') + '%' : '—' }}</td>
+          </ng-container>
+          <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef></th>
+            <td mat-cell *matCellDef="let p">
+              <div class="ess-actions">
+                <button mat-icon-button (click)="toggleRaters(p)" [matTooltip]="'evaluation.cycleDetail.raters' | translate" [color]="expanded?.id === p.id ? 'primary' : undefined">
+                  <mat-icon>{{ expanded?.id === p.id ? 'expand_less' : 'group' }}</mat-icon>
+                </button>
+                <button mat-icon-button (click)="openReport(p)" [matTooltip]="'evaluation.report.title' | translate"><mat-icon>assessment</mat-icon></button>
+                <button mat-icon-button color="warn" *ngIf="canEditParticipants" (click)="removeParticipant(p)" [matTooltip]="'actions.delete' | translate">
+                  <mat-icon>person_remove</mat-icon>
+                </button>
+              </div>
+            </td>
+          </ng-container>
+
+          <!-- raters detail row -->
+          <ng-container matColumnDef="detail">
+            <td mat-cell *matCellDef="let p" [attr.colspan]="columns.length">
+              <div *ngIf="expanded?.id === p.id" class="p-y-8">
+                <table mat-table [dataSource]="assignments" class="w-100 ess-table">
+                  <ng-container matColumnDef="r_rater">
+                    <th mat-header-cell *matHeaderCellDef class="f-w-600">{{ 'evaluation.cycleDetail.rater' | translate }}</th>
+                    <td mat-cell *matCellDef="let a">
+                      {{ a.raterName }} <span class="ess-sub">{{ a.raterJobName }}</span>
+                      <span class="ess-chip muted" *ngIf="a.isManual">{{ 'evaluation.cycleDetail.manual' | translate }}</span>
+                    </td>
+                  </ng-container>
+                  <ng-container matColumnDef="r_relationship">
+                    <th mat-header-cell *matHeaderCellDef class="f-w-600">{{ 'evaluation.common.relationship' | translate }}</th>
+                    <td mat-cell *matCellDef="let a">{{ raterKey(a.raterType) | translate }}</td>
+                  </ng-container>
+                  <ng-container matColumnDef="r_status">
+                    <th mat-header-cell *matHeaderCellDef class="f-w-600">{{ 'evaluation.common.status' | translate }}</th>
+                    <td mat-cell *matCellDef="let a"><app-status-badge [status]="a.status === 'Pending' ? 'NotStarted' : a.status"></app-status-badge></td>
+                  </ng-container>
+                  <ng-container matColumnDef="r_submitted">
+                    <th mat-header-cell *matHeaderCellDef class="f-w-600">{{ 'evaluation.cycleDetail.submittedAt' | translate }}</th>
+                    <td mat-cell *matCellDef="let a">{{ a.submittedAt ? (a.submittedAt | localizedDate: 'dd/MM/yyyy HH:mm') : '—' }}</td>
+                  </ng-container>
+                  <ng-container matColumnDef="r_actions">
+                    <th mat-header-cell *matHeaderCellDef></th>
+                    <td mat-cell *matCellDef="let a">
+                      <div class="ess-actions">
+                        <button mat-icon-button color="warn" *ngIf="canEditParticipants && a.status !== 'Submitted'" (click)="removeRater(a)" [matTooltip]="'actions.delete' | translate">
+                          <mat-icon>close</mat-icon>
+                        </button>
+                      </div>
+                    </td>
+                  </ng-container>
+                  <tr mat-header-row *matHeaderRowDef="raterColumns"></tr>
+                  <tr mat-row *matRowDef="let row; columns: raterColumns"></tr>
+                </table>
+
+                <div class="d-flex align-items-center m-t-12" style="gap: 8px; flex-wrap: wrap" *ngIf="canEditParticipants">
+                  <mat-form-field appearance="outline" subscriptSizing="dynamic" style="width: 200px">
+                    <mat-label>{{ 'evaluation.common.relationship' | translate }}</mat-label>
+                    <mat-select [(ngModel)]="newRaterType">
+                      <mat-option *ngFor="let t of raterTypes" [value]="t">{{ raterKey(t) | translate }}</mat-option>
+                    </mat-select>
+                  </mat-form-field>
+                  <mat-form-field appearance="outline" subscriptSizing="dynamic" style="flex: 1; min-width: 220px">
+                    <mat-label>{{ 'evaluation.cycleDetail.addRater' | translate }}</mat-label>
+                    <mat-icon matPrefix>person_add</mat-icon>
+                    <input matInput [formControl]="raterSearch" [matAutocomplete]="auto" [placeholder]="'shared.typeToSearch' | translate" />
+                    <mat-autocomplete #auto="matAutocomplete" [displayWith]="displayEmployee" (optionSelected)="addRater(p, $event.option.value)">
+                      <mat-option *ngFor="let e of raterOptions$ | async" [value]="e">
+                        {{ e.name }} <span class="text-muted f-s-12">· {{ e.jobName }}</span>
+                      </mat-option>
+                    </mat-autocomplete>
+                  </mat-form-field>
+                </div>
+              </div>
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="columns"></tr>
+          <tr mat-row *matRowDef="let row; columns: columns"></tr>
+          <tr mat-row *matRowDef="let row; columns: ['detail']" class="ess-detail-row" [hidden]="expanded?.id !== row.id"></tr>
+        </table>
+      </div>
+      <ng-template #noParticipants>
+        <div class="ess-empty"><mat-icon>group_off</mat-icon><p>{{ 'evaluation.cycleDetail.noParticipants' | translate }}</p></div>
+      </ng-template>
+
+      <mat-paginator [length]="total" [pageIndex]="pageIndex" [pageSize]="pageSize" [pageSizeOptions]="[10, 20, 50, 100]"
+        (page)="onPage($event)" showFirstLastButtons *ngIf="total > 10"></mat-paginator>
+    </mat-card-content>
+  </mat-card>
+</ng-container>
+
+<ng-template #loadingTpl><mat-progress-bar mode="indeterminate"></mat-progress-bar></ng-template>

@@ -1,0 +1,143 @@
+<!-- <div class="row">
+  <div class="col-4">
+    <app-new-customers></app-new-customers>
+  </div>
+  <div class="col-4">
+    <app-total-income></app-total-income>
+  </div>
+</div>
+<div class="row">
+  <div class="col-lg-12">
+    <app-revenue-forecast></app-revenue-forecast>
+  </div>
+</div> -->
+
+<!-- <div class="col-lg-8">
+    <app-revenue-product></app-revenue-product>
+  </div>
+  <div class="col-lg-4">
+    <app-daily-activities></app-daily-activities>
+  </div>
+  <div class="col-12">
+    <app-blog-card></app-blog-card>
+  </div> -->
+
+@if(mainDashboardData){
+<div class="row">
+  <div class="col-lg-3 col-md-3 col-sm-6 col-12">
+    <mat-card class="work-card">
+      <mat-card-content>
+        <div class="hstack align-items-center p-b-4">
+          <div class="rounded icon-48 work-icon d-flex align-items-center flex-shrink-0 justify-content-center">
+            <!-- <i class="iconify f-s-24 text-accent" data-icon="solar:football-outline"></i> -->
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+              <path fill="#fff" fill-rule="evenodd"
+                d="M12 2.75c-.978 0-1.813.625-2.122 1.5a.75.75 0 0 1-1.414-.5a3.751 3.751 0 0 1 7.073 0a.75.75 0 1 1-1.415.5A2.25 2.25 0 0 0 12 2.75"
+                clip-rule="evenodd" />
+              <path fill="#fff"
+                d="M14 12.5h-4a.5.5 0 0 0-.5.5v2.162a.5.5 0 0 0 .314.464l.7.28a4 4 0 0 0 2.972 0l.7-.28a.5.5 0 0 0 .314-.464V13a.5.5 0 0 0-.5-.5" />
+              <path fill="#fff"
+                d="m8.01 15.37l-5.004-1.502c.03 3.114.212 5.983 1.312 6.96C5.636 22 7.758 22 12 22s6.364 0 7.682-1.172c1.1-.977 1.282-3.846 1.312-6.96l-5.005 1.501a2 2 0 0 1-1.246 1.65l-.7.28a5.5 5.5 0 0 1-4.086 0l-.7-.28a2 2 0 0 1-1.246-1.65M7.609 5h8.782c2.45 0 3.675 0 4.502.673q.24.195.434.434C22 6.934 22 8.159 22 10.609c0 .622 0 .932-.15 1.175a1 1 0 0 1-.1.134c-.19.214-.487.303-1.082.482L16 13.8V13a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v.8l-4.668-1.4c-.595-.179-.893-.268-1.082-.482a1 1 0 0 1-.1-.134C2 11.541 2 11.231 2 10.609c0-2.45 0-3.675.673-4.502q.195-.24.434-.434C3.934 5 5.159 5 7.609 5" />
+            </svg>
+          </div>
+          <mat-card-title class="f-s-16 f-w-500 m-b-0">
+            <span>{{'dashboardHome.workList'| translate}}</span><br>
+            <span>{{mainDashboardData?.totalWorkList}}</span>
+          </mat-card-title>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+  <div class="col-lg-3 col-md-3 col-sm-6 col-12">
+    <mat-card class="attendance-card">
+      <mat-card-content>
+        <div class="hstack align-items-center p-b-4">
+          <div class="rounded icon-48 attendance-icon d-flex align-items-center flex-shrink-0 justify-content-center">
+            <!-- <i class="iconify f-s-24 text-accent" data-icon="solar:football-outline"></i> -->
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+              <path fill="#fff"
+                d="M6.96 2c.418 0 .756.31.756.692V4.09c.67-.012 1.422-.012 2.268-.012h4.032c.846 0 1.597 0 2.268.012V2.692c0-.382.338-.692.756-.692s.756.31.756.692V4.15c1.45.106 2.403.368 3.103 1.008c.7.641.985 1.513 1.101 2.842v1H2V8c.116-1.329.401-2.2 1.101-2.842c.7-.64 1.652-.902 3.103-1.008V2.692c0-.382.339-.692.756-.692" />
+              <path fill="#fff"
+                d="M22 14v-2c0-.839-.013-2.335-.026-3H2.006c-.013.665 0 2.161 0 3v2c0 3.771 0 5.657 1.17 6.828C4.349 22 6.234 22 10.004 22h4c3.77 0 5.654 0 6.826-1.172S22 17.771 22 14"
+                opacity="0.5" />
+              <path fill="#fff" fill-rule="evenodd"
+                d="M16 13.25a.75.75 0 0 1 .75.75v1.25H18a.75.75 0 0 1 0 1.5h-1.25V18a.75.75 0 0 1-1.5 0v-1.25H14a.75.75 0 0 1 0-1.5h1.25V14a.75.75 0 0 1 .75-.75"
+                clip-rule="evenodd" />
+            </svg>
+          </div>
+          <mat-card-title class="f-s-16 f-w-500 m-b-0">
+            <span>{{'dashboardHome.missingDays'| translate}}</span><br>
+            <span>{{mainDashboardData?.missingAttend}}</span>
+          </mat-card-title>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+
+  <div class="col-lg-3 col-md-3 col-sm-6 col-12">
+    <mat-card class="leave-card">
+      <mat-card-content>
+        <div class="hstack align-items-center p-b-4">
+          <div class="rounded icon-48 leave-icon d-flex align-items-center flex-shrink-0 justify-content-center">
+            <!-- <i class="iconify f-s-24 text-accent" data-icon="solar:football-outline"></i> -->
+            <!-- <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+              <path fill="#fff"
+                d="M6.96 2c.418 0 .756.31.756.692V4.09c.67-.012 1.422-.012 2.268-.012h4.032c.846 0 1.597 0 2.268.012V2.692c0-.382.338-.692.756-.692s.756.31.756.692V4.15c1.45.106 2.403.368 3.103 1.008c.7.641.985 1.513 1.101 2.842v1H2V8c.116-1.329.401-2.2 1.101-2.842c.7-.64 1.652-.902 3.103-1.008V2.692c0-.382.339-.692.756-.692" />
+              <path fill="#fff"
+                d="M22 14v-2c0-.839-.013-2.335-.026-3H2.006c-.013.665 0 2.161 0 3v2c0 3.771 0 5.657 1.17 6.828C4.349 22 6.234 22 10.004 22h4c3.77 0 5.654 0 6.826-1.172S22 17.771 22 14"
+                opacity="0.5" />
+              <path fill="#fff" fill-rule="evenodd"
+                d="M16 13.25a.75.75 0 0 1 .75.75v1.25H18a.75.75 0 0 1 0 1.5h-1.25V18a.75.75 0 0 1-1.5 0v-1.25H14a.75.75 0 0 1 0-1.5h1.25V14a.75.75 0 0 1 .75-.75"
+                clip-rule="evenodd" />
+            </svg> -->
+            <img src="assets/images/icons/holiday.png" alt="" width="28" height="28" />
+          </div>
+          <mat-card-title class="f-s-16 f-w-500 m-b-0">
+            <span>{{'dashboardHome.leaveBalance'| translate}}</span><br>
+            <span>{{mainDashboardData?.totalLeaveBalance}}</span>
+          </mat-card-title>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+
+  <div class="col-lg-3 col-md-3 col-sm-6 col-12">
+    <mat-card class="service-card">
+      <mat-card-content>
+        <div class="hstack align-items-center p-b-4">
+          <div class="rounded icon-48 service-icon d-flex align-items-center flex-shrink-0 justify-content-center">
+            <!-- <i class="iconify f-s-24 text-accent" data-icon="solar:football-outline"></i> -->
+            <img src="assets/images/icons/spline.png" alt="" width="28" height="28" />
+          </div>
+          <mat-card-title class="f-s-16 f-w-500 m-b-0">
+            <span>{{'dashboardHome.servicePeriod'| translate}}</span><br>
+            <span>{{mainDashboardData?.totalServicePeriod}}</span>
+          </mat-card-title>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+</div>
+}
+<div class="row">
+  @if(branchUserChartData){
+  <div class="col-lg-6 col-md-6 col-ms-12">
+    <div class="chart-card">
+      <apx-chart [series]="branchUserchartOptions.series" [chart]="branchUserchartOptions.chart"
+        [labels]="branchUserchartOptions.labels" [fill]="branchUserchartOptions.fill"
+        [dataLabels]="branchUserchartOptions.dataLabels" [responsive]="branchUserchartOptions.responsive"
+        [title]="branchUserchartOptions.title" [colors]="branchUserchartOptions.colors"></apx-chart>
+    </div>
+  </div>
+  }
+  @if(leaveTypeChartData){
+  <div class="col-lg-6 col-md-6 col-ms-12">
+    <div class="chart-card">
+      <apx-chart [series]="leaveTypechartOptions.series" [chart]="leaveTypechartOptions.chart"
+        [labels]="leaveTypechartOptions.labels" [fill]="leaveTypechartOptions.fill"
+        [dataLabels]="leaveTypechartOptions.dataLabels" [responsive]="leaveTypechartOptions.responsive"
+        [title]="leaveTypechartOptions.title" [colors]="leaveTypechartOptions.colors"></apx-chart>
+    </div>
+  </div>
+  }
+</div>

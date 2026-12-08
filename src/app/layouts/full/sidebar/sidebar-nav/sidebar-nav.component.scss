@@ -1,0 +1,271 @@
+// Side menu (values from the template palette in assets/scss/_variables.scss)
+$primary: var(--brand-primary);
+$primary-soft: var(--brand-secondary-lighter);
+$text: var(--brand-text);
+$muted: var(--brand-text-muted);
+$caption: var(--brand-text-subtle);
+$hover: var(--brand-surface-soft);
+$border: var(--brand-border);
+$alert: var(--brand-danger);
+
+:host {
+  display: block;
+}
+
+.snav {
+  padding: 4px 14px 24px;
+  font-family: inherit;
+}
+
+// ---------------------------------------------------------------- search
+.snav-search {
+  position: relative;
+  margin: 2px 0 10px;
+
+  input {
+    width: 100%;
+    height: 38px;
+    border: 1px solid $border;
+    border-radius: 10px;
+    background: var(--brand-surface-soft);
+    padding-inline: 36px 32px;
+    font: inherit;
+    font-size: 13.5px;
+    color: $text;
+    outline: none;
+    transition: border-color 0.15s, background 0.15s;
+
+    &:focus {
+      border-color: $primary;
+      background: #fff;
+    }
+    &::-webkit-search-cancel-button {
+      display: none;
+    }
+  }
+
+  .snav-search-icon {
+    position: absolute;
+    inset-inline-start: 11px;
+    top: 10px;
+    width: 18px;
+    height: 18px;
+    color: $caption;
+  }
+
+  .snav-search-clear {
+    position: absolute;
+    inset-inline-end: 6px;
+    top: 7px;
+    width: 24px;
+    height: 24px;
+    display: grid;
+    place-items: center;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: $muted;
+    cursor: pointer;
+
+    i-tabler {
+      width: 16px;
+      height: 16px;
+    }
+    &:hover {
+      background: $hover;
+    }
+  }
+}
+
+.snav-empty {
+  padding: 12px 10px;
+  font-size: 13px;
+  color: $muted;
+}
+
+// ---------------------------------------------------------------- sections
+.snav-section + .snav-section {
+  margin-top: 6px;
+}
+
+.snav-caption {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 0;
+  background: transparent;
+  padding: 10px 10px 6px;
+  border-radius: 8px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: $caption;
+  cursor: pointer;
+  text-align: start;
+
+  &:hover:not(:disabled) {
+    color: $text;
+  }
+  &:disabled {
+    cursor: default;
+  }
+  &:focus-visible {
+    outline: 2px solid $primary;
+    outline-offset: 1px;
+  }
+}
+
+:host-context([dir='ltr']) .snav-caption-text {
+  text-transform: uppercase;
+}
+
+.snav-caption-text {
+  flex: 1;
+}
+
+.snav-chevron {
+  width: 16px;
+  height: 16px;
+  transition: transform 0.2s;
+  transform: rotate(-90deg);
+
+  &.open {
+    transform: none;
+  }
+}
+
+:host-context([dir='rtl']) .snav-chevron:not(.open) {
+  transform: rotate(90deg);
+}
+
+// ---------------------------------------------------------------- items
+.snav-items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.snav-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 40px;
+  padding: 8px 10px;
+  margin: 1px 0;
+  border-radius: 10px;
+  color: $text;
+  font-size: 14px;
+  line-height: 1.3;
+  text-decoration: none;
+  transition: background 0.15s, color 0.15s;
+
+  &:hover {
+    background: $hover;
+    color: $text;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $primary;
+    outline-offset: -2px;
+  }
+
+  &.active {
+    background: $primary-soft;
+    color: $primary;
+    font-weight: 500;
+
+    .snav-icon {
+      color: $primary;
+    }
+
+    // indicator on the inline-start side (left in English, right in Arabic)
+    &::before {
+      content: '';
+      position: absolute;
+      inset-inline-start: -14px;
+      top: 8px;
+      bottom: 8px;
+      width: 4px;
+      border-start-end-radius: 4px;
+      border-end-end-radius: 4px;
+      background: $primary;
+    }
+  }
+}
+
+.snav-icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  color: $muted;
+
+  i-tabler {
+    width: 20px;
+    height: 20px;
+    stroke-width: 1.75;
+  }
+}
+
+.snav-label {
+  flex: 1;
+  min-width: 0;
+}
+
+.snav-badge {
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 10px;
+  display: inline-grid;
+  place-items: center;
+  background: $primary;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+
+  &.alert {
+    background: $alert;
+  }
+}
+
+.snav-dot {
+  position: absolute;
+  top: -2px;
+  inset-inline-end: -3px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: $alert;
+  box-shadow: 0 0 0 2px #fff;
+}
+
+// ---------------------------------------------------------------- mini (icons only)
+.snav-mini {
+  padding-inline: 10px;
+
+  .snav-item {
+    justify-content: center;
+    padding: 10px 0;
+
+    &.active::before {
+      inset-inline-start: -10px;
+    }
+  }
+
+  .snav-label {
+    display: none;
+  }
+}
+
+.snav-divider {
+  height: 1px;
+  margin: 8px 6px;
+  background: $border;
+}

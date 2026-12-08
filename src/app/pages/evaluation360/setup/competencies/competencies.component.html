@@ -1,0 +1,85 @@
+<div class="ess-page-header">
+  <div>
+    <h2 class="ess-page-title">{{ 'evaluation.competencies.title' | translate }}</h2>
+    <div class="ess-page-subtitle">{{ 'evaluation.competencies.subtitle' | translate }}</div>
+  </div>
+  <div class="ess-page-actions">
+    <a mat-stroked-button color="primary" routerLink="/evaluation/admin/templates">
+      <mat-icon>description</mat-icon> {{ 'evaluation.templates.title' | translate }}
+    </a>
+    <button mat-flat-button color="primary" (click)="editCompetency()">
+      <mat-icon>add</mat-icon> {{ 'evaluation.competencies.addCompetency' | translate }}
+    </button>
+  </div>
+</div>
+
+<mat-progress-bar mode="indeterminate" *ngIf="loading"></mat-progress-bar>
+
+<mat-card class="cardWithShadow theme-card" *ngIf="!loading && !competencies.length">
+  <mat-card-content>
+    <div class="ess-empty">
+      <mat-icon>quiz</mat-icon>
+      <p>{{ 'evaluation.competencies.empty' | translate }}</p>
+    </div>
+  </mat-card-content>
+</mat-card>
+
+<mat-card class="cardWithShadow theme-card ess-card" *ngFor="let c of competencies">
+  <mat-card-content>
+    <div class="ess-page-header" style="margin-bottom: 8px">
+      <div>
+        <div class="ess-card-title" style="margin: 0">
+          {{ c.name }}
+          <span class="text-muted f-w-400" *ngIf="c.nameAr">· {{ c.nameAr }}</span>
+          <app-status-badge *ngIf="!c.isActive" status="InActive"></app-status-badge>
+        </div>
+        <div class="ess-page-subtitle" *ngIf="c.description">{{ c.description }}</div>
+      </div>
+      <div class="ess-page-actions">
+        <button mat-stroked-button color="primary" (click)="editQuestion(c)">
+          <mat-icon>add</mat-icon> {{ 'evaluation.competencies.addQuestion' | translate }}
+        </button>
+        <button mat-icon-button (click)="editCompetency(c)" [matTooltip]="'actions.edit' | translate"><mat-icon>edit</mat-icon></button>
+        <button mat-icon-button color="warn" (click)="deleteCompetency(c)" [matTooltip]="'actions.delete' | translate"><mat-icon>delete</mat-icon></button>
+      </div>
+    </div>
+
+    <div class="ess-table-wrap" *ngIf="c.questions.length; else noQuestions">
+      <table mat-table [dataSource]="c.questions" class="w-100 ess-table">
+        <ng-container matColumnDef="order">
+          <th mat-header-cell *matHeaderCellDef class="f-w-600" style="width: 60px">#</th>
+          <td mat-cell *matCellDef="let q">{{ q.sortOrder }}</td>
+        </ng-container>
+        <ng-container matColumnDef="text">
+          <th mat-header-cell *matHeaderCellDef class="f-w-600">{{ 'evaluation.competencies.question' | translate }}</th>
+          <td mat-cell *matCellDef="let q" [class.text-muted]="!q.isActive">
+            {{ q.text }}
+            <span class="ess-sub" dir="rtl" *ngIf="q.textAr">{{ q.textAr }}</span>
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="type">
+          <th mat-header-cell *matHeaderCellDef class="f-w-600">{{ 'evaluation.competencies.answerType' | translate }}</th>
+          <td mat-cell *matCellDef="let q"><span class="ess-chip muted">{{ 'evaluation.questionTypes.' + q.questionType | translate }}</span></td>
+        </ng-container>
+        <ng-container matColumnDef="required">
+          <th mat-header-cell *matHeaderCellDef class="f-w-600">{{ 'evaluation.competencies.required' | translate }}</th>
+          <td mat-cell *matCellDef="let q">{{ 'shared.' + q.isRequired | translate }}</td>
+        </ng-container>
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef></th>
+          <td mat-cell *matCellDef="let q">
+            <div class="ess-actions">
+              <button mat-icon-button (click)="editQuestion(c, q)" [matTooltip]="'actions.edit' | translate"><mat-icon>edit</mat-icon></button>
+              <button mat-icon-button color="warn" (click)="deleteQuestion(q)" [matTooltip]="'actions.delete' | translate"><mat-icon>delete</mat-icon></button>
+            </div>
+          </td>
+        </ng-container>
+        <tr mat-header-row *matHeaderRowDef="questionColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: questionColumns"></tr>
+      </table>
+    </div>
+    <ng-template #noQuestions>
+      <p class="text-muted m-0">{{ 'evaluation.competencies.noQuestions' | translate }}</p>
+    </ng-template>
+  </mat-card-content>
+</mat-card>

@@ -1,0 +1,58 @@
+<div class="bp" [attr.dir]="lang === 'ar' ? 'rtl' : 'ltr'" [class.ltr]="lang !== 'ar'">
+  <header class="bar">
+    <div class="wrap bar__in">
+      <a class="bar__logo" routerLink="/"><img [src]="brand.logoBilingual" [alt]="brand.fullName" /></a>
+      <nav class="bar__nav">
+        <a class="link" routerLink="/page">{{ 'blog.title' | translate }}</a>
+        <button type="button" class="link" (click)="toggleLang()">{{ lang === 'ar' ? 'English' : 'العربية' }}</button>
+        <a class="cta hide-sm" routerLink="/" fragment="signup">{{ 'landing.nav.start' | translate }}</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    @if (loading) {
+      <div class="wrap narrow" aria-busy="true">
+        <div class="skeleton s-title"></div>
+        <div class="skeleton s-img"></div>
+        <div class="skeleton s-line"></div><div class="skeleton s-line"></div><div class="skeleton s-line short"></div>
+      </div>
+    } @else if (notFound) {
+      <div class="wrap state" role="alert">
+        <p>{{ 'blog.notFound' | translate }}</p>
+        <a class="cta" routerLink="/page">{{ 'blog.backToBlog' | translate }}</a>
+      </div>
+    } @else if (post) {
+      <article>
+        <header class="wrap narrow head">
+          <a class="back" routerLink="/page">{{ 'blog.backToBlog' | translate }}</a>
+          <h1>{{ post.title }}</h1>
+          <div class="meta">
+            @if (post.createdAt) { <time [attr.datetime]="post.createdAt">{{ post.createdAt | date: 'longDate' : undefined : lang }}</time> }
+            <button type="button" class="share" (click)="share()">{{ (copied ? 'blog.copied' : 'blog.share') | translate }}</button>
+          </div>
+        </header>
+        @if (imageUrl(post.imageURL); as img) {
+          <div class="wrap hero"><img [src]="img" [alt]="post.title" /></div>
+        }
+        <!-- content is HTML from the blog editor; Angular sanitizes it -->
+        <div class="wrap narrow content" [innerHTML]="post.content"></div>
+
+        <aside class="wrap narrow promo">
+          <div>
+            <h2>{{ 'blog.promoTitle' | translate }}</h2>
+            <p>{{ 'blog.promoText' | translate }}</p>
+          </div>
+          <a class="cta" routerLink="/" fragment="signup">{{ 'landing.nav.start' | translate }}</a>
+        </aside>
+      </article>
+    }
+  </main>
+
+  <footer class="foot">
+    <div class="wrap">
+      <img [src]="brand.logoBilingualOnDark" [alt]="brand.fullName" />
+      <span>© {{ brand.name }}</span>
+    </div>
+  </footer>
+</div>

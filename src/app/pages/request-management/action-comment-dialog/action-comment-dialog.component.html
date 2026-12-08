@@ -1,0 +1,24 @@
+<div [dir]="directionService.dir$ | async">
+  <h2 mat-dialog-title class="d-flex align-items-center" style="gap:8px">
+    <mat-icon [class.text-error]="isReject" [class.text-success]="!isReject">{{ isReject ? 'cancel' : 'check_circle' }}</mat-icon>
+    {{ (isReject ? 'pendingRequests.rejectTitle' : 'pendingRequests.approveTitle') | translate }}
+  </h2>
+
+  <mat-dialog-content>
+    <mat-form-field appearance="outline" class="m-t-8" style="width: 100%">
+      <mat-label>{{ 'pendingRequests.requestDetails.comment' | translate }}</mat-label>
+      <textarea matInput [formControl]="comment" rows="4" cdkFocusInitial
+        [placeholder]="(isReject ? 'pendingRequests.rejectReasonPlaceholder' : 'pendingRequests.commentPlaceholder') | translate"
+        (keydown.control.enter)="submit()"></textarea>
+      <!--<mat-error *ngIf="comment.hasError('required')">{{ 'errorMsg.This field is required' | translate }}</mat-error>-->
+      <mat-error *ngIf="comment.hasError('maxlength')">{{ 'errorMsg.maxLength' | translate: { max: 1000 } }}</mat-error>
+    </mat-form-field>
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button mat-button mat-dialog-close type="button">{{ 'actions.cancel' | translate }}</button>
+    <button mat-flat-button type="button" [color]="isReject ? 'warn' : 'primary'" (click)="submit()">
+      {{ (isReject ? 'actions.reject' : 'actions.approve') | translate }}
+    </button>
+  </mat-dialog-actions>
+</div>

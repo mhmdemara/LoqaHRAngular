@@ -1,0 +1,61 @@
+<form [formGroup]="form" style="min-width:1000px;" [dir]="(directionService.dir$ | async)">
+  <div fxLayout="row" fxLayoutAlign="end center" mat-dialog-title>
+    <button class="text-secondary" mat-dialog-close mat-icon-button type="button">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+
+  <mat-divider class="-mx-6 text-border"></mat-divider>
+
+  <mat-dialog-content fxLayout="column">
+    <div class="flex row">
+
+      <mat-form-field appearance="outline" class="col-md-6">
+        <mat-label>{{'permissionType.add.name' | translate}}</mat-label>
+        <input formControlName="name" matInput type="text" required>
+        <mat-error *ngIf="form.get('name').hasError('required') && form.get('name').touched">
+          {{"errorMsg.This field is required" |translate}}
+        </mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="col-md-6">
+        <mat-label>{{'permissionType.add.maxPerRequest' | translate}}</mat-label>
+        <input formControlName="maxPerRequest" matInput type="text" [dropSpecialCharacters]="false"
+          placeholder="00:00:00" mask="00:00:00" required>
+        <mat-error *ngIf="form.get('maxPerRequest').hasError('required') && form.get('maxPerRequest').touched">
+          {{"errorMsg.This field is required" |translate}}
+        </mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="col-md-6">
+        <mat-label>{{'permissionType.add.maxPerMonth' | translate}}</mat-label>
+        <input formControlName="maxPerMonth" matInput type="number" required>
+        <mat-error *ngIf="form.get('maxPerMonth').hasError('required') && form.get('maxPerMonth').touched">
+          {{"errorMsg.This field is required" |translate}}
+        </mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="col-md-6">
+        <mat-label>{{'permissionType.add.maxPerYear' | translate}}</mat-label>
+        <input formControlName="maxPerYear" matInput type="number" required>
+        <mat-error *ngIf="form.get('maxPerYear').hasError('required') && form.get('maxPerYear').touched">
+          {{"errorMsg.This field is required" |translate}}
+        </mat-error>
+      </mat-form-field>
+
+    </div>
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button mat-button mat-dialog-close type="button">{{'actions.cancel' | translate}} </button>
+    <button mat-raised-button *ngIf="isCreateMode()" (click)="submit()" color="primary" mat-button
+      [disabled]="form.invalid">
+      {{'actions.create' | translate}}
+    </button>
+    <button mat-raised-button *ngIf="isUpdateMode()" (click)="submit()" color="primary" mat-button
+      [disabled]="form.invalid">
+      {{'actions.update' | translate}}
+    </button>
+  </mat-dialog-actions>
+
+</form>

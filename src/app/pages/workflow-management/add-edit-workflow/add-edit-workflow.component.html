@@ -1,0 +1,162 @@
+<div class="row main-title-container">
+  <span class="main-title">
+    {{'workflow.addWorkflow.mainTitle'|translate}}
+  </span>
+</div>
+
+
+<mat-card class="cardWithShadow theme-card" [formGroup]="form">
+
+  <mat-card-content>
+
+    <div class="row">
+      <mat-form-field appearance="outline" class="col-lg-6 col-md-6 col-sm-6 col-xs-12">
+        <mat-label>{{ 'workflow.addWorkflow.name' | translate }}
+        </mat-label>
+        <input formControlName="name" matInput type="text" required readonly />
+        <mat-error *ngIf="form.get('name').hasError('required') && form.get('name').touched">
+          {{'errorMsg.This field is required'|translate}}
+        </mat-error>
+      </mat-form-field>
+
+
+      <mat-form-field appearance="outline" class="col-lg-6 col-md-6 col-sm-6 col-xs-12">
+        <mat-label>{{ 'workflow.addWorkflow.targetEntity' | translate }}
+        </mat-label>
+        <!-- shows the translated name; the value stays in the targetEntity control -->
+        <input matInput type="text" readonly [value]="form.get('targetEntity').value ? (('workflow.targetEntities.' + form.get('targetEntity').value) | translate) : ''" />
+        <mat-error *ngIf="form.get('targetEntity').hasError('required') && form.get('targetEntity').touched">
+          {{'errorMsg.This field is required'|translate}}
+        </mat-error>
+      </mat-form-field>
+
+    </div>
+
+    <div class="row guide-container">
+      <span class="guide">
+        {{'workflow.addWorkflow.workflowSteps'| translate }}
+      </span>
+    </div>
+
+
+    <div cdkDropList (cdkDropListDropped)="drop($event)">
+
+      <span formArrayName="workflowSteps">
+        <span *ngFor="let WorkflowStep of GetWorkflowStep(form); let i = index">
+          <div [formGroupName]="i">
+
+            <div class="steps-container row" cdkDrag>
+              <mat-form-field appearance="outline" class="col-3">
+                <mat-label>{{('workflow.addWorkflow.type'|translate)}}</mat-label>
+                <mat-select formControlName="type" required (valueChange)="checkType($event,i)">
+                  <mat-option *ngFor="let item of workflowAssignedLevels" [value]="item.value">
+                    {{item.name | translate}}
+                  </mat-option>
+                </mat-select>
+                <mat-error
+                  *ngIf="WorkflowStep?.get('type')?.hasError('required') && WorkflowStep?.get('type')?.touched">
+                  {{"errorMsg.This field is required"|translate}}
+                </mat-error>
+
+              </mat-form-field>
+
+              <ng-container *ngIf="WorkflowStep?.get('type')?.value === 1">
+                <mat-form-field appearance="outline" class="col-3">
+                  <mat-label>{{('workflow.addWorkflow.assignedTo'|translate)}}</mat-label>
+                  <input type="text" matInput formControlName="userSearch" required [matAutocomplete]="auto">
+                  <mat-autocomplete #auto="matAutocomplete" (optionSelected)="onUserSelected($event, i)">
+                    <mat-option *ngFor="let user of (filteredUsersOptions[i] | async)" [value]="user">
+                      {{user.name}}
+                    </mat-option>
+                  </mat-autocomplete>
+                  <mat-error
+                    *ngIf="WorkflowStep?.get('assignedTo')?.hasError('required') && WorkflowStep?.get('assignedTo')?.touched">
+                    {{"errorMsg.This field is required"|translate}}
+                  </mat-error>
+                </mat-form-field>
+              </ng-container>
+
+              <ng-container *ngIf="WorkflowStep?.get('type')?.value === 2">
+                <mat-form-field appearance="outline" class="col-3">
+                  <mat-label>{{('workflow.addWorkflow.assignedTo'|translate)}}</mat-label>
+                  <mat-select formControlName="assignedTo" required>
+                    <mat-option *ngFor="let item of roles" [value]="item.name">
+                      {{item.name}}
+                    </mat-option>
+                  </mat-select>
+                  <mat-error
+                    *ngIf="WorkflowStep?.get('assignedTo')?.hasError('required') && WorkflowStep?.get('assignedTo')?.touched">
+                    {{"errorMsg.This field is required"|translate}}
+                  </mat-error>
+
+                </mat-form-field>
+              </ng-container>
+
+              <ng-container *ngIf="WorkflowStep?.get('type')?.value === 3">
+                <mat-form-field appearance="outline" class="col-3">
+                  <mat-label>{{('workflow.addWorkflow.assignedTo'|translate)}}</mat-label>
+                  <mat-select formControlName="assignedTo" required>
+                    <mat-option *ngFor="let item of workflowLevels" [value]="item.value">
+                      {{item.name | translate}} - {{item.value}}
+                    </mat-option>
+                  </mat-select>
+                  <mat-error
+                    *ngIf="WorkflowStep?.get('assignedTo')?.hasError('required') && WorkflowStep?.get('assignedTo')?.touched">
+                    {{"errorMsg.This field is required"|translate}}
+                  </mat-error>
+
+                </mat-form-field>
+              </ng-container>
+
+              <div class="col-md-3">
+                @if(form.get('workflowSteps').value.length - 1 === i){
+                <ng-container>
+                  <mat-checkbox formControlName="isFinalStep" color="primary">
+                    <span class="label">{{'workflow.addWorkflow.isFinalStep'|translate}}</span>
+                  </mat-checkbox>
+                </ng-container>
+                }
+              </div>
+
+
+              <div class="col-2" style="display: flex;justify-content: space-between;">
+                <div>
+                  <button *ngIf="form?.get('workflowSteps')?.value?.length > 1" (click)="RemoveWorkflowStep(i)"
+                    mat-mini-fab color="warn" matTooltip="{{'actions.delete'|translate}}">
+                    <mat-icon>delete</mat-icon>
+                  </button>
+                </div>
+
+                <div>
+                  <button
+                    *ngIf="form.get('workflowSteps').value.length - 1 === i && !WorkflowStep?.get('isFinalStep')?.value"
+                    (click)="AddNewWorkflowStep()" mat-mini-fab color="primary"
+                    matTooltip="{{'actions.add'|translate}}">
+                    <mat-icon>add</mat-icon>
+                  </button>
+                </div>
+
+              </div>
+            </div>
+
+            <!-- NEW: step condition (evaluated when the request reaches this step) -->
+            <app-condition-builder class="step-condition"
+              [targetEntity]="form.get('targetEntity').value"
+              [condition]="WorkflowStep.get('condition').value"
+              (conditionChange)="WorkflowStep.get('condition').setValue($event)">
+            </app-condition-builder>
+
+          </div>
+        </span>
+      </span>
+
+    </div>
+
+  </mat-card-content>
+</mat-card>
+
+<div class="actions-container">
+  <button mat-button (click)="back()">{{'actions.back'|translate}}</button>
+  <button mat-raised-button color="primary" (click)="submit()"
+    [disabled]="form.invalid">{{'actions.submit'|translate}}</button>
+</div>

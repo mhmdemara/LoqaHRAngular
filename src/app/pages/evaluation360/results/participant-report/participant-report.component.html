@@ -1,0 +1,161 @@
+<a class="ess-back-link no-print" (click)="back()"><mat-icon>arrow_back</mat-icon>{{ 'actions.back' | translate }}</a>
+<mat-progress-bar mode="indeterminate" *ngIf="loading"></mat-progress-bar>
+
+<ng-container *ngIf="r as rep">
+  <div class="ess-page-header">
+    <div>
+      <h2 class="ess-page-title">{{ rep.employeeName }}</h2>
+      <div class="ess-page-subtitle">
+        {{ rep.jobName }} <span *ngIf="rep.employeeCode">· {{ rep.employeeCode }}</span> · {{ rep.cycleName }}
+        <app-status-badge [status]="rep.cycleStatus"></app-status-badge>
+      </div>
+    </div>
+    <button mat-stroked-button class="no-print" (click)="print()"><mat-icon>print</mat-icon> {{ 'actions.print' | translate }}</button>
+  </div>
+
+  <div class="ess-note warning" *ngIf="!rep.isEmployeeView && rep.cycleStatus === 'Active'">
+    <mat-icon>schedule</mat-icon><span>{{ 'evaluation.report.liveNote' | translate }}</span>
+  </div>
+  <div class="ess-note" *ngIf="rep.isEmployeeView">
+    <mat-icon>verified_user</mat-icon><span>{{ 'evaluation.report.anonymityNote' | translate }}</span>
+  </div>
+
+  <div class="ess-stats">
+    <div class="ess-stat">
+      <div class="ess-stat-icon"><mat-icon>workspace_premium</mat-icon></div>
+      <div>
+        <div class="ess-stat-value text-primary">{{ rep.finalPercent != null ? (rep.finalPercent | number: '1.0-1') + '%' : '—' }}</div>
+        <div class="ess-stat-label">
+          {{ 'evaluation.report.overall' | translate }}
+          <span *ngIf="rep.finalOnScale != null"> · {{ rep.finalOnScale | number: '1.0-2' }} / {{ rep.ratingScale }}</span>
+        </div>
+      </div>
+    </div>
+    <div class="ess-stat">
+      <div class="ess-stat-icon success"><mat-icon>how_to_reg</mat-icon></div>
+      <div><div class="ess-stat-value">{{ rep.responsesCount }}/{{ rep.invitedCount }}</div><div class="ess-stat-label">{{ 'evaluation.report.responses' | translate }}</div></div>
+    </div>
+  </div>
+
+  <!-- groups -->
+  <mat-card class="cardWithShadow theme-card ess-card">
+    <mat-card-content>
+      <div class="ess-card-title"><mat-icon class="text-primary">groups</mat-icon>{{ 'evaluation.report.byGroup' | translate }}</div>
+      <div class="grp" *ngFor="let g of rep.groups">
+        <div>
+          <div class="f-w-600"><ng-container *ngFor="let n of groupLabel(g.group); let last = last">{{ raterKey(n) | translate }}<span *ngIf="!last"> / </span></ng-container></div>
+          <div class="f-s-12 text-muted">{{ 'evaluation.report.groupMeta' | translate: { responses: g.responsesCount, invited: g.invitedCount, weight: g.weight } }}</div>
+        </div>
+        <ng-container *ngIf="!g.hidden; else hiddenTpl">
+          <mat-progress-bar mode="determinate" [value]="g.percent ?? 0"></mat-progress-bar>
+          <div class="grp-val">{{ g.average != null ? (g.average | number: '1.0-2') : '—' }}</div>
+        </ng-container>
+        <ng-template #hiddenTpl><div class="hidden-note">{{ 'evaluation.report.hiddenGroup' | translate }}</div></ng-template>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- competencies -->
+  <mat-card class="cardWithShadow theme-card ess-card" *ngIf="rep.competencies.length">
+    <mat-card-content>
+      <div class="ess-card-title"><mat-icon class="text-primary">category</mat-icon>{{ 'evaluation.report.competencies' | translate }}</div>
+      <div class="ess-table-wrap">
+        <table class="ess-html-table">
+          <thead>
+            <tr>
+              <th>{{ 'evaluation.competencies.competency' | translate }}</th>
+              <th *ngFor="let k of groupKeys" class="num">{{ raterKey(k) | translate }}</th>
+              <th class="num">{{ 'evaluation.report.othersAvg' | translate }}</th>
+              <th class="num">{{ 'evaluation.report.gap' | translate }}</th>
+              <th class="num">{{ 'evaluation.report.weighted' | translate }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let c of rep.competencies">
+              <td class="f-w-600">{{ isAr() && c.nameAr ? c.nameAr : c.name }}</td>
+              <td *ngFor="let k of groupKeys" class="num">{{ c.byGroup[k] != null ? (c.byGroup[k] | number: '1.0-2') : '—' }}</td>
+              <td class="num f-w-600">{{ c.othersAverage != null ? (c.othersAverage | number: '1.0-2') : '—' }}</td>
+              <td class="num" [ngClass]="gapClass(c.gap)" dir="ltr">{{ c.gap != null ? (c.gap > 0 ? '+' : '') + (c.gap | number: '1.0-2') : '—' }}</td>
+              <td class="num">{{ c.weightedPercent != null ? (c.weightedPercent | number: '1.0-1') + '%' : '—' }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="ess-card-hint m-t-12 m-b-0">{{ 'evaluation.report.gapHint' | translate }}</p>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- strengths / development -->
+  <div class="two-col">
+    <mat-card class="cardWithShadow theme-card ess-card">
+      <mat-card-content>
+        <div class="ess-card-title"><mat-icon class="text-success">thumb_up</mat-icon>{{ 'evaluation.report.strengths' | translate }}</div>
+        <div class="sd" *ngFor="let q of rep.strengths">
+          <div>{{ isAr() && q.textAr ? q.textAr : q.text }}<div class="f-s-12 text-muted">{{ q.competencyName }}</div></div>
+          <span class="f-w-600 text-success">{{ q.othersAverage | number: '1.0-2' }}</span>
+        </div>
+        <div class="text-muted" *ngIf="!rep.strengths.length">—</div>
+      </mat-card-content>
+    </mat-card>
+    <mat-card class="cardWithShadow theme-card ess-card">
+      <mat-card-content>
+        <div class="ess-card-title"><mat-icon class="text-warning">trending_up</mat-icon>{{ 'evaluation.report.development' | translate }}</div>
+        <div class="sd" *ngFor="let q of rep.developmentAreas">
+          <div>{{ isAr() && q.textAr ? q.textAr : q.text }}<div class="f-s-12 text-muted">{{ q.competencyName }}</div></div>
+          <span class="f-w-600 text-warning">{{ q.othersAverage | number: '1.0-2' }}</span>
+        </div>
+        <div class="text-muted" *ngIf="!rep.developmentAreas.length">—</div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+
+  <!-- questions -->
+  <mat-card class="cardWithShadow theme-card ess-card" *ngIf="rep.questions.length">
+    <mat-card-content>
+      <div class="ess-card-title"><mat-icon class="text-primary">quiz</mat-icon>{{ 'evaluation.report.allQuestions' | translate }}</div>
+      <div class="ess-table-wrap">
+        <table class="ess-html-table">
+          <thead>
+            <tr>
+              <th>{{ 'evaluation.competencies.question' | translate }}</th>
+              <th class="num">{{ 'evaluation.raterTypes.Self' | translate }}</th>
+              <th class="num">{{ 'evaluation.report.others' | translate }}</th>
+              <th style="width: 30%"></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let q of rep.questions">
+              <td>
+                {{ isAr() && q.textAr ? q.textAr : q.text }}
+                <div class="f-s-12 text-muted">{{ q.competencyName }} · {{ 'evaluation.report.responsesCount' | translate: { count: q.responsesCount } }}</div>
+              </td>
+              <td class="num">{{ q.selfScore ?? '—' }}</td>
+              <td class="num f-w-600">{{ q.othersAverage != null ? (q.othersAverage | number: '1.0-2') : '—' }}</td>
+              <td>
+                <div class="dual">
+                  <mat-progress-bar mode="determinate" [value]="pct(q.othersAverage)"></mat-progress-bar>
+                  <mat-progress-bar mode="determinate" class="self" [value]="pct(q.selfScore)"></mat-progress-bar>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="legend"><span class="sw"></span> {{ 'evaluation.report.others' | translate }} <span class="sw self"></span> {{ 'evaluation.raterTypes.Self' | translate }}</div>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- comments -->
+  <mat-card class="cardWithShadow theme-card ess-card">
+    <mat-card-content>
+      <div class="ess-card-title"><mat-icon class="text-primary">forum</mat-icon>{{ 'evaluation.report.comments' | translate }} ({{ rep.comments.length }})</div>
+      <div class="text-muted" *ngIf="!rep.comments.length">{{ 'evaluation.report.noComments' | translate }}</div>
+      <div class="comment" *ngFor="let c of rep.comments">
+        <div class="f-s-12 text-muted">
+          <span *ngIf="c.group">{{ raterKey(c.group) | translate }} · </span>{{ c.question || ('evaluation.report.overallComment' | translate) }}
+        </div>
+        <div>“{{ c.text }}”</div>
+      </div>
+    </mat-card-content>
+  </mat-card>
+</ng-container>

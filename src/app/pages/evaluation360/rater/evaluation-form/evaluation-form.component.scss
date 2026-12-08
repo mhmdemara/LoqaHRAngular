@@ -1,0 +1,17 @@
+.question {
+  padding: 14px 0;
+  border-top: 1px solid var(--brand-border);
+  &:first-of-type { border-top: 0; }
+  &.missing { background: var(--brand-danger-lighter); border-radius: 10px; padding-inline: 12px; }
+}
+.q-text { margin-bottom: 10px; line-height: 1.6; font-size: 15px; }
+.form-actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 12px 0;
+  background: var(--brand-background);
+}

@@ -1,0 +1,41 @@
+// palette (same values as assets/scss/_variables.scss)
+$primary: var(--brand-primary);
+$muted: var(--brand-text-muted);
+$white: #ffffff;
+$gray-200: var(--brand-surface-soft);
+$borderColor: var(--brand-border);
+
+:host { display: block; }
+
+.cb {
+  border: 1px dashed $borderColor;
+  border-radius: 10px;
+  padding: 12px 14px;
+  background: $gray-200;
+}
+.cb-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+.cb-icon { color: $primary; }
+.cb-spacer { flex: 1; }
+.cb-muted { color: $muted; font-size: 13px; }
+.cb-small { margin-top: 4px; font-size: 12px; }
+
+.cb-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 10px; }
+.cb-if { width: 90px; font-weight: 700; color: $primary; font-size: 13px; text-align: center; }
+.cb-join { width: 90px; }
+.cb-field { flex: 1 1 200px; }
+.cb-op { width: 160px; }
+.cb-val { flex: 1 1 160px; }
+.cb-test { width: 170px; }
+.cb-code { font-family: ui-monospace, Menlo, Consolas, monospace; direction: ltr; }
+
+.cb-fields { display: flex; flex-wrap: wrap; gap: 2px; align-items: center; margin-top: 6px; }
+.cb-preview {
+  margin-top: 10px;
+  background: $white;
+  border-radius: 8px;
+  padding: 6px 10px;
+  overflow-x: auto;
+  code { white-space: pre-wrap; word-break: break-word; font-size: 13px; }
+}
+.cb-validate { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 12px; }
+.cb-values { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 6px; color: $muted; font-size: 12px; }

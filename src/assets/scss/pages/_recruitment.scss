@@ -1,0 +1,454 @@
+// =====================================================================================
+//  Recruitment module + public careers portal.
+//  Built on the template palette (_variables.scss) and the .ess-* helpers.
+// =====================================================================================
+
+.ess-span-2 { grid-column: span 2; }
+@media (max-width: 700px) { .ess-span-2 { grid-column: auto; } }
+
+.rec-tabs { margin-bottom: 16px; flex-wrap: wrap; }
+.rec-toggle { align-self: center; margin-bottom: 16px; }
+
+// ---------- two columns: form / details + side panel ----------
+.rec-form-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 20px;
+  align-items: start;
+}
+@media (max-width: 1100px) { .rec-form-layout { grid-template-columns: 1fr; } }
+.rec-sticky { position: sticky; top: 80px; }
+@media (max-width: 1100px) { .rec-sticky { position: static; } }
+.rec-side-actions { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; }
+.rec-subsection { border-top: 1px dashed $borderColor; padding-top: 16px; margin-top: 4px; }
+
+.rec-section-title.rec-section-title {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 15px; font-weight: 600; color: $textPrimary; margin: 18px 0 12px;
+  .mat-icon { color: $primary; font-size: 20px; width: 20px; height: 20px; }
+}
+.rec-lines-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; }
+.rec-line {
+  position: relative; border: 1px solid $borderColor; border-radius: 10px; padding: 14px 52px 0 14px; margin-bottom: 12px;
+  .rec-line-remove { position: absolute; top: 8px; inset-inline-end: 6px; }
+}
+[dir='rtl'] .rec-line { padding: 14px 14px 0 52px; }
+
+// ---------- key / value lists ----------
+.rec-kv {
+  display: grid; grid-template-columns: max-content 1fr; gap: 8px 16px; margin: 0 0 12px; font-size: 14px;
+  dt { color: $muted; }
+  dd { margin: 0; color: $textPrimary; word-break: break-word; }
+  &.two { grid-template-columns: max-content 1fr max-content 1fr; }
+}
+@media (max-width: 800px) { .rec-kv.two { grid-template-columns: max-content 1fr; } }
+.rec-text-block {
+  margin-bottom: 14px;
+  h5 { margin: 0 0 4px; font-size: 13px; color: $muted; font-weight: 600; }
+  p { margin: 0; white-space: pre-line; }
+}
+.rec-pre { white-space: pre-line; margin: 0; }
+
+// ---------- editable table (plan lines) ----------
+.rec-edit-table-wrap { overflow-x: auto; margin: 0 -4px; }
+.rec-edit-table {
+  border-collapse: collapse; width: 100%; font-size: 13px;
+  th { text-align: start; color: $muted; font-weight: 600; padding: 8px 6px; border-bottom: 1px solid $borderColor; white-space: nowrap; }
+  td { padding: 6px; border-bottom: 1px solid $gray-200; vertical-align: middle; }
+  .ess-num { text-align: end; }
+}
+.rec-input {
+  width: 130px; height: 36px; padding: 0 8px; border: 1px solid $borderColor; border-radius: 8px; background: $white; font: inherit; color: $textPrimary;
+  &:focus { outline: 2px solid rgba($primary, 0.35); border-color: $primary; }
+  &.wide { width: 170px; }
+  &.narrow { width: 80px; }
+  &.num { width: 80px; text-align: end; }
+  &:disabled { background: $gray-200; }
+}
+
+// ---------- files / list rows ----------
+.rec-file {
+  display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid $gray-200;
+  &:last-of-type { border-bottom: 0; }
+  .rec-file-icon { color: $primary; flex-shrink: 0; }
+  .rec-file-body { flex: 1; min-width: 0; display: flex; flex-direction: column; overflow-wrap: anywhere; }
+}
+.rec-upload {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 14px; padding-top: 14px; border-top: 1px dashed $borderColor;
+  .mat-mdc-form-field { width: 200px; }
+  .mat-mdc-form-field-subscript-wrapper { display: none; }
+}
+.rec-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.rec-cv-line { padding: 6px 0 10px; border-bottom: 1px solid $gray-200; p { margin: 4px 0 0; font-size: 13px; white-space: pre-line; } }
+
+// ---------- timeline / approvals ----------
+.rec-timeline { position: relative; padding-inline-start: 18px; }
+.rec-timeline::before { content: ''; position: absolute; inset-inline-start: 5px; top: 6px; bottom: 6px; width: 2px; background: $borderColor; }
+.rec-tl-item { position: relative; padding-bottom: 14px; }
+.rec-tl-dot {
+  position: absolute; inset-inline-start: -18px; top: 4px; width: 12px; height: 12px; border-radius: 50%; background: $primary; box-shadow: 0 0 0 3px $white;
+  &.success { background: $success; } &.error { background: $error; } &.warning { background: $warning; }
+}
+.rec-tl-head { display: flex; flex-wrap: wrap; gap: 6px; align-items: baseline; font-size: 14px; }
+.rec-tl-status { font-size: 12px; color: $muted; }
+.rec-tl-meta { font-size: 12px; color: $muted; }
+.rec-tl-reason { margin-top: 4px; font-size: 13px; background: $gray-200; border-radius: 8px; padding: 6px 10px; white-space: pre-line; }
+.rec-steps { display: flex; flex-direction: column; gap: 12px; }
+.rec-step {
+  display: flex; gap: 10px;
+  .rec-step-icon .mat-icon { color: $muted; }
+  &.st-Approved .rec-step-icon .mat-icon, &.st-Submitted .rec-step-icon .mat-icon { color: $success; }
+  &.st-Rejected .rec-step-icon .mat-icon { color: $error; }
+  &.st-PendingApproval .rec-step-icon .mat-icon { color: $warning; }
+}
+
+// ---------- stages ----------
+.rec-stage {
+  display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap;
+  background: $light-primary; color: darken($primary, 10%);
+  &.big { font-size: 13px; vertical-align: middle; }
+  &[data-stage='New'] { background: var(--brand-info-lighter); color: var(--brand-info); }
+  &[data-stage='Selected'], &[data-stage='OfferAccepted'], &[data-stage='Hired'] { background: $light-success; color: darken($success, 20%); }
+  &[data-stage='OfferPreparation'], &[data-stage='OfferSent'] { background: var(--brand-secondary-lighter); color: var(--brand-primary); }
+  &[data-stage='OnHold'] { background: $light-warning; color: darken($warning, 30%); }
+  &[data-stage='Rejected'], &[data-stage='Withdrawn'] { background: $light-error; color: darken($error, 30%); }
+}
+.rec-stage-strip { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
+.rec-stage-pill {
+  flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 92px; padding: 8px 10px;
+  border: 1px solid $borderColor; border-radius: 10px; background: $white; color: $textPrimary; cursor: pointer; text-decoration: none; font: inherit;
+  .n { font-size: 18px; font-weight: 700; line-height: 1.2; }
+  .l { font-size: 12px; color: $muted; white-space: nowrap; }
+  &.zero { opacity: 0.55; }
+  &:hover { border-color: $primary; }
+  &.active { border-color: $primary; background: $light-primary; .l { color: $primary; } }
+}
+.rec-bulk-bar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 10px 16px; margin-bottom: 12px;
+  border-radius: 10px; background: $light-primary; position: sticky; top: 70px; z-index: 5;
+  .rec-bulk-select { width: 220px; .mat-mdc-form-field-subscript-wrapper { display: none; } }
+}
+tr.rec-row-selected td { background: rgba($primary, 0.05); }
+.rec-menu-caption { padding: 8px 16px; font-size: 12px; color: $muted; }
+.rec-note-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+.rec-note { border-top: 1px solid $gray-200; padding: 10px 0; }
+.rec-link-box {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px 14px; margin-bottom: 16px; border-radius: 10px;
+  background: $light-success; a { overflow-wrap: anywhere; flex: 1; }
+}
+.ess-empty.small { padding: 12px; .mat-icon { font-size: 28px; width: 28px; height: 28px; } }
+
+// =====================================================================================
+//  Careers portal (public)
+// =====================================================================================
+.careers-shell { min-height: 100vh; display: flex; flex-direction: column; background: $gray-200; color: $textPrimary; }
+.careers-header { background: $white; box-shadow: $cardshadow; position: sticky; top: 0; z-index: 10; }
+.careers-header-inner { max-width: 1160px; margin: 0 auto; padding: 10px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.careers-brand {
+  display: flex; align-items: center; gap: 10px; text-decoration: none; color: $textPrimary;
+  img { height: 38px; width: auto; }
+  .careers-brand-name { font-weight: 700; font-size: 18px; }
+  .careers-brand-sub { font-size: 13px; color: $muted; border-inline-start: 1px solid $borderColor; padding-inline-start: 10px; }
+}
+.careers-nav { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; a.active { color: $primary; background: $light-primary; } }
+.careers-lang { margin-inline-start: 6px; }
+.careers-main { flex: 1; width: 100%; max-width: 1160px; margin: 0 auto; padding: 24px 16px 40px; }
+.careers-footer { display: flex; justify-content: center; gap: 20px; padding: 16px; font-size: 13px; color: $muted; a { color: $muted; } }
+.careers-hero {
+  background: linear-gradient(135deg, $primary, darken($primary, 18%)); color: $white; border-radius: 16px; padding: 32px 28px 12px; margin-bottom: 20px;
+  h1 { margin: 0 0 6px; font-size: 28px; font-weight: 700; }
+  p { margin: 0 0 18px; opacity: 0.9; }
+}
+.careers-search {
+  display: flex; flex-wrap: wrap; gap: 0 12px;
+  .mat-mdc-form-field { flex: 1 1 180px; background: $white; border-radius: 8px; }
+  .careers-search-text { flex: 2 1 260px; }
+  .mat-mdc-form-field-subscript-wrapper { display: none; }
+  .mat-mdc-form-field { margin-bottom: 16px; }
+}
+.careers-count { color: $muted; margin-bottom: 12px; font-size: 14px; }
+.careers-jobs { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; }
+.careers-job-card {
+  display: flex; flex-direction: column; gap: 8px; background: $white; border-radius: 14px; padding: 18px; box-shadow: $cardshadow;
+  text-decoration: none; color: inherit; border: 1px solid transparent; transition: border-color 0.15s, transform 0.15s;
+  &:hover { border-color: $primary; transform: translateY(-2px); }
+  h3 { margin: 0; font-size: 17px; color: $textPrimary; }
+}
+.careers-job-top { display: flex; justify-content: space-between; gap: 8px; align-items: flex-start; }
+.careers-job-meta {
+  display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; color: $muted;
+  span { display: inline-flex; align-items: center; gap: 4px; }
+  .mat-icon { font-size: 16px; width: 16px; height: 16px; }
+}
+.careers-job-text { margin: 0; font-size: 14px; color: $textPrimary; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.careers-job-foot { margin-top: auto; display: flex; justify-content: space-between; gap: 8px; font-size: 12px; color: $muted; }
+.careers-more { text-align: center; margin-top: 20px; }
+.careers-job-layout { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 24px; align-items: start; }
+@media (max-width: 900px) { .careers-job-layout { grid-template-columns: 1fr; } }
+.careers-job-body {
+  background: $white; border-radius: 14px; padding: 24px; box-shadow: $cardshadow;
+  h1 { margin: 0 0 10px; font-size: 26px; }
+  h3 { font-size: 16px; margin: 22px 0 8px; }
+  .careers-job-meta { font-size: 14px; }
+}
+.careers-job-dates { font-size: 13px; color: $muted; margin-top: 10px; }
+.careers-apply { position: sticky; top: 84px; }
+@media (max-width: 900px) { .careers-apply { position: static; } }
+.careers-checklist {
+  list-style: none; padding: 0; margin: 0 0 16px;
+  li { display: flex; align-items: center; gap: 8px; padding: 6px 0; font-size: 14px; .mat-icon { color: $muted; } a { margin-inline-start: auto; } }
+  li.ok .mat-icon { color: $success; }
+}
+.careers-consent { display: block; font-size: 13px; }
+.careers-success { text-align: center; .mat-icon { font-size: 52px; width: 52px; height: 52px; color: $success; } h3 { margin: 8px 0; } }
+.careers-narrow { max-width: 440px; margin: 24px auto; &.wide { max-width: 760px; } }
+.careers-code { letter-spacing: 6px; font-size: 20px; text-align: center; }
+.careers-login-links { display: flex; justify-content: space-between; margin-top: 8px; }
+.careers-page { max-width: 980px; margin: 0 auto; }
+.careers-app {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px; background: $white; border-radius: 12px; padding: 14px 18px; margin-bottom: 10px; box-shadow: $cardshadow;
+  .careers-app-main { flex: 1 1 260px; display: flex; flex-direction: column; }
+  .careers-app-status { display: flex; flex-direction: column; align-items: flex-end; }
+}
+.careers-status {
+  padding: 3px 12px; border-radius: 999px; font-size: 13px; font-weight: 600; background: $light-primary; color: darken($primary, 10%);
+  &[data-status='Interview'] { background: var(--brand-info-lighter); color: var(--brand-info); }
+  &[data-status='Offer'], &[data-status='Hired'] { background: $light-success; color: darken($success, 20%); }
+  &[data-status='NotSelected'], &[data-status='Withdrawn'] { background: $light-error; color: darken($error, 30%); }
+}
+.careers-notfound { margin-top: 60px; }
+@media (max-width: 600px) {
+  .careers-hide-sm { display: none; }
+  .careers-brand .careers-brand-sub { display: none; }
+  .careers-hero { padding: 22px 16px 6px; h1 { font-size: 22px; } }
+  .careers-jobs { grid-template-columns: 1fr; }
+  .careers-app .careers-app-status { align-items: flex-start; }
+}
+.rec-form-side .mat-mdc-form-field, .careers-apply .mat-mdc-form-field { width: 100%; }
+.rec-stage.big { line-height: 20px; padding: 3px 12px; vertical-align: middle; }
+.ess-page-subtitle a, .ess-page-title a { color: $primary; text-decoration: none; &:hover { text-decoration: underline; } }
+.careers-job-card h3 { font-weight: 600; }
+
+// =====================================================================================
+//  Batch 2: screening, interviews, assessments, selection, offers
+// =====================================================================================
+.m-l-auto { margin-inline-start: auto; }
+.rec-grow { flex: 1 1 220px; min-width: 0; }
+.rec-inline-icon { font-size: 16px; width: 16px; height: 16px; vertical-align: -3px; margin-inline-end: 2px; }
+.rec-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.ess-form-grid.four { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
+.ess-count {
+  display: inline-block; min-width: 20px; padding: 0 6px; margin-inline-start: 6px; border-radius: 999px;
+  background: $primary; color: $white; font-size: 12px; line-height: 20px; text-align: center;
+}
+.rec-mini-btn.rec-mini-btn { min-width: 0; padding: 0 8px; height: 28px; line-height: 28px; }
+.rec-wrap-toggle { flex-wrap: wrap; }
+.rec-fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+.rec-chip-btn { cursor: pointer; border: 1px solid $borderColor; background: $white; font: inherit; &:hover { border-color: $primary; color: $primary; } }
+.rec-toggle-row { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin: 8px 0; }
+.rec-form-layout.reverse { grid-template-columns: 300px minmax(0, 1fr); }
+@media (max-width: 1100px) { .rec-form-layout.reverse { grid-template-columns: 1fr; } }
+
+// ---------- setup: templates ----------
+.rec-template-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 16px; }
+@media (max-width: 420px) { .rec-template-grid { grid-template-columns: 1fr; } }
+.rec-inactive { opacity: 0.65; }
+.rec-selected { outline: 2px solid $primary; }
+.rec-weight-row {
+  display: grid; grid-template-columns: minmax(0, 1fr) 90px 44px; gap: 10px; align-items: center; padding: 4px 0; font-size: 13px;
+  .rec-weight-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .rec-weight-val { text-align: end; font-weight: 600; }
+}
+.rec-template-editor { width: 100%; min-height: 360px; resize: vertical; }
+.rec-code { font-family: Consolas, 'Courier New', monospace; font-size: 12.5px; line-height: 1.5; direction: ltr; text-align: left; }
+.rec-letter-preview { background: $gray-200; border-radius: 10px; padding: 16px; overflow: auto; max-height: 720px; }
+.rec-letter {
+  background: $white; color: #222; max-width: 760px; margin: 0 auto; padding: 32px 36px; border-radius: 4px; box-shadow: $cardshadow;
+  font-family: Tahoma, Arial, sans-serif; font-size: 14px; line-height: 1.6; overflow-wrap: anywhere;
+  table { border-collapse: collapse; width: 100%; margin: 12px 0; }
+  td, th { border: 1px solid #ddd; padding: 6px 10px; }
+}
+@media (max-width: 600px) { .rec-letter { padding: 18px 14px; } .rec-letter-preview { padding: 8px; } }
+
+// ---------- screening / evaluation scores ----------
+.rec-score-big {
+  font-size: 30px; font-weight: 700; line-height: 1;
+  small { font-size: 14px; font-weight: 500; color: $muted; margin-inline-start: 2px; }
+  &.good { color: $success; } &.mid { color: darken($warning, 10%); } &.low { color: $error; }
+}
+.rec-screen-line { border-bottom: 1px solid $gray-200; padding: 12px 0; &:last-of-type { border-bottom: 0; } }
+.rec-screen-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+.rec-score-pills {
+  display: flex; gap: 6px;
+  button {
+    width: 38px; height: 38px; border-radius: 50%; border: 1px solid $borderColor; background: $white; color: $textPrimary;
+    font: inherit; font-weight: 600; cursor: pointer; transition: all 0.15s;
+    &:hover:not(:disabled) { border-color: $primary; }
+    &.suggested { border: 2px dashed $primary; color: $primary; }
+    &.active { background: $primary; border-color: $primary; color: $white; }
+    &:disabled { cursor: default; opacity: 0.75; }
+    &:focus-visible { outline: 2px solid $primary; outline-offset: 2px; }
+  }
+}
+.rec-suggestion {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-top: 6px; font-size: 13px; color: darken($primary, 10%);
+  .mat-icon { font-size: 16px; width: 16px; height: 16px; }
+}
+.rec-summary-strip {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; padding: 12px 16px; margin-bottom: 16px;
+  background: $white; border-radius: 12px; box-shadow: $cardshadow;
+}
+.rec-summary-item { display: flex; flex-direction: column; gap: 2px; b { font-size: 18px; } }
+.rec-sub-list { margin: 10px 0; display: flex; flex-direction: column; gap: 2px; &:has(.ess-chip) { flex-direction: row; flex-wrap: wrap; gap: 6px; } }
+
+// ---------- interviews ----------
+.rec-interview { display: flex; gap: 14px; padding: 14px 0; border-bottom: 1px solid $gray-200; &:last-child { border-bottom: 0; } }
+.rec-interview-card .rec-interview { padding: 0; border: 0; }
+.rec-interview-date {
+  flex: 0 0 72px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 8px 4px;
+  border-radius: 10px; background: $light-primary; color: darken($primary, 10%); text-align: center; align-self: flex-start;
+  .d { font-size: 22px; font-weight: 700; line-height: 1.1; } .m { font-size: 11px; } .t { font-size: 13px; font-weight: 600; margin-top: 2px; }
+}
+.rec-interview.st-Cancelled .rec-interview-date, .rec-interview.st-NoShow .rec-interview-date { background: $light-error; color: darken($error, 30%); }
+.rec-interview.st-Completed .rec-interview-date { background: $light-success; color: darken($success, 20%); }
+.rec-interview-body { flex: 1; min-width: 0; .ess-note { margin: 8px 0; } }
+.rec-panel-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; .ess-chip .mat-icon { font-size: 15px; width: 15px; height: 15px; } }
+.rec-chip-done { color: darken($success, 20%); }
+.rec-eval-summary { margin-top: 10px; overflow-x: auto; }
+.rec-mini-table {
+  border-collapse: collapse; width: 100%; font-size: 13px; margin-top: 6px;
+  th { text-align: start; color: $muted; font-weight: 600; padding: 6px; border-bottom: 1px solid $borderColor; white-space: nowrap; }
+  td { padding: 6px; border-bottom: 1px solid $gray-200; }
+  .ess-num { text-align: end; }
+}
+.rec-panel-edit {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; margin-bottom: 4px;
+  .rec-role { width: 170px; }
+}
+.rec-card-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: 16px; }
+@media (max-width: 480px) { .rec-card-list { grid-template-columns: 1fr; } .rec-interview-date { flex-basis: 60px; } }
+.rec-assessment { border: 1px solid $borderColor; border-radius: 10px; padding: 12px 14px; margin-bottom: 12px; }
+
+// ---------- selection ----------
+.rec-compare-table {
+  border-collapse: collapse; width: 100%; font-size: 13px;
+  th { text-align: start; color: $muted; font-weight: 600; padding: 8px; border-bottom: 1px solid $borderColor; white-space: nowrap; }
+  td { padding: 10px 8px; border-bottom: 1px solid $gray-200; vertical-align: top; }
+  .ess-num { text-align: end; }
+  tr.rec-best td { background: rgba($warning, 0.08); }
+}
+.rec-vote {
+  display: inline-block; min-width: 24px; padding: 1px 6px; margin-inline-end: 4px; border-radius: 6px; text-align: center; font-weight: 600; font-size: 12px;
+  &.v-strong { background: $success; color: $white; } &.v-yes { background: $light-success; color: darken($success, 20%); }
+  &.v-hold { background: $light-warning; color: darken($warning, 30%); } &.v-no { background: $light-error; color: darken($error, 30%); }
+}
+.rec-recommendation { border: 1px solid $borderColor; border-radius: 10px; padding: 14px; margin-bottom: 12px; }
+
+// ---------- offers ----------
+.rec-gross { margin: -4px 0 16px; padding: 10px 14px; border-radius: 10px; background: $light-primary; b { font-size: 18px; } }
+.rec-version {
+  border-inline-start: 3px solid $borderColor; padding: 6px 10px; margin-bottom: 10px;
+  &.current { border-color: $primary; background: rgba($primary, 0.04); }
+}
+
+// ---------- careers portal ----------
+.careers-app-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.careers-interviews { flex: 1 1 100%; display: flex; flex-direction: column; gap: 8px; }
+.careers-interview {
+  display: flex; gap: 12px; padding: 12px; border-radius: 10px; background: $light-primary;
+  > .mat-icon { color: $primary; flex-shrink: 0; }
+  &.past { background: $gray-200; opacity: 0.8; > .mat-icon { color: $muted; } }
+}
+.careers-interview-body { flex: 1; min-width: 0; }
+.careers-interview-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.careers-offer-layout { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 16px; align-items: start; }
+@media (max-width: 900px) { .careers-offer-layout { grid-template-columns: 1fr; } }
+.careers-offer-side { display: flex; flex-direction: column; gap: 16px; }
+.careers-answer-toggle { display: flex; flex-wrap: wrap; width: 100%; .mat-button-toggle { flex: 1 1 auto; } }
+.careers-declaration { display: block; margin-top: 8px; font-size: 13px; }
+.careers-status {
+  &[data-status='Sent'], &[data-status='Viewed'], &[data-status='Negotiation'] { background: $light-warning; color: darken($warning, 30%); }
+  &[data-status='Accepted'] { background: $light-success; color: darken($success, 20%); }
+  &[data-status='Rejected'], &[data-status='Expired'] { background: $light-error; color: darken($error, 30%); }
+}
+
+// =====================================================================================
+//  Batch 3: pre-employment, hiring, onboarding, talent pool, messages, dashboard
+// =====================================================================================
+.rec-progress { width: 260px; max-width: 100%; margin-top: 6px; }
+.rec-narrow { width: 120px; }
+.rec-pre-item, .rec-task {
+  border: 1px solid $borderColor; border-radius: 10px; padding: 12px 14px; margin-top: 12px;
+  border-inline-start-width: 4px;
+  &[data-status='Verified'], &[data-status='Completed'] { border-inline-start-color: $success; }
+  &[data-status='UnderReview'], &[data-status='InProgress'] { border-inline-start-color: $primary; }
+  &[data-status='Rejected'], &[data-status='Expired'] { border-inline-start-color: $error; }
+  &[data-status='Waived'] { opacity: 0.75; }
+  &.overdue { border-inline-start-color: $error; background: rgba($error, 0.03); }
+  .rec-files { margin-top: 8px; }
+}
+.rec-check-line { display: flex; align-items: center; gap: 8px; padding: 5px 0; font-size: 13px; border-bottom: 1px dashed $gray-200;
+  .mat-icon { font-size: 18px; width: 18px; height: 18px; color: $muted; } }
+.rec-chip-on { background: $primary !important; color: $white !important; border-color: $primary !important; }
+.rec-tag { background: $light-primary; color: darken($primary, 10%); }
+
+// talent pool
+.rec-form-layout.rec-no-side { grid-template-columns: 1fr; }
+.rec-talent {
+  background: $white; border: 1px solid $borderColor; border-radius: 12px; padding: 12px 16px; margin-bottom: 10px; cursor: pointer; transition: border-color 0.15s;
+  &:hover, &:focus-visible { border-color: $primary; outline: none; }
+  &.rec-selected { border-color: $primary; box-shadow: 0 0 0 1px $primary; }
+}
+.rec-talent-scores { display: flex; gap: 12px; font-weight: 600; color: $textPrimary; white-space: nowrap; }
+.rec-contact-form { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; .w-100 { grid-column: 1 / -1; } button { justify-self: start; margin-bottom: 12px; } }
+
+// messages
+.rec-msg-item { padding: 10px 12px; border-radius: 8px; cursor: pointer; margin-bottom: 4px;
+  &:hover, &:focus-visible { background: $gray-200; outline: none; } &.rec-selected { background: $light-primary; outline: none; } }
+
+// onboarding
+.rec-plan-progress { display: flex; align-items: center; gap: 10px; margin: 10px 0 4px; mat-progress-bar { flex: 1; } }
+.rec-confirms { display: flex; flex-wrap: wrap; gap: 14px; margin-inline-start: auto; }
+.rec-confirm { display: inline-flex; align-items: center; gap: 4px; color: $muted; font-weight: 500;
+  .mat-icon { font-size: 20px; width: 20px; height: 20px; } &.done { color: $success; } }
+.rec-task-card.overdue { box-shadow: inset 4px 0 0 $error; }
+[dir='rtl'] .rec-task-card.overdue { box-shadow: inset -4px 0 0 $error; }
+
+// dashboard
+.rec-kpis { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; margin-bottom: 16px; }
+.rec-kpi {
+  display: flex; align-items: center; gap: 12px; background: $white; border-radius: 12px; padding: 14px 16px; box-shadow: $cardshadow;
+  > .mat-icon { width: 40px; height: 40px; font-size: 22px; line-height: 40px; text-align: center; border-radius: 10px; background: $light-primary; color: $primary; flex-shrink: 0; }
+  .rec-kpi-value { font-size: 22px; font-weight: 700; line-height: 1.2; color: $textPrimary; }
+  .rec-kpi-label { font-size: 12px; color: $muted; }
+  &.good > .mat-icon { background: $light-success; color: $success; }
+  &.warn > .mat-icon { background: $light-warning; color: darken($warning, 10%); }
+  &.bad > .mat-icon { background: $light-error; color: $error; }
+}
+.rec-chart-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-bottom: 16px;
+  > .mat-mdc-card { margin-bottom: 0; } }
+@media (max-width: 1000px) { .rec-chart-grid { grid-template-columns: 1fr; } }
+.rec-next-interview { display: grid; grid-template-columns: 90px 1fr; gap: 0 10px; padding: 8px 0; border-bottom: 1px solid $gray-200;
+  .ess-sub { grid-column: 2; } a { color: $primary; font-weight: 600; text-decoration: none; } }
+.rec-next-date { grid-row: span 2; font-weight: 700; color: $textPrimary; }
+.rec-bar { display: inline-block; width: 90px; height: 8px; border-radius: 4px; background: $gray-200; vertical-align: middle; margin-inline-end: 6px; overflow: hidden;
+  span { display: block; height: 100%; background: $success; &.low { background: $warning; } } }
+.rec-definitions ul { margin: 6px 0 0; font-size: 13px; }
+@media print {
+  .rec-no-print, app-sidebar, .topbar, mat-sidenav, .ess-page-actions, app-table-tools { display: none !important; }
+  .rec-kpi, .mat-mdc-card { box-shadow: none !important; border: 1px solid #ddd; break-inside: avoid; }
+  .rec-chart-grid { grid-template-columns: 1fr 1fr; }
+}
+
+// careers portal: documents + joining
+.careers-onboarding { border-top: 4px solid $success; }
+.careers-doc { display: flex; align-items: center; gap: 8px; padding: 6px 0; .mat-icon { color: $muted; } }
+.careers-doc-item { border: 1px solid $borderColor; border-radius: 10px; padding: 12px 14px; margin-top: 10px;
+  &[data-status='Rejected'], &[data-status='Expired'] { border-color: $error; background: rgba($error, 0.03); }
+  &[data-status='Verified'] { border-color: rgba($success, 0.5); } }
+.careers-doc-status { padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; background: $light-warning; color: darken($warning, 30%);
+  &[data-status='UnderReview'] { background: $light-primary; color: darken($primary, 10%); }
+  &[data-status='Verified'] { background: $light-success; color: darken($success, 20%); }
+  &[data-status='Rejected'], &[data-status='Expired'] { background: $light-error; color: darken($error, 30%); }
+  &[data-status='Waived'] { background: $gray-200; color: $muted; } }
+.careers-doc-files { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; .ess-chip .mat-icon { font-size: 15px; width: 15px; height: 15px; } }

@@ -1,0 +1,236 @@
+<div class="row main-title-container">
+  <span class="main-title">
+    {{'addUser.mainTitle'|translate}}
+  </span>
+</div>
+
+<mat-card class="cardWithShadow theme-card" [formGroup]="form">
+  <mat-card-header class="filter-header">
+    <div class="col-6 title-col">
+      <mat-card-title class="m-b-0 title">{{'addUser.loginDetails'|translate}}</mat-card-title>
+    </div>
+  </mat-card-header>
+
+  <mat-divider></mat-divider>
+  <mat-card-content>
+    <div class="row">
+      <div class="col-lg-9 col-md-9 col-sm-12">
+        <div class="row">
+
+          <mat-form-field appearance="outline" class="col-lg-4 col-md-4 col-sm-6 col-xs-12">
+            <mat-label>{{ 'addUser.username' | translate }}
+            </mat-label>
+            <input formControlName="username" matInput type="text" required />
+            <mat-error *ngIf="form.get('username').hasError('required') && form.get('username').touched">
+              {{'errorMsg.This field is required'|translate}}
+            </mat-error>
+          </mat-form-field>
+          @if(model === 'create'){
+          <mat-form-field appearance="outline" class="col-lg-4 col-md-4 col-sm-6 col-xs-12">
+            <mat-label>{{ 'addUser.password' | translate }}
+            </mat-label>
+            <input formControlName="password" matInput type="password" required />
+            <mat-error *ngIf="form.get('password').hasError('required') && form.get('password').touched">
+              {{'errorMsg.This field is required'|translate}}
+            </mat-error>
+          </mat-form-field>
+          <mat-form-field appearance="outline" class="col-lg-4 col-md-4 col-sm-6 col-xs-12">
+            <mat-label>{{ 'addUser.confirmPassword' | translate }}
+            </mat-label>
+            <input formControlName="confirmPassword" matInput type="password" required />
+            <mat-error *ngIf="form.get('confirmPassword').hasError('required') && form.get('confirmPassword').touched">
+              {{'errorMsg.This field is required'|translate}}
+            </mat-error>
+          </mat-form-field>
+          }
+
+          <mat-form-field appearance="outline" class="col-lg-4 col-md-4 col-sm-6 col-xs-12">
+            <mat-label>{{ 'addUser.phoneNumber' | translate }}
+            </mat-label>
+            <input formControlName="phoneNumber" matInput type="text" required />
+            <mat-error *ngIf="form.get('phoneNumber').hasError('required') && form.get('phoneNumber').touched">
+              {{'errorMsg.This field is required'|translate}}
+            </mat-error>
+          </mat-form-field>
+          <mat-form-field appearance="outline" class="col-lg-4 col-md-4 col-sm-6 col-xs-12">
+            <mat-label>{{ 'addUser.email' | translate }}
+            </mat-label>
+            <input formControlName="email" matInput type="text" required />
+            <mat-error *ngIf="form.get('email').hasError('required') && form.get('email').touched">
+              {{'errorMsg.This field is required'|translate}}
+            </mat-error>
+          </mat-form-field>
+
+        </div>
+
+      </div>
+      <div class="col-lg-3 col-md-3 col-sm-12">
+        <div class="avatar-upload" matTooltip="{{'addUser.uploadImage'|translate}}">
+          <div class="avatar-edit" style="display: none;">
+            <input id="imageUpload" type="file" accept="image/*" #upload (change)="ofFileSelected($event)" />
+            <label for="imageUpload"></label>
+          </div>
+          <div class="avatar-preview" (click)="upload.click()">
+            <div id="imagePreview"
+              [style.background-image]="'url(' + (profileImage || 'assets/images/profile/placeholder-profile.png') + ')'">
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </mat-card-content>
+
+  <mat-card-header class="filter-header">
+    <div class="col-6 title-col">
+      <mat-card-title class="m-b-0 title">{{'addUser.personalDetails'|translate}}</mat-card-title>
+    </div>
+  </mat-card-header>
+
+  <mat-divider></mat-divider>
+  <mat-card-content>
+    <div class="row">
+      <mat-form-field appearance="outline" class="col-lg-3 col-md-3 col-sm-6 col-xs-12">
+        <mat-label>{{ 'addUser.firstName' | translate }}
+        </mat-label>
+        <input formControlName="firstName" matInput type="text" required />
+        <mat-error *ngIf="form.get('firstName').hasError('required') && form.get('firstName').touched">
+          {{'errorMsg.This field is required'|translate}}
+        </mat-error>
+      </mat-form-field>
+      <mat-form-field appearance="outline" class="col-lg-3 col-md-3 col-sm-6 col-xs-12">
+        <mat-label>{{ 'addUser.lastName' | translate }}
+        </mat-label>
+        <input formControlName="lastName" matInput type="text" required />
+        <mat-error *ngIf="form.get('lastName').hasError('required') && form.get('lastName').touched">
+          {{'errorMsg.This field is required'|translate}}
+        </mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="col-lg-3 col-md-3 col-sm-6 col-xs-12">
+        <mat-label>{{ 'addUser.jobName' | translate }}
+        </mat-label>
+        <input formControlName="jobName" matInput type="text" required />
+        <mat-error *ngIf="form.get('jobName').hasError('required') && form.get('jobName').touched">
+          {{'errorMsg.This field is required'|translate}}
+        </mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="col-lg-3 col-md-3 col-sm-6 col-xs-12">
+        <mat-label>{{ 'addUser.address' | translate }}
+        </mat-label>
+        <input formControlName="address" matInput type="text" required />
+        <mat-error *ngIf="form.get('address').hasError('required') && form.get('address').touched">
+          {{'errorMsg.This field is required'|translate}}
+        </mat-error>
+      </mat-form-field>
+
+    </div>
+
+    <div class="row">
+      <mat-form-field appearance="outline" class="col-lg-3 col-md-3 col-sm-6 col-xs-12">
+        <mat-label>{{'addUser.gender'|translate}}</mat-label>
+        <mat-select formControlName="gender" required>
+          <mat-option *ngFor="let item of Genders" [value]="item.id">
+            {{item.name | translate}}
+          </mat-option>
+        </mat-select>
+        <mat-error *ngIf="form.get('gender').hasError('required') && form.get('gender').touched">
+          {{'errorMsg.This field is required'|translate}}
+        </mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="col-lg-3 col-md-3 col-sm-6 col-xs-12">
+        <mat-label>{{ 'addUser.designation' | translate }}
+        </mat-label>
+        <input formControlName="designation" matInput type="text" required />
+        <mat-error *ngIf="form.get('designation').hasError('required') && form.get('designation').touched">
+          {{'errorMsg.This field is required'|translate}}
+        </mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="col-lg-3 col-md-3 col-sm-6 col-xs-12">
+        <mat-label>{{'addUser.roleIDs'|translate}}</mat-label>
+        <mat-select formControlName="roleIDs" multiple required>
+          <mat-option *ngFor="let item of roles" [value]="item.id">
+            {{item.name | translate}}
+          </mat-option>
+        </mat-select>
+        <mat-error *ngIf="form.get('roleIDs').hasError('required') && form.get('roleIDs').touched">
+          {{'errorMsg.This field is required'|translate}}
+        </mat-error>
+      </mat-form-field>
+      <mat-form-field appearance="outline" class="col-lg-3 col-md-3 col-sm-6 col-xs-12">
+        <mat-label>{{'addUser.branchIDs'|translate}}</mat-label>
+        <mat-select formControlName="branchIDs" multiple required>
+          <mat-option *ngFor="let item of branches" [value]="item.id">
+            {{item.name | translate}}
+          </mat-option>
+        </mat-select>
+        <mat-error *ngIf="form.get('branchIDs').hasError('required') && form.get('branchIDs').touched">
+          {{'errorMsg.This field is required'|translate}}
+        </mat-error>
+      </mat-form-field>
+      <mat-form-field appearance="outline" class="col-lg-3 col-md-3 col-sm-6 col-xs-12">
+        <mat-label>{{'addUser.parent'|translate}}</mat-label>
+
+        <mat-select formControlName="userId" required>
+          <mat-option>
+            <ngx-mat-select-search formControlName="parentId"
+              noEntriesFoundLabel="{{'shared.noDataAvailable'|translate}}"
+              placeholderLabel="{{'actions.search'|translate}}"></ngx-mat-select-search>
+          </mat-option>
+          <mat-option *ngFor="let item of filteredManagers" [value]="item.id">
+            {{item.firstName + ' ' + item.lastName }}
+          </mat-option>
+        </mat-select>
+        <mat-error *ngIf="form.get('parentId').hasError('required') && form.get('parentId').touched">
+          {{'errorMsg.This field is required'|translate}}
+        </mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="col-lg-3 col-md-3 col-sm-6 col-xs-12">
+        <mat-label>{{'addUser.team'|translate}}</mat-label>
+        <mat-select formControlName="teamId" required>
+          <mat-option *ngFor="let item of teams" [value]="item.id">
+            {{item.name }}
+          </mat-option>
+        </mat-select>
+        <mat-error *ngIf="form.get('teamId').hasError('required') && form.get('teamId').touched">
+          {{'errorMsg.This field is required'|translate}}
+        </mat-error>
+      </mat-form-field>
+
+
+      <mat-form-field appearance="outline" class="col-lg-3 col-md-3 col-sm-6 col-xs-12">
+        <mat-label>{{'addUser.schedule'|translate}}</mat-label>
+        <mat-select formControlName="scheduleId" required>
+          <mat-option *ngFor="let item of schedules" [value]="item.id">
+            {{item.title }}
+          </mat-option>
+        </mat-select>
+        <mat-error *ngIf="form.get('scheduleId').hasError('required') && form.get('scheduleId').touched">
+          {{'errorMsg.This field is required'|translate}}
+        </mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="col-lg-3 col-md-3 col-sm-6 col-xs-12">
+        <mat-label>{{'addUser.leaveType'|translate}}</mat-label>
+        <mat-select formControlName="leaveTypeId" required>
+          <mat-option *ngFor="let item of leaves" [value]="item.id">
+            {{item.name }}
+          </mat-option>
+        </mat-select>
+        <mat-error *ngIf="form.get('leaveTypeId').hasError('required') && form.get('leaveTypeId').touched">
+          {{'errorMsg.This field is required'|translate}}
+        </mat-error>
+      </mat-form-field>
+
+    </div>
+  </mat-card-content>
+
+</mat-card>
+
+<div class="actions-container">
+  <button mat-button (click)="back()">{{'actions.back'|translate}}</button>
+  <button mat-raised-button color="primary" (click)="submit()">{{'actions.submit'|translate}}</button>
+</div>

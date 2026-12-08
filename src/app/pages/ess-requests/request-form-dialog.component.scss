@@ -1,0 +1,64 @@
+.req-dialog__title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.req-dialog__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--brand-radius);
+  background: var(--brand-primary-lighter);
+  color: var(--brand-primary);
+
+  i-tabler {
+    width: 20px;
+    height: 20px;
+  }
+}
+
+.req-dialog__content {
+  min-width: min(560px, 80vw);
+}
+
+.req-dialog__loading {
+  display: flex;
+  justify-content: center;
+  padding: 32px 0;
+}
+
+.req-dialog__check {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.req-dialog__file {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.req-dialog__file-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--brand-text-muted);
+  font-size: 13px;
+}
+
+.req-dialog__file-error {
+  color: var(--brand-danger);
+  font-size: 12px;
+}
+
+.req-dialog__btn-spinner {
+  display: inline-block;
+  margin-inline-end: 8px;
+  vertical-align: middle;
+}

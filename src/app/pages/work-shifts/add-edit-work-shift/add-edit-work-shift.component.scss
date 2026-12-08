@@ -1,0 +1,65 @@
+.guide-container {
+  display: flex;
+  justify-content: center;
+}
+
+.guide {
+  text-align: center;
+  font-size: 25px;
+  font-weight: 500;
+  color: var(--brand-primary);
+}
+
+.steps-container {
+  margin-top: 3rem;
+  cursor: move;
+}
+
+.label {
+  color: #000;
+}
+
+// ::ng-deep mat-expansion-panel.custom-panel {
+//   margin: 15px 0; // space between panels
+//   box-shadow: 0px 4px 12px rgba(0, 0, 0, 0.1); // soft shadow
+//   border-radius: 6px; // optional rounded corners
+//   overflow: hidden; // to clip content (especially if rounded)
+// }
+
+.panel-wrapper {
+  margin: 15px 0;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+  // border-radius: 6px;
+}
+
+.custom-panel:hover {
+  box-shadow: 0px 6px 16px rgba(0, 0, 0, 0.15);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+th {
+  background: var(--brand-primary);
+  color: #fff;
+}
+
+th,
+td {
+  border: 1px solid var(--brand-border);
+  padding: 8px;
+}
+
+tr:nth-child(even) {
+  background: var(--brand-surface-soft);
+}
+
+tr:hover {
+  background: var(--brand-border);
+}
+
+.actions {
+  display: flex;
+  justify-content: center;
+}

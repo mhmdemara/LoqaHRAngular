@@ -1,0 +1,71 @@
+<div class="wf-page">
+  <div class="wf-header">
+    <div>
+      <h2>Workflow steps</h2>
+      <div class="wf-sub">Approvers in order. A step whose condition is not met, or with no manager at that level, is skipped automatically.</div>
+    </div>
+    <div class="wf-row">
+      <select class="wf-input" [ngModel]="selected?.id" (ngModelChange)="select($event)">
+        <option [ngValue]="undefined" disabled>Choose a workflow…</option>
+        <option *ngFor="let t of types" [ngValue]="t.id">{{ t.name }} ({{ t.targetEntity }})</option>
+      </select>
+      <button class="wf-btn primary" *ngIf="selected" [disabled]="saving || !steps.length" (click)="save()">{{ saving ? 'Saving…' : 'Save new version' }}</button>
+    </div>
+  </div>
+
+  <div class="wf-alert error" *ngIf="error">{{ error.message }}<ul *ngIf="error.details?.length"><li *ngFor="let d of error.details">{{ d }}</li></ul></div>
+  <div class="wf-alert success" *ngIf="info">{{ info }}</div>
+
+  <div class="wf-empty" *ngIf="!selected">Select a workflow type to edit its steps.</div>
+
+  <ng-container *ngIf="selected">
+    <div class="wf-card" *ngFor="let s of steps; let i = index">
+      <div class="wf-row" style="margin-bottom:10px">
+        <h3 style="margin:0">Step {{ s.stepOrder }}</h3>
+        <span class="wf-badge Active" *ngIf="s.isFinalStep">Final</span>
+        <span class="wf-spacer"></span>
+        <button class="wf-btn small" (click)="move(i, -1)" [disabled]="i === 0">↑</button>
+        <button class="wf-btn small" (click)="move(i, 1)" [disabled]="i === steps.length - 1">↓</button>
+        <button class="wf-btn small danger" (click)="remove(i)">Remove</button>
+      </div>
+
+      <div class="wf-grid">
+        <div class="wf-field">
+          <label>Approver</label>
+          <select [(ngModel)]="s.approver">
+            <option value="manager">Manager of the requester</option>
+            <option value="role">Role</option>
+            <option value="user">Specific employee</option>
+          </select>
+        </div>
+        <div class="wf-field" *ngIf="s.approver === 'manager'">
+          <label>Manager level</label>
+          <select [(ngModel)]="s.managerLevel">
+            <option [ngValue]="1">1 – direct manager</option>
+            <option [ngValue]="2">2 – manager's manager</option>
+            <option [ngValue]="3">3</option>
+          </select>
+        </div>
+        <div class="wf-field" *ngIf="s.approver === 'role'">
+          <label>Role name</label>
+          <input [(ngModel)]="s.role" list="wf-roles" placeholder="hr" />
+          <datalist id="wf-roles"><option value="hr"></option><option value="admin"></option><option value="accounts"></option><option value="manager"></option></datalist>
+        </div>
+        <div class="wf-field" *ngIf="s.approver === 'user'">
+          <label>Employee</label>
+          <div class="wf-row" *ngIf="s.specificUserId"><span class="wf-chip">{{ s.userName }}</span><button class="wf-link" (click)="s.specificUserId = null">change</button></div>
+          <ng-container *ngIf="!s.specificUserId">
+            <input [(ngModel)]="s.userSearch" (ngModelChange)="searchUser(s)" placeholder="Type at least 2 letters…" />
+            <div><button class="wf-chip" style="border:0;cursor:pointer" *ngFor="let u of s.userResults" (click)="pickUser(s, u)">{{ u.name }}</button></div>
+          </ng-container>
+        </div>
+      </div>
+
+      <div style="margin-top:12px">
+        <app-wf-condition-builder [targetEntity]="selected.targetEntity" [(condition)]="s.condition"></app-wf-condition-builder>
+      </div>
+    </div>
+
+    <button class="wf-btn" (click)="add()">+ Add step</button>
+  </ng-container>
+</div>

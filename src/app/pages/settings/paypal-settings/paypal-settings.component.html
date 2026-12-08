@@ -1,0 +1,38 @@
+<div class="row main-title-container">
+  <span class="main-title">
+    {{'settings.payaplSettings.title'|translate}}
+  </span>
+</div>
+
+
+<mat-card class="cardWithShadow theme-card" [formGroup]="form">
+
+  <mat-card-content>
+    <div class="row">
+      <mat-form-field appearance="outline" class="col-lg-6 col-md-6 col-sm-6 col-xs-12">
+        <mat-label>{{ 'settings.payaplSettings.paypalMode' | translate }}
+        </mat-label>
+        <input matInput formControlName="paypalMode" required />
+        <mat-error *ngIf="form.get('paypalMode').hasError('required') && form.get('paypalMode').touched">
+          {{'errorMsg.This field is required'|translate}}
+        </mat-error>
+      </mat-form-field>
+      <mat-form-field appearance="outline" class="col-lg-6 col-md-6 col-sm-6 col-xs-12">
+        <mat-label>{{ 'settings.payaplSettings.paypalClientId' | translate }}
+        </mat-label>
+        <input matInput formControlName="paypalClientId" required />
+        <mat-error *ngIf="form.get('paypalClientId').hasError('required') && form.get('paypalClientId').touched">
+          {{'errorMsg.This field is required'|translate}}
+        </mat-error>
+      </mat-form-field>
+      <mat-form-field appearance="outline" class="col-lg-6 col-md-6 col-sm-6 col-xs-12">
+        <mat-label>{{ 'settings.payaplSettings.paypalClientSecret' | translate }}
+        </mat-label>
+        <input matInput formControlName="paypalClientSecret" required />
+        <mat-error *ngIf="form.get('paypalClientSecret').hasError('required') && form.get('paypalClientSecret').touched">
+          {{'errorMsg.This field is required'|translate}}
+        </mat-error>
+      </mat-form-field>
+    </div>
+  </mat-card-content>
+</mat-card>

@@ -1,0 +1,176 @@
+<div class="dash">
+  <header class="dash__head">
+    <div>
+      <h1>{{ 'dash.platform.title' | translate }}</h1>
+      @if (data) {
+        <p>{{ data.period.from | date: 'd MMM' : undefined : lang }} – {{ data.period.to | date: 'd MMM y' : undefined : lang }}</p>
+      }
+    </div>
+    <div class="seg" role="radiogroup" [attr.aria-label]="'dash.period' | translate">
+      @for (p of presets; track p) {
+        <button type="button" role="radio" [attr.aria-checked]="preset === p" [class.on]="preset === p" (click)="setPreset(p)">
+          {{ 'dash.presets.' + p | translate }}
+        </button>
+      }
+    </div>
+  </header>
+
+  @if (loading && !data) {
+    <div class="skel-grid" aria-busy="true">
+      <div class="skel skel--wide"></div>
+      @for (i of [1, 2, 3, 4]; track i) { <div class="skel"></div> }
+    </div>
+  } @else if (failed && !data) {
+    <div class="dash__state" role="alert">
+      <p>{{ 'dash.loadError' | translate }}</p>
+      <button type="button" class="btn-line" (click)="load()">{{ 'dash.retry' | translate }}</button>
+    </div>
+  } @else if (data) {
+    <div [class.is-refreshing]="loading">
+      <!-- the band: companies by state + recurring revenue -->
+      <section class="today" [attr.aria-label]="'dash.platform.companies' | translate">
+        <div class="today__main">
+          <div class="today__title"><h2>{{ 'dash.platform.companies' | translate }}</h2><span>{{ n(data.companies) }}</span></div>
+          <div class="today__nums">
+            <div><b>{{ n(data.activeCompanies) }}</b><span><i class="sw sw--present"></i>{{ 'dash.platform.paying' | translate }}</span></div>
+            <div><b>{{ n(data.trialCompanies) }}</b><span><i class="sw sw--leave"></i>{{ 'dash.platform.trial' | translate }}</span></div>
+            <div><b>{{ n(data.expiredCompanies) }}</b><span><i class="sw sw--none"></i>{{ 'dash.platform.expired' | translate }}</span></div>
+          </div>
+          <div class="today__bar" role="img"
+            [attr.aria-label]="('dash.platform.paying' | translate) + ' ' + data.activeCompanies + ', ' + ('dash.platform.trial' | translate) + ' ' + data.trialCompanies + ', ' + ('dash.platform.expired' | translate) + ' ' + data.expiredCompanies">
+            <span class="sw--present" [style.flex]="data.activeCompanies" [title]="('dash.platform.paying' | translate) + ': ' + data.activeCompanies"></span>
+            <span class="sw--leave" [style.flex]="data.trialCompanies" [title]="('dash.platform.trial' | translate) + ': ' + data.trialCompanies"></span>
+            <span class="sw--none" [style.flex]="data.expiredCompanies" [title]="('dash.platform.expired' | translate) + ': ' + data.expiredCompanies"></span>
+          </div>
+          <small class="today__note">{{ 'dash.platform.conversion' | translate: { n: n(data.trialConversionRate, 1) } }}</small>
+        </div>
+        <div class="today__approvals today__approvals--static">
+          <span class="lbl">{{ 'dash.platform.mrr' | translate }}</span>
+          <b>{{ n(data.mrr) }}</b>
+          <span class="ok">{{ 'dash.sar' | translate }} / {{ 'dash.platform.perMonth' | translate }}</span>
+          <span class="lbl" style="margin-top: 8px">{{ 'dash.platform.arr' | translate: { n: n(data.mrr * 12) } }}</span>
+        </div>
+      </section>
+
+      <section class="tiles">
+        <div class="tile">
+          <span class="tile__lbl">{{ 'dash.platform.newCompanies' | translate }}</span>
+          <b class="tile__val">{{ n(data.newCompanies) }}</b>
+          <span class="tile__sub">
+            @if (delta(data.newCompanies, data.newCompaniesPrevious); as d) {
+              <span class="delta" [class.up]="d > 0" [class.down]="d < 0">{{ d > 0 ? '▲' : '▼' }} {{ n(abs(d), 1) }}%</span>
+              {{ 'dash.vsPrevious' | translate }}
+            } @else { {{ 'dash.kpi.inPeriod' | translate }} }
+          </span>
+        </div>
+        <div class="tile">
+          <span class="tile__lbl">{{ 'dash.platform.revenue' | translate }}</span>
+          <b class="tile__val">{{ n(data.revenue) }}<small> {{ 'dash.sar' | translate }}</small></b>
+          <span class="tile__sub">
+            @if (delta(data.revenue, data.revenuePrevious); as d) {
+              <span class="delta" [class.up]="d > 0" [class.down]="d < 0">{{ d > 0 ? '▲' : '▼' }} {{ n(abs(d), 1) }}%</span>
+              {{ 'dash.vsPrevious' | translate }}
+            } @else { {{ 'dash.kpi.inPeriod' | translate }} }
+          </span>
+        </div>
+        <div class="tile">
+          <span class="tile__lbl">{{ 'dash.platform.employees' | translate }}</span>
+          <b class="tile__val">{{ n(data.totalEmployees) }}</b>
+          <span class="tile__sub">{{ 'dash.platform.acrossCompanies' | translate }}</span>
+        </div>
+        <div class="tile">
+          <span class="tile__lbl">{{ 'dash.platform.activeToday' | translate }}</span>
+          <b class="tile__val">{{ n(data.activeUsersToday) }}</b>
+          <span class="tile__sub">{{ 'dash.platform.activeTodayHint' | translate }}</span>
+        </div>
+      </section>
+
+      <!-- two charts, two scales: never one dual-axis chart -->
+      <section class="row row--2">
+        <app-dash-chart [title]="'dash.platform.signupsChart' | translate" [subtitle]="'dash.charts.last12' | translate"
+          type="bar" [height]="260" [locale]="lang" [categories]="signups.categories" [series]="signups.series"></app-dash-chart>
+        <app-dash-chart [title]="'dash.platform.revenueChart' | translate" [subtitle]="'dash.charts.last12' | translate"
+          type="bar" [height]="260" [locale]="lang" [unit]="' ' + ('dash.sar' | translate)" [colorList]="revenueColor"
+          [categories]="revenue.categories" [series]="revenue.series"></app-dash-chart>
+      </section>
+
+      <section class="row row--3">
+        <section class="panel">
+          <header class="panel__head">
+            <h3>{{ 'dash.platform.trialsEnding' | translate }}</h3>
+            <span class="muted">{{ 'dash.platform.next14' | translate }}</span>
+          </header>
+          @if (data.trialsEndingSoon.length) {
+            <div class="tbl-wrap">
+              <table class="tbl">
+                <thead><tr><th>{{ 'dash.platform.company' | translate }}</th><th>{{ 'dash.platform.employeesShort' | translate }}</th><th>{{ 'dash.platform.endsIn' | translate }}</th></tr></thead>
+                <tbody>
+                  @for (c of data.trialsEndingSoon; track c.tenantId) {
+                    <tr>
+                      <td class="name">{{ c.name }}<small>{{ c.code }}</small></td>
+                      <td class="num">{{ n(c.employees) }}</td>
+                      <td class="num">{{ 'dash.platform.days' | translate: { n: daysLeft(c.subscriptionEnds) } }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          } @else {
+            <p class="empty">{{ 'dash.platform.noTrialsEnding' | translate }}</p>
+          }
+        </section>
+        <app-dash-chart [title]="'dash.platform.byStatus' | translate" type="hbar" [height]="220" [locale]="lang"
+          [categories]="status.categories" [series]="status.series"></app-dash-chart>
+        <app-dash-chart [title]="'dash.platform.byPlan' | translate" type="hbar" [height]="220" [locale]="lang"
+          [categories]="plans.categories" [series]="plans.series"></app-dash-chart>
+      </section>
+
+      <section class="row row--2">
+        <section class="panel">
+          <header class="panel__head"><h3>{{ 'dash.platform.recent' | translate }}</h3></header>
+          <div class="tbl-wrap">
+            <table class="tbl">
+              <thead><tr>
+                <th>{{ 'dash.platform.company' | translate }}</th><th>{{ 'dash.platform.plan' | translate }}</th>
+                <th>{{ 'dash.platform.status' | translate }}</th><th>{{ 'dash.platform.joined' | translate }}</th>
+              </tr></thead>
+              <tbody>
+                @for (c of data.recentSignups; track c.tenantId) {
+                  <tr>
+                    <td class="name">{{ c.name }}<small>{{ c.code }}</small></td>
+                    <td>{{ c.plan || '–' }}</td>
+                    <td><span class="status"><i [style.background]="statusColor(c.status)"></i>{{ t('dash.subStatus.' + c.status, c.status) }}</span></td>
+                    <td class="num">{{ c.createdAt | date: 'd MMM' : undefined : lang }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </section>
+        <section class="panel">
+          <header class="panel__head"><h3>{{ 'dash.platform.top' | translate }}</h3></header>
+          <div class="tbl-wrap">
+            <table class="tbl">
+              <thead><tr>
+                <th>{{ 'dash.platform.company' | translate }}</th><th>{{ 'dash.platform.employeesShort' | translate }}</th>
+                <th>{{ 'dash.platform.plan' | translate }}</th><th>{{ 'dash.platform.status' | translate }}</th>
+              </tr></thead>
+              <tbody>
+                @for (c of data.topCompanies; track c.tenantId) {
+                  <tr>
+                    <td class="name">{{ c.name }}<small>{{ c.code }}</small></td>
+                    <td class="num">{{ n(c.employees) }}</td>
+                    <td>{{ c.plan || '–' }}</td>
+                    <td><span class="status"><i [style.background]="statusColor(c.status)"></i>{{ t('dash.subStatus.' + c.status, c.status) }}</span></td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+
+      <p class="dash__foot">{{ 'dash.generated' | translate: { t: (data.generatedAt | date: 'shortTime' : undefined : lang) } }}</p>
+    </div>
+  }
+</div>

@@ -1,0 +1,30 @@
+<div class="row main-title-container">
+  <span class="main-title">
+    {{'settings.dashboard.title'|translate}}
+  </span>
+</div>
+
+
+<mat-card class="cardWithShadow theme-card" [formGroup]="form">
+
+  <mat-card-content>
+    <div class="row">
+      <mat-form-field appearance="outline" class="col-lg-6 col-md-6 col-sm-6 col-xs-12">
+        <mat-label>{{ 'settings.dashboard.offlineCheckTimeType' | translate }}
+        </mat-label>
+        <input matInput formControlName="offlineCheckTimeType" required />
+        <mat-error *ngIf="form.get('offlineCheckTimeType').hasError('required') && form.get('offlineCheckTimeType').touched">
+          {{'errorMsg.This field is required'|translate}}
+        </mat-error>
+      </mat-form-field>
+      <mat-form-field appearance="outline" class="col-lg-6 col-md-6 col-sm-6 col-xs-12">
+        <mat-label>{{ 'settings.dashboard.offlineCheckTime' | translate }}
+        </mat-label>
+        <input matInput formControlName="offlineCheckTime" required />
+        <mat-error *ngIf="form.get('offlineCheckTime').hasError('required') && form.get('offlineCheckTime').touched">
+          {{'errorMsg.This field is required'|translate}}
+        </mat-error>
+      </mat-form-field>
+    </div>
+  </mat-card-content>
+</mat-card>

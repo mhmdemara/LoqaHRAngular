@@ -1,0 +1,103 @@
+<app-page-header subtitleKey="recruitment.applications.subtitle"></app-page-header>
+
+<mat-card class="cardWithShadow ess-filter-card">
+  <mat-card-content>
+    <div>
+      <mat-form-field appearance="outline">
+        <mat-label>{{ 'recruitment.openings.opening' | translate }}</mat-label>
+        <mat-select [(value)]="opening" (selectionChange)="filter()">
+          <mat-option [value]="null">{{ 'recruitment.applications.allOpenings' | translate }}</mat-option>
+          <mat-option *ngFor="let o of openings" [value]="o.id">{{ o.referenceNumber }} · {{ o.title }}</mat-option>
+        </mat-select>
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>{{ 'actions.search' | translate }}</mat-label>
+        <input matInput [(ngModel)]="search" (keyup.enter)="filter()" [placeholder]="'recruitment.applications.searchHint' | translate" />
+        <mat-icon matSuffix>search</mat-icon>
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>{{ 'recruitment.common.source' | translate }}</mat-label>
+        <mat-select [(value)]="source" (selectionChange)="filter()">
+          <mat-option [value]="null">{{ 'shared.all' | translate }}</mat-option>
+          <mat-option *ngFor="let s of sources" [value]="s">{{ 'recruitment.enums.source.' + s | translate }}</mat-option>
+        </mat-select>
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>{{ 'recruitment.applications.sortBy' | translate }}</mat-label>
+        <mat-select [(value)]="sortBy" (selectionChange)="filter()">
+          <mat-select-trigger>{{ 'recruitment.applications.sort.' + sortBy | translate }}</mat-select-trigger>
+          <mat-option value="appliedAt">{{ 'recruitment.applications.sort.appliedAt' | translate }}</mat-option>
+          <mat-option value="stageChangedAt">{{ 'recruitment.applications.sort.stageChangedAt' | translate }}</mat-option>
+          <mat-option value="experience">{{ 'recruitment.applications.sort.experience' | translate }}</mat-option>
+          <mat-option value="name">{{ 'recruitment.applications.sort.name' | translate }}</mat-option>
+        </mat-select>
+      </mat-form-field>
+      <mat-slide-toggle color="primary" class="rec-toggle" [(ngModel)]="activeOnly" (change)="filter()" [disabled]="!!stage">{{ 'recruitment.applications.activeOnly' | translate }}</mat-slide-toggle>
+    </div>
+  </mat-card-content>
+</mat-card>
+
+<div class="rec-stage-strip m-b-16">
+  <button type="button" class="rec-stage-pill" [class.active]="!stage" (click)="pickStage(null)">
+    <span class="l">{{ 'shared.all' | translate }}</span>
+  </button>
+  <button type="button" class="rec-stage-pill" *ngFor="let s of stages" [class.active]="stage === s" [class.zero]="opening && !counts[s]" (click)="pickStage(s)">
+    <span class="n" *ngIf="opening">{{ counts[s] || 0 }}</span><span class="l">{{ 'recruitment.stages.' + s | translate }}</span>
+  </button>
+</div>
+
+<div class="rec-bulk-bar" *ngIf="access?.isTeam && selection.selected.length">
+  <strong>{{ 'recruitment.applications.selected' | translate: { n: selection.selected.length } }}</strong>
+  <mat-form-field appearance="outline" class="rec-bulk-select">
+    <mat-label>{{ 'recruitment.applications.moveToStage' | translate }}</mat-label>
+    <mat-select [(value)]="moveTo">
+      <mat-option *ngFor="let s of manualStages" [value]="s">{{ 'recruitment.stages.' + s | translate }}</mat-option>
+    </mat-select>
+  </mat-form-field>
+  <button mat-flat-button color="primary" [disabled]="!moveTo" (click)="bulkMove()"><mat-icon>low_priority</mat-icon>{{ 'recruitment.applications.move' | translate }}</button>
+  <button mat-button (click)="selection.clear()">{{ 'actions.clear' | translate }}</button>
+</div>
+
+<mat-progress-bar mode="indeterminate" *ngIf="loading"></mat-progress-bar>
+<mat-card class="cardWithShadow theme-card ess-card">
+  <mat-card-content>
+    <div class="ess-table-wrap" *ngIf="rows.length; else empty">
+      <table mat-table [dataSource]="rows" class="w-100 ess-table">
+        <ng-container matColumnDef="select">
+          <th mat-header-cell *matHeaderCellDef><mat-checkbox [checked]="allSelected" [indeterminate]="selection.hasValue() && !allSelected" (change)="toggleAll()" [attr.aria-label]="'recruitment.applications.selectAll' | translate"></mat-checkbox></th>
+          <td mat-cell *matCellDef="let a"><mat-checkbox [checked]="selection.isSelected(a.id)" (change)="selection.toggle(a.id)" [attr.aria-label]="a.candidateName"></mat-checkbox></td>
+        </ng-container>
+        <ng-container matColumnDef="candidate">
+          <th mat-header-cell *matHeaderCellDef>{{ 'recruitment.common.candidate' | translate }}</th>
+          <td mat-cell *matCellDef="let a"><a class="text-primary f-w-600" [routerLink]="['/recruitment/applications', a.id]">{{ a.candidateName || a.candidateEmail }}</a>
+            <span class="ess-sub">{{ a.currentJobTitle }}</span></td>
+        </ng-container>
+        <ng-container matColumnDef="job">
+          <th mat-header-cell *matHeaderCellDef>{{ 'recruitment.openings.opening' | translate }}</th>
+          <td mat-cell *matCellDef="let a">{{ a.jobTitle }}<span class="ess-sub">{{ a.jobReference }} · {{ a.applicationNumber }}</span></td>
+        </ng-container>
+        <ng-container matColumnDef="experience">
+          <th mat-header-cell *matHeaderCellDef class="ess-num">{{ 'recruitment.profile.experienceYears' | translate }}</th>
+          <td mat-cell *matCellDef="let a" class="ess-num">{{ a.totalExperienceYears ?? '—' }}</td>
+        </ng-container>
+        <ng-container matColumnDef="stage">
+          <th mat-header-cell *matHeaderCellDef>{{ 'recruitment.applications.stage' | translate }}</th>
+          <td mat-cell *matCellDef="let a"><span class="rec-stage" [attr.data-stage]="a.stage">{{ 'recruitment.stages.' + a.stage | translate }}</span>
+            <span class="ess-sub">{{ a.stageChangedAt | localizedDate: 'dd/MM/yyyy' }}</span></td>
+        </ng-container>
+        <ng-container matColumnDef="source">
+          <th mat-header-cell *matHeaderCellDef>{{ 'recruitment.common.source' | translate }}</th>
+          <td mat-cell *matCellDef="let a">{{ 'recruitment.enums.source.' + a.source | translate }}</td>
+        </ng-container>
+        <ng-container matColumnDef="applied">
+          <th mat-header-cell *matHeaderCellDef>{{ 'recruitment.applications.appliedAt' | translate }}</th>
+          <td mat-cell *matCellDef="let a">{{ a.appliedAt | localizedDate: 'dd/MM/yyyy' }}</td>
+        </ng-container>
+        <tr mat-header-row *matHeaderRowDef="columns"></tr>
+        <tr mat-row *matRowDef="let row; columns: columns" [class.rec-row-selected]="selection.isSelected(row.id)"></tr>
+      </table>
+    </div>
+    <mat-paginator *ngIf="total > pageSize" [length]="total" [pageSize]="pageSize" [pageIndex]="pageIndex - 1" [pageSizeOptions]="[10, 25, 50, 100]" (page)="page($event)"></mat-paginator>
+    <ng-template #empty><div class="ess-empty"><mat-icon>inbox</mat-icon><p>{{ 'recruitment.applications.empty' | translate }}</p></div></ng-template>
+  </mat-card-content>
+</mat-card>

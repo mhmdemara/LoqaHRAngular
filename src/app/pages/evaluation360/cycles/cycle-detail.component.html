@@ -1,0 +1,152 @@
+<div class="e360-page" *ngIf="dash as d">
+  <div class="e360-header">
+    <div>
+      <a class="e360-link" routerLink="../">‹ Cycles</a>
+      <h2>{{ d.cycle.name }} <span class="e360-badge" [ngClass]="d.cycle.status">{{ statusLabel[d.cycle.status] }}</span></h2>
+      <div class="e360-sub">{{ d.cycle.startDate | date:'dd/MM/yyyy' }} – {{ d.cycle.endDate | date:'dd/MM/yyyy' }} · scale 1–{{ d.cycle.ratingScale }} · anonymity threshold {{ d.cycle.minRatersToShow }}</div>
+    </div>
+    <div class="e360-row">
+      <button class="e360-btn" *ngIf="canEditParticipants" (click)="openGenerate()">Generate participants</button>
+      <button class="e360-btn primary" *ngIf="status === 'Draft'" [disabled]="busy || !d.assignmentsTotal" (click)="launch()">Launch</button>
+      <button class="e360-btn" *ngIf="status === 'Active'" [disabled]="busy" (click)="remind()">Send reminders</button>
+      <button class="e360-btn primary" *ngIf="status === 'Active'" [disabled]="busy" (click)="close()">Close & calculate</button>
+      <button class="e360-btn" *ngIf="status === 'Closed'" [disabled]="busy" (click)="reopen()">Reopen</button>
+      <button class="e360-btn primary" *ngIf="status === 'Closed'" [disabled]="busy" (click)="publish()">Publish results</button>
+      <button class="e360-btn" *ngIf="status === 'Closed' || status === 'Published' || status === 'Active'" (click)="exportExcel()">Export Excel</button>
+      <button class="e360-btn danger" *ngIf="status === 'Active' || status === 'Closed'" [disabled]="busy" (click)="cancel()">Cancel cycle</button>
+      <button class="e360-btn danger" *ngIf="status === 'Draft' || status === 'Cancelled'" (click)="deleteCycle()">Delete</button>
+    </div>
+  </div>
+
+  <div class="e360-alert error" *ngIf="error">{{ error.message }}<ul *ngIf="error.details?.length"><li *ngFor="let x of error.details">{{ x }}</li></ul></div>
+  <div class="e360-alert success" *ngIf="info">{{ info }}</div>
+
+  <!-- stats -->
+  <div class="e360-grid" style="margin-bottom:16px">
+    <div class="e360-stat"><div class="v">{{ d.participantsCount }}</div><div class="l">Employees evaluated</div></div>
+    <div class="e360-stat"><div class="v">{{ d.completedParticipants }}</div><div class="l">Fully completed</div></div>
+    <div class="e360-stat"><div class="v">{{ d.assignmentsSubmitted }}/{{ d.assignmentsTotal }}</div><div class="l">Evaluations submitted ({{ d.cycle.completionPercent }}%)</div></div>
+    <div class="e360-stat"><div class="v">{{ d.averageFinalScore != null ? (d.averageFinalScore | number:'1.0-1') + '%' : '—' }}</div><div class="l">Average final score</div></div>
+  </div>
+
+  <div class="e360-card" *ngIf="d.byRaterType.length">
+    <h3>Progress by rater group</h3>
+    <div class="e360-row" style="margin:6px 0" *ngFor="let g of d.byRaterType">
+      <span style="width:170px">{{ label(g.raterType) }}</span>
+      <div class="e360-bar" style="flex:1"><span [style.width.%]="g.total ? g.submitted * 100 / g.total : 0"></span></div>
+      <span class="e360-muted" style="width:70px; text-align:end">{{ g.submitted }}/{{ g.total }}</span>
+    </div>
+    <div class="e360-alert warn" style="margin-top:12px" *ngIf="d.warnings.length">
+      {{ d.warnings.length }} employee(s) have fewer raters than the template minimum.
+      <button class="e360-link" (click)="showWarnings = !showWarnings">{{ showWarnings ? 'Hide' : 'Show' }}</button>
+      <ul *ngIf="showWarnings"><li *ngFor="let w of d.warnings">{{ w }}</li></ul>
+    </div>
+  </div>
+
+  <!-- generate -->
+  <div class="e360-card" *ngIf="showGenerate">
+    <h3>Generate participants from job templates</h3>
+    <div class="e360-sub" style="margin-bottom:10px">
+      Every active employee whose job has a template is added with raters picked by the template rules.
+      Leave all jobs unchecked to include every covered job.
+    </div>
+    <div class="e360-grid">
+      <label class="e360-check" *ngFor="let j of jobs">
+        <input type="checkbox" [checked]="genJobs.has(j.jobName)" (change)="toggleGenJob(j.jobName)" />
+        {{ j.jobName }} <span class="e360-muted">({{ j.employeesCount }} · {{ j.templateName }})</span>
+      </label>
+    </div>
+    <div class="e360-row" style="margin-top:12px">
+      <label class="e360-check"><input type="checkbox" [(ngModel)]="replaceExisting" /> Rebuild raters of employees already in the cycle (not started only)</label>
+      <span class="e360-spacer"></span>
+      <button class="e360-btn primary" [disabled]="busy" (click)="generate()">{{ busy ? 'Generating…' : 'Generate' }}</button>
+    </div>
+    <div *ngIf="genResult" style="margin-top:12px">
+      <div class="e360-alert success">
+        {{ genResult.participantsAdded }} added, {{ genResult.participantsReplaced }} rebuilt, {{ genResult.assignmentsAdded }} rater assignments created.
+      </div>
+      <div class="e360-alert warn" *ngIf="genResult.employeesWithoutTemplate.length">
+        {{ genResult.employeesWithoutTemplate.length }} employee(s) skipped - their job has no template:
+        <ul><li *ngFor="let x of genResult.employeesWithoutTemplate.slice(0, 30)">{{ x }}</li></ul>
+      </div>
+      <div class="e360-alert warn" *ngIf="genResult.warnings.length">
+        <ul><li *ngFor="let x of genResult.warnings.slice(0, 30)">{{ x }}</li></ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- participants -->
+  <div class="e360-card">
+    <div class="e360-row" style="margin-bottom:10px">
+      <h3 style="margin:0">Participants ({{ total }})</h3>
+      <span class="e360-spacer"></span>
+      <input class="e360-input" placeholder="Search name, code, job…" [(ngModel)]="filter.search" (ngModelChange)="onSearch($event)" />
+      <select class="e360-input" [(ngModel)]="filter.status" (ngModelChange)="onStatusFilter()">
+        <option value="">All statuses</option><option value="Pending">Not started</option>
+        <option value="InProgress">In progress</option><option value="Completed">Completed</option>
+      </select>
+    </div>
+
+    <div class="e360-empty" *ngIf="!participants.length">No participants. Use “Generate participants”.</div>
+    <div class="e360-table-wrap" *ngIf="participants.length">
+      <table class="e360-table">
+        <thead>
+          <tr><th>Employee</th><th class="e360-hide-sm">Job / template</th><th class="e360-hide-sm">Manager</th><th>Progress</th><th class="e360-num">Score</th><th></th></tr>
+        </thead>
+        <tbody>
+          <ng-container *ngFor="let p of participants">
+            <tr>
+              <td><strong>{{ p.employeeName }}</strong><div class="e360-muted">{{ p.employeeCode }}</div></td>
+              <td class="e360-hide-sm">{{ p.jobName }}<div class="e360-muted">{{ p.templateName }}</div></td>
+              <td class="e360-hide-sm">{{ p.managerName || '—' }}</td>
+              <td style="min-width:140px">
+                <div class="e360-row"><div class="e360-bar" style="flex:1"><span [style.width.%]="progress(p)"></span></div>
+                <span class="e360-muted">{{ p.submittedRaters }}/{{ p.totalRaters }}</span></div>
+              </td>
+              <td class="e360-num">{{ p.finalScore != null ? (p.finalScore | number:'1.0-1') + '%' : '—' }}</td>
+              <td class="e360-num" style="white-space:nowrap">
+                <button class="e360-btn small" (click)="toggleRaters(p)">{{ expandedId === p.id ? 'Hide raters' : 'Raters' }}</button>
+                <a class="e360-btn small" [routerLink]="['../../../report', p.id]">Report</a>
+                <button class="e360-btn small danger" *ngIf="canEditParticipants" (click)="removeParticipant(p)">✕</button>
+              </td>
+            </tr>
+            <tr class="sub" *ngIf="expandedId === p.id">
+              <td colspan="6">
+                <table class="e360-table">
+                  <thead><tr><th>Rater</th><th>Relationship</th><th>Status</th><th>Submitted</th><th></th></tr></thead>
+                  <tbody>
+                    <tr *ngFor="let a of assignments">
+                      <td>{{ a.raterName }} <span class="e360-muted">{{ a.raterJobName }}</span> <span class="e360-badge" *ngIf="a.isManual">manual</span></td>
+                      <td>{{ label(a.raterType) }}</td>
+                      <td><span class="e360-badge" [ngClass]="a.status">{{ a.status }}</span></td>
+                      <td>{{ a.submittedAt ? (a.submittedAt | date:'dd/MM/yyyy HH:mm') : '—' }}</td>
+                      <td class="e360-num"><button class="e360-btn small danger" *ngIf="canEditParticipants && a.status !== 'Submitted'" (click)="removeRater(a)">Remove</button></td>
+                    </tr>
+                  </tbody>
+                </table>
+                <div class="e360-row" style="margin-top:10px" *ngIf="canEditParticipants">
+                  <select class="e360-input" [(ngModel)]="newRaterType">
+                    <option *ngFor="let t of raterTypes" [ngValue]="t" [disabled]="t === 'Self'">{{ label(t) }}</option>
+                  </select>
+                  <input class="e360-input" style="flex:1; min-width:180px" placeholder="Add rater: type at least 2 letters…" [(ngModel)]="raterSearch" (ngModelChange)="onRaterSearch($event)" />
+                </div>
+                <div style="margin-top:6px" *ngIf="raterResults.length && canEditParticipants">
+                  <button class="e360-chip" style="border:0; cursor:pointer" *ngFor="let e of raterResults" (click)="addRater(p, e)">
+                    + {{ e.name }} <span class="e360-muted">{{ e.jobName }}</span>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          </ng-container>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="e360-row" style="margin-top:10px" *ngIf="pages > 1">
+      <span class="e360-spacer"></span>
+      <button class="e360-btn small" [disabled]="filter.pageIndex <= 1" (click)="page(-1)">‹ Prev</button>
+      <span class="e360-muted">Page {{ filter.pageIndex }} / {{ pages }}</span>
+      <button class="e360-btn small" [disabled]="filter.pageIndex >= pages" (click)="page(1)">Next ›</button>
+    </div>
+  </div>
+</div>

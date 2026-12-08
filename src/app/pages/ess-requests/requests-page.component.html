@@ -1,0 +1,95 @@
+<app-page-header [titleKey]="mode === 'hr' ? 'essRequests.hrPageTitle' : type?.title">
+  <button mat-flat-button color="primary" (click)="add()" [disabled]="!canAdd" *ngIf="type">
+    <mat-icon>add</mat-icon>
+    {{ (mode === 'hr' ? 'essRequests.newForEmployee' : 'essRequests.newRequest') | translate }}
+  </button>
+</app-page-header>
+
+<!-- HR: one tab per request type -->
+<nav mat-tab-nav-bar [tabPanel]="panel" class="req-tabs" *ngIf="mode === 'hr'">
+  <a
+    mat-tab-link
+    *ngFor="let t of types"
+    [routerLink]="['/requests/hr', t.key]"
+    routerLinkActive
+    #rla="routerLinkActive"
+    [active]="rla.isActive"
+  >
+    <i-tabler [name]="t.icon" class="req-tabs__icon"></i-tabler>
+    {{ t.title | translate }}
+  </a>
+</nav>
+<mat-tab-nav-panel #panel></mat-tab-nav-panel>
+
+<div class="ess-note m-b-16" *ngIf="mode === 'hr' && !hrEnabled">
+  <mat-icon>info</mat-icon>
+  <span>{{ 'essRequests.hrDisabledNote' | translate }}</span>
+</div>
+
+<mat-card class="cardWithShadow theme-card" *ngIf="type">
+  <mat-card-content>
+    <div class="req-toolbar">
+      <mat-form-field appearance="outline" class="req-toolbar__search" subscriptSizing="dynamic">
+        <mat-icon matPrefix>search</mat-icon>
+        <input matInput [formControl]="search" [placeholder]="'essRequests.searchPlaceholder' | translate" />
+      </mat-form-field>
+      <span class="req-toolbar__count" *ngIf="!loading">
+        {{ 'essRequests.count' | translate: { count: totalCount } }}
+      </span>
+    </div>
+
+    <mat-progress-bar mode="indeterminate" *ngIf="loading"></mat-progress-bar>
+
+    <div class="table-responsive" [hidden]="!dataSource.filteredData.length">
+      <table mat-table [dataSource]="dataSource" matSort class="w-100 req-table">
+        <ng-container *ngFor="let c of columns; let i = index" [matColumnDef]="'c' + i">
+          <th mat-header-cell *matHeaderCellDef [mat-sort-header]="'c' + i" [disabled]="type.paged" class="f-w-600 f-s-14">
+            {{ c.label | translate }}
+          </th>
+          <td mat-cell *matCellDef="let row">
+            <ng-container [ngSwitch]="c.kind">
+              <app-status-badge *ngSwitchCase="'status'" [status]="raw(row, c)"></app-status-badge>
+              <ng-container *ngSwitchDefault>
+                <span *ngIf="cellKey(row, c) as key; else plain">{{ key | translate }}</span>
+                <ng-template #plain><span class="req-cell" [matTooltip]="cell(row, c)">{{ cell(row, c) }}</span></ng-template>
+              </ng-container>
+            </ng-container>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef></th>
+          <td mat-cell *matCellDef="let row" class="req-actions">
+            <button mat-icon-button *ngIf="canEdit(row)" (click)="edit(row)" [matTooltip]="'actions.edit' | translate" [attr.aria-label]="'actions.edit' | translate">
+              <mat-icon>edit</mat-icon>
+            </button>
+            <button mat-icon-button class="req-actions__delete" *ngIf="canDelete(row)" (click)="remove(row)" [matTooltip]="'actions.delete' | translate" [attr.aria-label]="'actions.delete' | translate">
+              <mat-icon>delete_outline</mat-icon>
+            </button>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+      </table>
+    </div>
+
+    <div class="ess-empty" *ngIf="!loading && !dataSource.filteredData.length">
+      <mat-icon>inbox</mat-icon>
+      <p>{{ (search.value ? 'essRequests.noMatches' : 'essRequests.empty') | translate }}</p>
+      <button mat-stroked-button color="primary" *ngIf="!search.value && canAdd" (click)="add()">
+        <mat-icon>add</mat-icon>
+        {{ (mode === 'hr' ? 'essRequests.newForEmployee' : 'essRequests.newRequest') | translate }}
+      </button>
+    </div>
+
+    <mat-paginator
+      [hidden]="!dataSource.filteredData.length"
+      [length]="type.paged ? totalCount : dataSource.filteredData.length"
+      [pageSize]="10"
+      [pageSizeOptions]="[10, 25, 50]"
+      showFirstLastButtons
+      (page)="onPage($event)"
+    ></mat-paginator>
+  </mat-card-content>
+</mat-card>

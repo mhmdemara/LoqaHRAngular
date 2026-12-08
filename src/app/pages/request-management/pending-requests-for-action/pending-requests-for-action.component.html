@@ -1,0 +1,135 @@
+<app-page-header></app-page-header>
+
+<mat-card class="cardWithShadow theme-card ess-filter-card" [formGroup]="form">
+  <!-- <mat-card-header class="filter-header">
+    <div class="col-6 title-col">
+      <mat-card-title class="m-b-0 title">{{'actions.filters'|translate}}</mat-card-title>
+    </div>
+  </mat-card-header> 
+  <mat-divider></mat-divider> -->
+  <mat-card-content>
+    <div>
+      <mat-form-field appearance="outline" class="col-6">
+        <mat-label>{{ 'shared.searchKey' | translate }}
+        </mat-label>
+        <input formControlName="searchKey" matInput type="text" />
+      </mat-form-field>
+
+    </div>
+    <div class="ess-filter-actions">
+      <button mat-flat-button color="primary" (click)="GetAll()">
+        <mat-icon>search</mat-icon>
+        {{'actions.search'|translate}}
+      </button>
+    </div>
+  </mat-card-content>
+</mat-card>
+<mat-card class="cardWithShadow theme-card">
+  <mat-card-header>
+    <div class="col-6 title-col">
+      <!-- <mat-card-title class="m-b-0 title">{{'pendingRequests.list.title'|translate}}</mat-card-title> -->
+      <app-table-tools (excel)="exportExcel()"></app-table-tools>
+    </div>
+    <!-- <div class="col-6">
+      <div class="example-button-container add">
+        <button mat-fab extended (click)="" class="primary-btn">
+          <mat-icon>add</mat-icon>
+          {{'actions.add'|translate}}
+        </button>
+      </div>
+    </div> -->
+  </mat-card-header>
+
+
+  <mat-divider></mat-divider>
+  <mat-card-content>
+
+    <div class="table-responsive">
+      <table id="data-table"  mat-table [dataSource]="dataSource" *ngIf="dataSource?.length; else noDataTemplate" class="w-100" matSort
+        (matSortChange)="announceSortChange($event)">
+
+        <!-- requestInfo Column -->
+        <ng-container matColumnDef="requestInfo">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-14">
+            {{'pendingRequests.list.requestInfo'|translate}}
+          </th>
+          <td mat-cell *matCellDef="let element" class="mat-body-1 request-info">
+            <span class="ess-chip m-b-4" *ngIf="element.workflowInstance?.targetEntity">
+              {{ 'workflow.targetEntities.' + element.workflowInstance.targetEntity | translate }}
+            </span>
+            <span class="ess-chip muted m-b-4" *ngIf="element.isDelegated"
+              [matTooltip]="'pendingRequests.delegatedFrom' | translate: { name: element.delegatedFromUserName }">
+              <mat-icon class="f-s-14" style="width:14px;height:14px">swap_horiz</mat-icon>
+              {{ element.delegatedFromUserName }}
+            </span>
+            <div class="request-text">{{ element.requestDetails?.requestInfo }}</div>
+          </td>
+        </ng-container>
+
+        <!-- userName Column -->
+        <ng-container matColumnDef="userName">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-14">
+            {{'pendingRequests.list.userName'|translate}}
+          </th>
+          <td mat-cell *matCellDef="let element" class="mat-body-1">
+            {{ element.requestDetails?.userName }}
+          </td>
+        </ng-container>
+
+        <!-- image Column -->
+        <ng-container matColumnDef="attachment">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-14">
+            {{'leaveRequest.Attachment'|translate}}
+          </th>
+          <td mat-cell *matCellDef="let element" class="mat-body-1">
+            <div class="d-flex align-items-center">
+              @if(element.requestDetails?.attachment){
+              <a [href]="imageBaseUrl + element.requestDetails.attachment" target="_blank" rel="noopener">
+                <img [src]="imageBaseUrl + element.requestDetails.attachment" [alt]="'leaveRequest.Attachment' | translate" width="48" class="rounded" />
+              </a>
+              }
+              @else {
+              <span>{{'shared.notExist'|translate}}</span>
+              }
+            </div>
+          </td>
+        </ng-container>
+        <!-- actions Column -->
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-14"></th>
+          <td mat-cell *matCellDef="let element" class="mat-body-1">
+            <div class="row-actions">
+              <button mat-icon-button [matTooltip]="'actions.view' | translate" (click)="viewDetails(element)">
+                <mat-icon>visibility</mat-icon>
+              </button>
+              <button mat-flat-button class="approve-btn" [disabled]="busyId === element.id" (click)="approve(element)">
+                <mat-icon>check</mat-icon>
+                {{ 'actions.approve' | translate }}
+              </button>
+              <button mat-stroked-button class="reject-btn" [disabled]="busyId === element.id" (click)="Reject(element)">
+                <mat-icon>close</mat-icon>
+                {{ 'actions.reject' | translate }}
+              </button>
+            </div>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+      </table>
+      <mat-paginator (page)="handlePaginator($event)" [length]="totalCount" showFirstLastButtons
+        [pageSize]="MatPaginatorSize?.pageSize" [pageSizeOptions]="MatPaginatorSize?.pageSizeOptions"
+        aria-label="Select page">
+      </mat-paginator>
+
+      <!-- No Data Template -->
+      <ng-template #noDataTemplate>
+        <div class="ess-empty">
+          <mat-icon>inbox</mat-icon>
+          <p>{{ 'shared.noDataAvailable' | translate }}</p>
+        </div>
+      </ng-template>
+
+    </div>
+  </mat-card-content>
+</mat-card>

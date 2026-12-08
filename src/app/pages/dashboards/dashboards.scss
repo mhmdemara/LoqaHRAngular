@@ -1,0 +1,659 @@
+// LoqaHR dashboards (company + platform). Brand tokens; status colors only for state.
+$teal: var(--brand-primary);
+$teal-dark: var(--brand-primary-dark);
+$ink: var(--brand-ink);
+$mint: var(--brand-secondary);
+$mint-soft: var(--brand-secondary-lighter);
+$wash: var(--brand-surface-soft);
+$gold: var(--brand-accent);
+$muted: var(--brand-text-muted);
+$line: var(--brand-border-soft);
+
+:host {
+  display: block;
+}
+
+.dash {
+  color: $ink;
+  padding-bottom: 24px;
+
+  &__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 20px;
+    h1 {
+      margin: 0;
+      font-size: 26px;
+      font-weight: 700;
+      color: $teal;
+    }
+    p {
+      margin: 4px 0 0;
+      color: $muted;
+      font-size: 14px;
+    }
+  }
+  &__state {
+    padding: 64px 0;
+    text-align: center;
+    color: $muted;
+  }
+  &__foot {
+    margin-top: 16px;
+    color: var(--brand-text-subtle);
+    font-size: 12.5px;
+    text-align: end;
+  }
+}
+.is-refreshing {
+  opacity: 0.55;
+  transition: opacity 0.15s;
+  pointer-events: none;
+}
+
+// segmented period control
+.seg {
+  display: inline-flex;
+  padding: 4px;
+  border-radius: 999px;
+  background: #fff;
+  border: 1px solid $line;
+  button {
+    height: 34px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 999px;
+    background: none;
+    color: $muted;
+    font: inherit;
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    &.on {
+      background: $teal;
+      color: #fff;
+    }
+    &:not(.on):hover {
+      background: $wash;
+      color: $teal;
+    }
+    &:focus-visible {
+      outline: 2px solid $gold;
+      outline-offset: 1px;
+    }
+  }
+}
+.btn-line {
+  height: 40px;
+  padding: 0 18px;
+  border-radius: 999px;
+  border: 1.5px solid $teal;
+  background: #fff;
+  color: $teal;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+// ---------------------------------------------------------------- today band
+.today {
+  display: grid;
+  grid-template-columns: 1fr 240px;
+  border-radius: 22px;
+  overflow: hidden;
+  background: $teal;
+  color: #fff;
+  margin-bottom: 16px;
+
+  &__main {
+    padding: 22px 26px;
+  }
+  &__title {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 10px;
+    h2 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      color: #fff;
+    }
+    > span {
+      color: rgba(255, 255, 255, 0.75);
+      font-size: 14px;
+    }
+  }
+  &__nums {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px 40px;
+    margin-top: 16px;
+    > div {
+      display: flex;
+      flex-direction: column;
+    }
+    b {
+      font-size: 38px;
+      line-height: 1.05;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13.5px;
+      color: rgba(255, 255, 255, 0.85);
+    }
+    .minor b {
+      font-size: 24px;
+      margin-top: 14px;
+      color: rgba(255, 255, 255, 0.85);
+    }
+  }
+  &__bar {
+    display: flex;
+    gap: 2px;
+    height: 10px;
+    margin-top: 18px;
+    border-radius: 999px;
+    overflow: hidden;
+    background: rgba(255, 255, 255, 0.12);
+    span {
+      height: 100%;
+      min-width: 0;
+    }
+  }
+  &__note {
+    display: block;
+    margin-top: 8px;
+    font-size: 12.5px;
+    color: rgba(255, 255, 255, 0.65);
+  }
+  &__approvals {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    padding: 22px 24px;
+    background: $teal-dark;
+    color: #fff;
+    text-decoration: none;
+    .lbl {
+      font-size: 14px;
+      color: rgba(255, 255, 255, 0.8);
+    }
+    b {
+      font-size: 44px;
+      line-height: 1.05;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    .warn {
+      align-self: flex-start;
+      padding: 2px 10px;
+      border-radius: 999px;
+      background: $gold;
+      color: $ink;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+    .ok {
+      font-size: 13px;
+      color: $mint;
+    }
+    .go {
+      margin-top: 10px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: $mint;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+    &:hover:not(.today__approvals--static) {
+      background: var(--brand-primary-darker);
+    }
+    &:focus-visible {
+      outline: 3px solid $gold;
+      outline-offset: -3px;
+    }
+  }
+}
+// today swatches (white band): present = mint, leave = gold, not checked in = translucent
+.sw {
+  width: 9px;
+  height: 9px;
+  border-radius: 3px;
+  display: inline-block;
+}
+.sw--present {
+  background: $mint;
+}
+.sw--leave {
+  background: $gold;
+}
+.sw--none {
+  background: rgba(255, 255, 255, 0.35);
+}
+.tag {
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 600;
+  &--gold {
+    background: $gold;
+    color: $ink;
+  }
+}
+
+// ---------------------------------------------------------------- KPI tiles
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.tile {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding: 16px 18px;
+  border: 1px solid $line;
+  border-radius: 18px;
+  background: #fff;
+  &__lbl {
+    font-size: 13.5px;
+    color: $muted;
+  }
+  &__val {
+    font-size: 30px;
+    line-height: 1.15;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: $ink;
+    small {
+      font-size: 15px;
+      font-weight: 600;
+      color: $muted;
+    }
+    &--muted {
+      color: var(--brand-text-subtle);
+    }
+  }
+  &__sub {
+    font-size: 12.5px;
+    color: $muted;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    .sep {
+      display: inline-block;
+      width: 10px;
+    }
+  }
+  .delta {
+    font-weight: 600;
+    &.up {
+      color: var(--brand-success-dark);
+    }
+    &.down {
+      color: var(--brand-danger-dark);
+    }
+  }
+}
+.meter {
+  display: block;
+  height: 6px;
+  border-radius: 999px;
+  background: $wash;
+  overflow: hidden;
+  margin: 2px 0;
+  span {
+    display: block;
+    height: 100%;
+    background: $teal;
+    border-radius: 999px;
+  }
+}
+
+// ---------------------------------------------------------------- rows & panels
+.row {
+  display: grid;
+  gap: 16px;
+  margin-bottom: 16px;
+  align-items: stretch;
+  &--2-1 {
+    grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+  }
+  &--3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  &--2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.panel {
+  background: #fff;
+  border: 1px solid $line;
+  border-radius: 18px;
+  padding: 18px;
+  min-width: 0;
+  &__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 10px;
+    margin-bottom: 10px;
+    h3 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 600;
+    }
+  }
+}
+.muted {
+  color: $muted;
+  font-size: 13px;
+}
+.empty {
+  color: var(--brand-text-subtle);
+  font-size: 14px;
+  padding: 28px 0;
+  text-align: center;
+  list-style: none;
+}
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+  font-size: 12.5px;
+  color: $muted;
+  li {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  i {
+    width: 9px;
+    height: 9px;
+    border-radius: 3px;
+  }
+}
+
+// requests by type: one stacked status bar per type
+.types {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+  li {
+    display: grid;
+    grid-template-columns: 110px 1fr auto;
+    align-items: center;
+    gap: 10px;
+    font-size: 13.5px;
+  }
+  &__name {
+    color: var(--brand-text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  &__bar {
+    display: flex;
+    gap: 2px;
+    height: 12px;
+    min-width: 6px;
+    justify-self: start; // grows from the label side (right in Arabic)
+    i {
+      height: 100%;
+      min-width: 0;
+      &:first-child {
+        border-start-start-radius: 4px;
+        border-end-start-radius: 4px;
+      }
+      &:last-child {
+        border-start-end-radius: 4px;
+        border-end-end-radius: 4px;
+      }
+    }
+  }
+  &__n {
+    font-variant-numeric: tabular-nums;
+    min-width: 28px;
+    text-align: end;
+  }
+}
+
+// ranked list with a thin bar (single hue = one series)
+.rank {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+  li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 90px auto;
+    gap: 10px;
+    align-items: center;
+    font-size: 13.5px;
+    > span:first-child {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  }
+  &__bar {
+    height: 8px;
+    background: $wash;
+    border-radius: 999px;
+    overflow: hidden;
+    i {
+      display: block;
+      height: 100%;
+      background: var(--brand-chart-1);
+      border-radius: 999px;
+    }
+  }
+  b {
+    font-variant-numeric: tabular-nums;
+    min-width: 24px;
+    text-align: end;
+  }
+}
+
+// people list (upcoming leave)
+.people {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 0;
+    border-bottom: 1px solid var(--brand-border-soft);
+    &:last-child {
+      border-bottom: 0;
+    }
+    > div {
+      flex: 1;
+      min-width: 0;
+      b {
+        display: block;
+        font-size: 14px;
+        font-weight: 600;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      small {
+        color: $muted;
+        font-size: 12.5px;
+      }
+    }
+  }
+  .av {
+    flex: none;
+    width: 34px;
+    height: 34px;
+    border-radius: 999px;
+    background: $mint-soft;
+    color: $teal;
+    display: grid;
+    place-items: center;
+    font-weight: 700;
+  }
+  .when {
+    text-align: end;
+    font-size: 13.5px;
+    font-weight: 600;
+    white-space: nowrap;
+    small {
+      display: block;
+      color: $muted;
+      font-weight: 400;
+      font-size: 12px;
+    }
+  }
+}
+
+// tables (platform)
+.tbl {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+  th,
+  td {
+    padding: 9px 10px;
+    border-bottom: 1px solid var(--brand-border-soft);
+    text-align: start;
+    white-space: nowrap;
+  }
+  thead th {
+    color: $muted;
+    font-weight: 600;
+    font-size: 12.5px;
+  }
+  td.num {
+    font-variant-numeric: tabular-nums;
+  }
+  .name {
+    font-weight: 600;
+    small {
+      display: block;
+      color: $muted;
+      font-weight: 400;
+      direction: ltr;
+      text-align: start;
+    }
+  }
+}
+.tbl-wrap {
+  overflow-x: auto;
+}
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 600;
+  i {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+  }
+}
+
+// skeleton
+.skel-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+.skel {
+  height: 110px;
+  border-radius: 18px;
+  background: linear-gradient(90deg, var(--brand-border-soft) 0, var(--brand-surface-soft) 50%, var(--brand-border-soft) 100%);
+  background-size: 200% 100%;
+  animation: dash-shimmer 1.2s linear infinite;
+  &--wide {
+    grid-column: 1 / -1;
+    height: 170px;
+  }
+  &--tall {
+    grid-column: span 2;
+    height: 300px;
+  }
+}
+@keyframes dash-shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+// ---------------------------------------------------------------- responsive
+@media (max-width: 1280px) {
+  .row--3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 1024px) {
+  .row--2-1,
+  .row--2 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 720px) {
+  .today {
+    grid-template-columns: 1fr;
+  }
+  .row--3 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .seg {
+    width: 100%;
+    overflow-x: auto;
+    button {
+      flex: 1 0 auto;
+    }
+  }
+  .today__nums b {
+    font-size: 30px;
+  }
+}
+@media (max-width: 480px) {
+  .tiles {
+    gap: 8px;
+  }
+  .tile {
+    padding: 12px 14px;
+    &__val {
+      font-size: 22px;
+      small {
+        font-size: 12px;
+      }
+    }
+    &__lbl {
+      font-size: 12.5px;
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skel {
+    animation: none;
+  }
+}

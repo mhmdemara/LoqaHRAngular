@@ -1,0 +1,79 @@
+<a class="ess-back-link" [routerLink]="['/careers', code]"><mat-icon>arrow_back</mat-icon>{{ 'careers.allJobs' | translate }}</a>
+
+<div class="ess-empty" *ngIf="notFound"><mat-icon>work_off</mat-icon><p>{{ 'careers.jobClosed' | translate }}</p></div>
+
+<div class="careers-job-layout" *ngIf="job">
+  <article class="careers-job-body">
+    <h1>{{ (ar && job.titleAr) || job.title }}</h1>
+    <div class="careers-job-meta">
+      <span *ngIf="job.departmentName"><mat-icon>apartment</mat-icon>{{ job.departmentName }}</span>
+      <span *ngIf="job.branchName || job.workLocation"><mat-icon>place</mat-icon>{{ job.workLocation || job.branchName }}</span>
+      <span><mat-icon>schedule</mat-icon>{{ 'recruitment.enums.employmentType.' + job.employmentType | translate }}</span>
+      <span *ngIf="job.minExperienceYears"><mat-icon>workspace_premium</mat-icon>{{ 'careers.minYears' | translate: { n: job.minExperienceYears } }}</span>
+      <span *ngIf="job.salaryFrom || job.salaryTo"><mat-icon>payments</mat-icon>{{ job.salaryFrom | number: '1.0-0' }} – {{ job.salaryTo | number: '1.0-0' }}</span>
+    </div>
+    <div class="careers-job-dates">
+      {{ 'careers.postedOn' | translate }} {{ job.publishDate | localizedDate: 'dd/MM/yyyy' }}
+      <ng-container *ngIf="job.closeDate"> · {{ 'careers.closesOn' | translate }} {{ job.closeDate | localizedDate: 'dd/MM/yyyy' }}</ng-container>
+      · {{ job.referenceNumber }}
+    </div>
+    <section *ngIf="(ar && job.descriptionAr) || job.description">
+      <h3>{{ 'careers.aboutJob' | translate }}</h3>
+      <p class="rec-pre">{{ (ar && job.descriptionAr) || job.description }}</p>
+    </section>
+    <section *ngIf="job.requirements">
+      <h3>{{ 'careers.requirements' | translate }}</h3>
+      <p class="rec-pre">{{ job.requirements }}</p>
+    </section>
+  </article>
+
+  <aside class="careers-apply">
+    <mat-card class="cardWithShadow theme-card">
+      <mat-card-content>
+        <!-- applied -->
+        <ng-container *ngIf="appliedNumber || job.alreadyApplied; else applyBox">
+          <div class="careers-success">
+            <mat-icon>task_alt</mat-icon>
+            <h3>{{ (appliedNumber ? 'careers.applySuccess' : 'careers.alreadyApplied') | translate }}</h3>
+            <p *ngIf="appliedNumber">{{ 'careers.applicationNumber' | translate }}: <strong>{{ appliedNumber }}</strong></p>
+            <a mat-flat-button color="primary" [routerLink]="['/careers', code, 'applications']">{{ 'careers.myApplications' | translate }}</a>
+          </div>
+        </ng-container>
+
+        <ng-template #applyBox>
+          <h3 class="m-t-0">{{ 'careers.applyTitle' | translate }}</h3>
+          <ng-container *ngIf="!careers.loggedIn">
+            <p class="text-muted">{{ 'careers.loginToApplyHint' | translate }}</p>
+            <button mat-flat-button color="primary" class="w-100" (click)="loginToApply()">{{ 'careers.loginToApply' | translate }}</button>
+          </ng-container>
+
+          <ng-container *ngIf="careers.loggedIn && profile">
+            <ul class="careers-checklist">
+              <li [class.ok]="profileComplete">
+                <mat-icon>{{ profileComplete ? 'check_circle' : 'radio_button_unchecked' }}</mat-icon>
+                <span>{{ 'careers.checkProfile' | translate }}</span>
+                <a *ngIf="!profileComplete" [routerLink]="['/careers', code, 'profile']" [queryParams]="{ returnUrl: '/careers/' + code + '/jobs/' + job.referenceNumber }">{{ 'careers.complete' | translate }}</a>
+              </li>
+              <li [class.ok]="hasCv">
+                <mat-icon>{{ hasCv ? 'check_circle' : 'radio_button_unchecked' }}</mat-icon>
+                <span>{{ 'careers.checkCv' | translate }}</span>
+                <a *ngIf="!hasCv" [routerLink]="['/careers', code, 'profile']" [queryParams]="{ returnUrl: '/careers/' + code + '/jobs/' + job.referenceNumber }">{{ 'careers.upload' | translate }}</a>
+              </li>
+            </ul>
+            <mat-form-field appearance="outline" class="w-100">
+              <mat-label>{{ 'careers.coverLetter' | translate }}</mat-label>
+              <textarea matInput rows="5" maxlength="3000" [(ngModel)]="coverLetter"></textarea>
+              <mat-hint align="end">{{ coverLetter.length }}/3000</mat-hint>
+            </mat-form-field>
+            <mat-checkbox *ngIf="needsConsent" color="primary" [(ngModel)]="accept" class="careers-consent">
+              {{ 'careers.consent' | translate }} <a [routerLink]="['/careers', code, 'privacy']" target="_blank">{{ 'careers.privacy' | translate }}</a>
+            </mat-checkbox>
+            <div class="ess-note error m-t-12" *ngIf="errors.length"><mat-icon>error</mat-icon><ul><li *ngFor="let e of errors">{{ e | translate }}</li></ul></div>
+            <button mat-flat-button color="primary" class="w-100 m-t-12" [disabled]="applying || !profileComplete || !hasCv" (click)="apply()">
+              <mat-icon>send</mat-icon>{{ 'careers.apply' | translate }}</button>
+          </ng-container>
+        </ng-template>
+      </mat-card-content>
+    </mat-card>
+  </aside>
+</div>

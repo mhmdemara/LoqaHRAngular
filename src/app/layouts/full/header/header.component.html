@@ -1,0 +1,80 @@
+<mat-toolbar class="topbar" [dir]="acceptedLangauge.dir">
+  <!-- Mobile Menu -->
+  <button mat-mini-fab color="inherit" (click)="toggleMobileNav.emit()" class="d-flex justify-content-center menu-toggle"
+    [attr.aria-label]="'nav.toggleMenu' | translate" [matTooltip]="'nav.toggleMenu' | translate"
+    [attr.aria-pressed]="toggleChecked">
+    <i-tabler name="menu-2" class="icon-20 d-flex"></i-tabler>
+  </button>
+
+  <!-- --------------------------------------------------------------- -->
+  <!-- Notification Dropdown -->
+  <!-- --------------------------------------------------------------- -->
+  <!-- <button mat-mini-fab color="inherit" aria-label="Notifications" class="d-flex justify-content-center">
+    <span matBadge="1" matBadgeOverlap="false" matBadgeSize="small">
+      <i class="iconify icon-20 d-flex" data-icon="solar:bell-line-duotone"></i>
+    </span>
+  </button> -->
+
+  <span class="flex-1-auto"></span>
+
+  <!-- <a href="#" target="_blank" mat-flat-button color="primary">Download Free</a> -->
+
+  <!-- --------------------------------------------------------------- -->
+  <!-- Language Dropdown -->
+  <!-- --------------------------------------------------------------- -->
+
+  <button mat-mini-fab extended color="inherit" [matMenuTriggerFor]="languagemenu" aria-label="Notifications"
+    class="d-flex justify-content-center profile-btn-dd" [matTooltip]="acceptedLangauge.name">
+    <img [src]="acceptedLangauge.imageUrl" [class]="acceptedLangauge.class" width="40" />
+  </button>
+  <mat-menu #languagemenu="matMenu">
+    @for (language of Languages; track language) {
+    <button mat-menu-item class="mat-mdc-menu-item mat-mdc-focus-indicator" (click)="setLanguage(language)">
+      <span class="mat-mdc-menu-item-text">
+        <div class="d-flex align-items-center">
+          <img class="rounded-circle object-cover m-r-8 icon-20" [src]="language.imageUrl" alt="">
+          <span class="mat-subtitle-1 f-s-14">
+            {{language.name}}
+          </span>
+        </div>
+      </span>
+    </button>
+    <!-- <button mat-mini-fab extended color="inherit" [matMenuTriggerFor]="languagemenu" aria-label="Notifications"
+        class="d-flex justify-content-center profile-btn-dd" (click)="setLanguage(language)">
+        <img [src]="language.imageUrl" [class]="language.class" />
+      </button> -->
+    }
+  </mat-menu>
+
+  <!-- --------------------------------------------------------------- -->
+  <!-- profile Dropdown -->
+  <!-- --------------------------------------------------------------- -->
+  <button mat-fab extended color="inherit" [matMenuTriggerFor]="profilemenu" aria-label="Notifications"
+    class="d-flex justify-content-center profile-btn-dd">
+    <img src="/assets/images/profile/saudian-2.png" class="rounded-circle object-cover icon-40 profile-dd" width="40"
+      matTooltip="{{'header.hi'|translate}} {{username}}" />
+  </button>
+  <mat-menu #profilemenu="matMenu" class="topbar-dd cardWithShadow">
+    <button mat-menu-item>
+      <mat-icon class="d-flex align-items-center">
+        <i data-icon="solar:user-id-line-duotone" class="iconify icon-22"></i>
+      </mat-icon>
+      {{'header.myProfile'|translate}}
+    </button>
+    <button mat-menu-item (click)="changePassword()">
+      <mat-icon class="d-flex align-items-center">
+        <i data-icon="solar:shield-user-line-duotone" class="iconify icon-22">
+        </i>
+      </mat-icon>
+      {{ 'header.changePassword' | translate}}
+    </button>
+    <!-- <button mat-menu-item>
+      <mat-icon class="d-flex align-items-center"><i data-icon="solar:checklist-minimalistic-line-duotone"
+          class="iconify icon-22"></i> </mat-icon>My Task
+    </button> -->
+
+    <div class="p-x-12 m-t-12">
+      <a mat-stroked-button color="primary" class="w-100" (click)="logout()">{{'header.logout'|translate}}</a>
+    </div>
+  </mat-menu>
+</mat-toolbar>

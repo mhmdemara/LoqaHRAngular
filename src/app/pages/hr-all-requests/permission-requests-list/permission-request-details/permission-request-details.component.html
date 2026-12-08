@@ -1,0 +1,208 @@
+<div class="row main-title-container">
+  <span class="main-title">
+    {{'permissionRequests.details.mainTitle'|translate}}
+  </span>
+</div>
+
+<mat-tab-group>
+
+  <mat-tab label="{{'permissionRequests.details.requestInfo'|translate}}">
+    <mat-card class="cardWithShadow theme-card">
+      <mat-card-content>
+
+        <span style="display:flex">
+          <div class="col-lg-4 col-md-4 col-sm-12">
+            <div class="d-flex align-items-center info-section">
+              <img src="assets/images/icons/user.png" alt="users" width="48" />
+              <div class="m-l-12">
+                <h6 class="mat-subtitle-1 text-truncate-2 f-s-15 f-w-600">
+                  {{ 'permissionRequests.details.workerName' |translate }}
+                </h6>
+                <span class="f-s-14 mat-body-1">{{ request?.workerName }}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-lg-4 col-md-4 col-sm-12">
+            <div class="d-flex align-items-center info-section">
+              <img src="assets/images/icons/permission-type.png" alt="users" width="48" />
+              <div class="m-l-12">
+                <h6 class="mat-subtitle-1 text-truncate-2 f-s-15 f-w-600">
+                  {{ 'permissionRequests.details.permissionType' |translate }}
+                </h6>
+                <span class="f-s-14 mat-body-1">{{ request?.permissionType }}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-lg-4 col-md-4 col-sm-12">
+            <div class="d-flex align-items-center info-section">
+              <img src="assets/images/icons/pending.png" alt="users" width="48" />
+              <div class="m-l-12">
+                <h6 class="mat-subtitle-1 text-truncate-2 f-s-15 f-w-600">
+                  {{ 'permissionRequests.details.status' |translate }}
+                </h6>
+                <span class="f-s-14 mat-body-1">{{ request?.status ? (('statuses.' + request?.status) | translate) : '' }}</span>
+              </div>
+            </div>
+          </div>
+
+        </span>
+
+        <span style="display:flex">
+
+          <div class="col-lg-4 col-md-4 col-sm-12">
+            <div class="d-flex align-items-center info-section">
+              <img src="assets/images/icons/calendar.png" alt="users" width="48" class="rounded" />
+              <div class="m-l-12">
+                <h6 class="mat-subtitle-1 text-truncate-2 f-s-15 f-w-600">
+                  {{ 'permissionRequests.details.transDate' |translate }}
+                </h6>
+                <span class="f-s-14 mat-body-1">{{ request?.transDate}}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-lg-4 col-md-4 col-sm-12">
+            <div class="d-flex align-items-center info-section">
+              <img src="assets/images/icons/permission-time.png" alt="users" width="48" class="rounded" />
+              <div class="m-l-12">
+                <h6 class="mat-subtitle-1 text-truncate-2 f-s-15 f-w-600">
+                  {{ 'permissionRequests.details.fromTime' |translate }}
+                </h6>
+                <span class="f-s-14 mat-body-1">{{ request?.fromTime}}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-lg-4 col-md-4 col-sm-12">
+            <div class="d-flex align-items-center info-section">
+              <img src="assets/images/icons/permission-time.png" alt="users" width="48" class="rounded" />
+              <div class="m-l-12">
+                <h6 class="mat-subtitle-1 text-truncate-2 f-s-15 f-w-600">
+                  {{ 'permissionRequests.details.toTime' |translate }}
+                </h6>
+                <span class="f-s-14 mat-body-1">{{ request?.toTime}}</span>
+              </div>
+            </div>
+          </div>
+        </span>
+        
+        <span style="display:flex">
+
+          <div class="col-lg-4 col-md-4 col-sm-12">
+            <div class="d-flex align-items-center info-section">
+              <img src="assets/images/icons/permission-duration.png" alt="users" width="48" class="rounded" />
+              <div class="m-l-12">
+                <h6 class="mat-subtitle-1 text-truncate-2 f-s-15 f-w-600">
+                  {{ 'permissionRequests.details.duration' |translate }}
+                </h6>
+                <span class="f-s-14 mat-body-1">{{ request?.duration }}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-lg-4 col-md-4 col-sm-12">
+            <div class="d-flex align-items-center info-section">
+              <img src="assets/images/icons/comment.png" alt="users" width="48" />
+              <div class="m-l-12">
+                <h6 class="mat-subtitle-1 text-truncate-2 f-s-15 f-w-600">
+                  {{ 'permissionRequests.details.comments' |translate }}
+                </h6>
+                <span class="f-s-14 mat-body-1">{{ request?.comments }}</span>
+              </div>
+            </div>
+          </div>
+
+
+        </span>
+
+      </mat-card-content>
+
+    </mat-card>
+  </mat-tab>
+
+  <mat-tab label="{{'permissionRequests.details.requestTimeline'|translate}}">
+    <div class="workflow-container">
+
+      <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 workflow-card" *ngFor="let step of request?.steps">
+        <div class="workflow-dot-wrapper">
+          <div class="workflow-dot" [ngStyle]="{'background-color':getStatusColor(step.status)}"></div>
+          <!-- <img [src]="getStatusIcon(step.status)" class="card-icon" alt=""> -->
+          <div class="workflow-line" *ngIf="!isLastStep(step)"></div>
+        </div>
+        <div class="workflow-content">
+
+          <div class="workflow-title workflow-statement">
+            <img src="assets/images/icons/avatar.png" class="card-icon" alt="">
+
+            <span class="workflow-title-status">
+              <span class="workflow-text">{{ step.assignedToUserName }}</span>
+
+              @if(step.status == rejected) {
+              <span class="bg-light-error text-error rounded f-w-600 p-6 p-y-4 f-s-12">
+                {{ ('statuses.' + step.status) |translate}}
+              </span>
+              }
+              @else if(step.status == approved) {
+              <span class="bg-light-success text-success rounded f-w-600 p-6 p-y-4 f-s-12">
+                {{ ('statuses.' + step.status) |translate}}
+              </span>
+              }
+              @else if(step.status == pending || step.status == pendingApproval) {
+              <span class="bg-light-warning text-warning rounded f-w-600 p-6 p-y-4 f-s-12">
+                {{ ('statuses.' + step.status)|translate}}
+              </span>
+              }
+              @else if(step.status ==submitted) {
+              <span class="bg-light-primary text-primary rounded f-w-600 p-6 p-y-4 f-s-12">
+                {{ ('statuses.' + step.status)|translate}}
+              </span>
+              }
+            </span>
+
+          </div>
+
+          <!-- <div class="workflow-description workflow-statement">
+            <img src="assets/images/icons/job.png" class="card-icon" alt="">
+            <span>{{ step.description }}</span>
+          </div> -->
+
+          <!-- <div *ngIf="step.reference" class="workflow-reference">{{ step.reference }}</div> -->
+
+          <span class="date-time-wrapper workflow-statement">
+            <img src="assets/images/icons/calendar.png" class="card-icon" alt="">
+            <span *ngIf="step.actionDate">{{step.actionDate | localizedDate:'d MMM y'}}</span>
+          </span>
+
+          <span class="date-time-wrapper workflow-statement">
+            <img src="assets/images/icons/time.png" class="card-icon" alt="">
+            <span *ngIf="step.actionDate">{{step.actionDate | localizedDate:'shortTime'}}</span>
+          </span>
+
+          <span class="date-time-wrapper workflow-statement">
+            <img src="assets/images/icons/comment.png" class="card-icon" alt="">
+            <span>{{ step.comment ?? ('shared.notExist'|translate)}}</span>
+          </span>
+
+        </div>
+      </div>
+
+
+    </div>
+  </mat-tab>
+</mat-tab-group>
+
+<!-- <div class="actions-container">
+
+  <button mat-raised-button class="approve-btn" (click)="openCommentDialog('Approve')">
+    <mat-icon>check</mat-icon>
+    {{'actions.approve'|translate}}
+  </button>
+
+  <button mat-raised-button (click)="openCommentDialog('Reject')" class="reject-btn">
+    <mat-icon>close</mat-icon>
+    {{'actions.reject'|translate}}
+  </button>
+
+</div> -->

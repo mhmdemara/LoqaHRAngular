@@ -1,0 +1,102 @@
+<div class="e360-page">
+  <div class="e360-header">
+    <div>
+      <h2>{{ model.id ? 'Edit template' : 'New template' }}</h2>
+      <div class="e360-sub">Questions, rater groups and weights applied to the selected jobs.</div>
+    </div>
+    <div class="e360-row">
+      <a class="e360-btn" routerLink="../">Back</a>
+      <button class="e360-btn primary" [disabled]="!canSave || saving" (click)="save()">{{ saving ? 'Saving…' : 'Save template' }}</button>
+    </div>
+  </div>
+
+  <div class="e360-alert error" *ngIf="error">{{ error.message }}<ul *ngIf="error.details?.length"><li *ngFor="let d of error.details">{{ d }}</li></ul></div>
+  <div class="e360-alert warn" *ngIf="model.isUsedInActiveCycle">
+    This template is used in an active cycle: you can rename it or change its jobs, but questions and weights are locked until the cycle is closed.
+  </div>
+
+  <!-- general -->
+  <div class="e360-card">
+    <h3>General</h3>
+    <div class="e360-grid">
+      <div class="e360-field"><label>Name *</label><input [(ngModel)]="model.name" maxlength="150" /></div>
+      <div class="e360-field"><label>Description</label><input [(ngModel)]="model.description" maxlength="1000" /></div>
+    </div>
+    <label class="e360-check" style="margin-top:10px"><input type="checkbox" [(ngModel)]="model.isActive" /> Active</label>
+  </div>
+
+  <!-- jobs -->
+  <div class="e360-card">
+    <div class="e360-row">
+      <h3 style="margin:0">Jobs ({{ model.jobNames.length }})</h3>
+      <span class="e360-spacer"></span>
+      <input class="e360-input" placeholder="Filter jobs…" [(ngModel)]="jobFilter" />
+    </div>
+    <div class="e360-sub" style="margin:6px 0 10px">Employees whose job title matches will be evaluated with this template.</div>
+    <div class="e360-grid">
+      <label class="e360-check" *ngFor="let j of filteredJobs" [class.e360-muted]="jobTakenBy(j) && !hasJob(j.jobName)">
+        <input type="checkbox" [checked]="hasJob(j.jobName)" [disabled]="!!jobTakenBy(j) && !hasJob(j.jobName)" (change)="toggleJob(j.jobName)" />
+        {{ j.jobName }} <span class="e360-muted">({{ j.employeesCount }})</span>
+        <span class="e360-muted" *ngIf="jobTakenBy(j)">· in {{ jobTakenBy(j) }}</span>
+      </label>
+    </div>
+  </div>
+
+  <!-- rater groups -->
+  <div class="e360-card">
+    <div class="e360-row">
+      <h3 style="margin:0">Who evaluates & weights</h3>
+      <span class="e360-spacer"></span>
+      <strong [style.color]="totalWeight === 100 ? 'var(--e360-success)' : 'var(--e360-danger)'">Total {{ totalWeight }}% / 100%</strong>
+    </div>
+    <div class="e360-table-wrap" style="margin-top:10px">
+      <table class="e360-table">
+        <thead>
+          <tr><th>Rater group</th><th>Weight %</th><th>Min raters</th><th>Max raters</th><th>Peers from</th><th>Peer jobs (comma separated)</th><th></th></tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let r of model.raterRules">
+            <td><strong>{{ label(r.raterType) }}</strong></td>
+            <td><input class="e360-input" style="width:80px" type="number" min="0" max="100" [(ngModel)]="r.weight" [disabled]="!!model.isUsedInActiveCycle" /></td>
+            <td><input class="e360-input" style="width:70px" type="number" min="0" [(ngModel)]="r.minRaters" [disabled]="isSingle(r) || !!model.isUsedInActiveCycle" /></td>
+            <td><input class="e360-input" style="width:70px" type="number" min="0" [(ngModel)]="r.maxRaters" [disabled]="isSingle(r) || !!model.isUsedInActiveCycle" title="0 = no limit" /></td>
+            <td>
+              <select class="e360-input" *ngIf="r.raterType === 'Peer'" [ngModel]="r.peerScope || 'SameDepartment'" (ngModelChange)="setScope(r, $event)" [disabled]="!!model.isUsedInActiveCycle">
+                <option *ngFor="let s of peerScopes" [value]="s">{{ scopeLabel[s] }}</option>
+              </select>
+            </td>
+            <td>
+              <input *ngIf="r.raterType === 'Peer'" class="e360-input" placeholder="Empty = same job" [ngModel]="ruleJobs(r)" (ngModelChange)="setRuleJobs(r, $event)" [disabled]="!!model.isUsedInActiveCycle" />
+            </td>
+            <td class="e360-num"><button class="e360-btn small danger" (click)="removeRule(r)" [disabled]="!!model.isUsedInActiveCycle">Remove</button></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="e360-row" style="margin-top:10px" *ngIf="availableTypes.length && !model.isUsedInActiveCycle">
+      <select class="e360-input" #newType>
+        <option *ngFor="let t of availableTypes" [value]="t">{{ label(t) }}</option>
+      </select>
+      <button class="e360-btn small" (click)="addRule($any(newType.value))">+ Add rater group</button>
+    </div>
+    <div class="e360-sub" style="margin-top:8px">
+      Manager = direct manager (ParentId). Direct reports = employees whose manager is the evaluated employee.
+      Groups with no responses are excluded and the remaining weights are re-normalised.
+    </div>
+  </div>
+
+  <!-- questions -->
+  <div class="e360-card">
+    <h3>Questions ({{ selectedQuestions.size }})</h3>
+    <div class="e360-empty" *ngIf="!competencies.length">No active competencies. <a routerLink="../../competencies">Create them first</a>.</div>
+    <div *ngFor="let c of competencies" style="margin-bottom:12px">
+      <label class="e360-check"><input type="checkbox" [checked]="allSelected(c)" (change)="toggleCompetency(c, $any($event.target).checked)" [disabled]="!!model.isUsedInActiveCycle" /> <strong>{{ c.name }}</strong></label>
+      <div style="padding-inline-start:24px; margin-top:4px">
+        <label class="e360-check" style="display:flex; margin:4px 0" *ngFor="let q of c.questions">
+          <input type="checkbox" [checked]="selectedQuestions.has(q.id)" (change)="toggleQuestion(q.id)" [disabled]="!!model.isUsedInActiveCycle" />
+          {{ q.text }} <span class="e360-badge" *ngIf="q.questionType === 'Text'">Text</span>
+        </label>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,17 @@
+<div class="page-container">
+  <div class="title-container">
+    @if(status == 'new'){
+    <span class="title">
+      {{ 'attendance.check-in' | translate}}
+    </span>
+    }
+    @else{
+    <span class="title">
+      {{ 'attendance.check-out' | translate}}
+    </span>
+    }
+  </div>
+  <div class="btn-container">
+    <img src="/assets/images/actions/fingerprint.png" class="icon" (click)="getUserLocation()">
+  </div>
+</div>

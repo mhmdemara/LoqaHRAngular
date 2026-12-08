@@ -1,0 +1,38 @@
+<mat-sidenav-container class="mainWrapper blue_theme light-theme" autosize autoFocus
+  [dir]="(directionService.dir$ | async)">
+  <!-- ============================================================== -->
+  <!-- Vertical Sidebar -->
+  <!-- ============================================================== -->
+
+  <mat-sidenav #leftsidenav [mode]="isOver ? 'over' : 'side'" [opened]="!isOver"
+    (openedChange)="onSidenavOpenedChange($event)" (closedStart)="onSidenavClosedStart()" class="sidebarNav"
+    [class.sidebarNav-mini]="isMini">
+    <div class="flex-layout">
+      <app-sidebar (toggleMobileNav)="sidenav.toggle()" [showToggle]="isOver" [mini]="isMini"></app-sidebar>
+      <ng-scrollbar class="position-relative" style="height: 100%">
+        <app-sidebar-nav [mini]="isMini" (navigated)="onNavigated()"></app-sidebar-nav>
+      </ng-scrollbar>
+    </div>
+  </mat-sidenav>
+
+  <!-- ============================================================== -->
+  <!-- Main Content -->
+  <!-- ============================================================== -->
+  <mat-sidenav-content class="contentWrapper" #content>
+    <!-- ============================================================== -->
+    <!-- VerticalHeader -->
+    <!-- ============================================================== -->
+
+    <app-header [showToggle]="!isOver" [toggleChecked]="isMini" (toggleCollapsed)="toggleCollapsed()"
+      (toggleMobileNav)="isOver ? sidenav.toggle() : toggleCollapsed()"></app-header>
+
+    <div class="body-wrapper">
+      <main class="pageWrapper" > <!-- maxWidth"> -->
+        <!-- ============================================================== -->
+        <!-- Outlet -->
+        <!-- ============================================================== -->
+        <router-outlet></router-outlet>
+      </main>
+    </div>
+  </mat-sidenav-content>
+</mat-sidenav-container>

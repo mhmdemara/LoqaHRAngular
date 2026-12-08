@@ -1,0 +1,64 @@
+<div class="ess-page-header">
+  <div>
+    <h2 class="ess-page-title">{{ 'evaluation.cycles.title' | translate }}</h2>
+    <div class="ess-page-subtitle">{{ 'evaluation.cycles.subtitle' | translate }}</div>
+  </div>
+  <div class="ess-page-actions">
+    <a mat-stroked-button color="primary" routerLink="/evaluation/admin/templates">
+      <mat-icon>description</mat-icon> {{ 'evaluation.templates.title' | translate }}
+    </a>
+    <button mat-flat-button color="primary" (click)="edit()">
+      <mat-icon>add</mat-icon> {{ 'evaluation.cycles.addCycle' | translate }}
+    </button>
+  </div>
+</div>
+
+<mat-progress-bar mode="indeterminate" *ngIf="loading"></mat-progress-bar>
+
+<mat-card class="cardWithShadow theme-card ess-card">
+  <mat-card-content>
+    <div class="ess-table-wrap" *ngIf="cycles.length; else empty">
+      <table mat-table [dataSource]="cycles" class="w-100 ess-table">
+        <ng-container matColumnDef="name">
+          <th mat-header-cell *matHeaderCellDef class="f-w-600">{{ 'evaluation.cycles.cycle' | translate }}</th>
+          <td mat-cell *matCellDef="let c"><a class="text-primary f-w-600 cursor-pointer" (click)="open(c.id)">{{ c.name }}</a></td>
+        </ng-container>
+        <ng-container matColumnDef="period">
+          <th mat-header-cell *matHeaderCellDef class="f-w-600">{{ 'evaluation.cycles.period' | translate }}</th>
+          <td mat-cell *matCellDef="let c">{{ c.startDate | localizedDate: 'dd/MM/yyyy' }} – {{ c.endDate | localizedDate: 'dd/MM/yyyy' }}</td>
+        </ng-container>
+        <ng-container matColumnDef="status">
+          <th mat-header-cell *matHeaderCellDef class="f-w-600">{{ 'evaluation.common.status' | translate }}</th>
+          <td mat-cell *matCellDef="let c"><app-status-badge [status]="c.status"></app-status-badge></td>
+        </ng-container>
+        <ng-container matColumnDef="participants">
+          <th mat-header-cell *matHeaderCellDef class="f-w-600 ess-num">{{ 'evaluation.cycles.participants' | translate }}</th>
+          <td mat-cell *matCellDef="let c" class="ess-num">{{ c.participantsCount }}</td>
+        </ng-container>
+        <ng-container matColumnDef="completion">
+          <th mat-header-cell *matHeaderCellDef class="f-w-600">{{ 'evaluation.cycles.completion' | translate }}</th>
+          <td mat-cell *matCellDef="let c" style="min-width: 180px">
+            <div class="ess-progress">
+              <mat-progress-bar mode="determinate" [value]="c.completionPercent"></mat-progress-bar>
+              <span class="ess-progress-text">{{ c.submittedCount }}/{{ c.assignmentsCount }}</span>
+            </div>
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef></th>
+          <td mat-cell *matCellDef="let c">
+            <div class="ess-actions">
+              <button mat-icon-button *ngIf="canEdit(c)" (click)="edit(c)" [matTooltip]="'actions.edit' | translate"><mat-icon>edit</mat-icon></button>
+              <button mat-icon-button color="primary" (click)="open(c.id)" [matTooltip]="'actions.view' | translate"><mat-icon>open_in_new</mat-icon></button>
+            </div>
+          </td>
+        </ng-container>
+        <tr mat-header-row *matHeaderRowDef="columns"></tr>
+        <tr mat-row *matRowDef="let row; columns: columns"></tr>
+      </table>
+    </div>
+    <ng-template #empty>
+      <div class="ess-empty"><mat-icon>event_repeat</mat-icon><p>{{ 'evaluation.cycles.empty' | translate }}</p></div>
+    </ng-template>
+  </mat-card-content>
+</mat-card>

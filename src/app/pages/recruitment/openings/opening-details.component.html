@@ -1,0 +1,128 @@
+<a class="ess-back-link" routerLink="/recruitment/openings"><mat-icon>arrow_back</mat-icon>{{ 'recruitment.openings.back' | translate }}</a>
+<mat-progress-bar mode="indeterminate" *ngIf="loading"></mat-progress-bar>
+
+<ng-container *ngIf="o">
+  <div class="ess-page-header">
+    <div>
+      <h2 class="ess-page-title">{{ o.referenceNumber }} · {{ o.title }} <app-status-badge [status]="o.status"></app-status-badge></h2>
+      <div class="ess-page-subtitle">
+        <ng-container *ngIf="o.requisitionId; else noReq">
+          <a [routerLink]="['/recruitment/requisitions', o.requisitionId]">{{ o.requisitionNumber }}</a>
+        </ng-container>
+        <ng-template #noReq><span class="text-warning">{{ 'recruitment.openings.noRequisition' | translate }}</span></ng-template>
+        · {{ o.departmentName }}<ng-container *ngIf="o.branchName"> · {{ o.branchName }}</ng-container>
+        · {{ 'recruitment.enums.employmentType.' + o.employmentType | translate }}
+      </div>
+    </div>
+    <div class="ess-page-actions">
+      <a mat-stroked-button color="primary" *ngIf="o.status !== 'Draft'" [routerLink]="['/recruitment/openings', o.id, 'selection']"><mat-icon>leaderboard</mat-icon>{{ 'recruitment.selection.board' | translate }}</a>
+    </div>
+    <div class="ess-page-actions" *ngIf="o.canManage">
+      <a mat-stroked-button *ngIf="o.canEdit" [routerLink]="['/recruitment/openings', o.id, 'edit']"><mat-icon>edit</mat-icon>{{ 'actions.edit' | translate }}</a>
+      <button mat-stroked-button color="primary" *ngIf="o.status === 'Draft' && access?.isHrAdmin" (click)="simple('approve', 'recruitment.openings.confirmApprove', 'recruitment.openings.done.approve')">
+        <mat-icon>verified</mat-icon>{{ 'recruitment.openings.action.approve' | translate }}</button>
+      <button mat-flat-button color="primary" *ngIf="o.status === 'Approved' || (o.status === 'Draft' && access?.isHrAdmin)" (click)="simple('publish', 'recruitment.openings.confirmPublish', 'recruitment.openings.done.publish')">
+        <mat-icon>public</mat-icon>{{ 'recruitment.openings.action.publish' | translate }}</button>
+      <button mat-stroked-button *ngIf="o.status === 'Published'" (click)="withReason('hold')"><mat-icon>pause_circle</mat-icon>{{ 'recruitment.openings.action.hold' | translate }}</button>
+      <button mat-flat-button color="primary" *ngIf="o.status === 'OnHold'" (click)="simple('resume', 'recruitment.openings.confirmResume', 'recruitment.openings.done.resume')">
+        <mat-icon>play_circle</mat-icon>{{ 'recruitment.openings.action.resume' | translate }}</button>
+      <button mat-icon-button [matMenuTriggerFor]="more" [attr.aria-label]="'actions.more' | translate" *ngIf="o.status !== 'Closed' && o.status !== 'Cancelled'"><mat-icon>more_vert</mat-icon></button>
+      <mat-menu #more="matMenu">
+        <button mat-menu-item (click)="withReason('extend')"><mat-icon>event</mat-icon>{{ 'recruitment.openings.action.extend' | translate }}</button>
+        <button mat-menu-item *ngIf="o.status !== 'Draft'" (click)="withReason('close')"><mat-icon>lock</mat-icon>{{ 'recruitment.openings.action.close' | translate }}</button>
+        <button mat-menu-item *ngIf="access?.isHrAdmin" (click)="withReason('cancel')"><mat-icon color="warn">block</mat-icon>{{ 'recruitment.openings.action.cancel' | translate }}</button>
+      </mat-menu>
+    </div>
+  </div>
+
+  <div class="ess-note warning" *ngIf="o.isWithoutRequisition"><mat-icon>gpp_maybe</mat-icon><div><strong>{{ 'recruitment.openings.exceptionTitle' | translate }}</strong> — {{ o.exceptionReason }}</div></div>
+  <div class="ess-note" *ngIf="o.status === 'Draft' && !access?.isHrAdmin"><mat-icon>info</mat-icon>{{ 'recruitment.openings.waitingApproval' | translate }}</div>
+
+  <div class="rec-link-box" *ngIf="portalUrl && (o.status === 'Published' || o.status === 'OnHold')">
+    <mat-icon>link</mat-icon>
+    <a [href]="portalUrl" target="_blank" rel="noopener" dir="ltr">{{ portalUrl }}</a>
+    <button mat-stroked-button (click)="copyLink()"><mat-icon>content_copy</mat-icon>{{ 'actions.copy' | translate }}</button>
+  </div>
+
+  <!-- pipeline counts -->
+  <mat-card class="cardWithShadow theme-card ess-card">
+    <mat-card-content>
+      <div class="rec-lines-head">
+        <div class="ess-card-title"><mat-icon>view_kanban</mat-icon>{{ 'recruitment.applications.title' | translate }} <span class="ess-chip">{{ totalApplications }}</span></div>
+        <a mat-flat-button color="primary" [routerLink]="['/recruitment/applications']" [queryParams]="{ opening: o.id }"><mat-icon>groups</mat-icon>{{ 'recruitment.openings.openPipeline' | translate }}</a>
+      </div>
+      <div class="rec-stage-strip">
+        <a class="rec-stage-pill" *ngFor="let s of stages" [class.zero]="!count(s)" [routerLink]="['/recruitment/applications']" [queryParams]="{ opening: o.id, stage: s }">
+          <span class="n">{{ count(s) }}</span><span class="l">{{ 'recruitment.stages.' + s | translate }}</span>
+        </a>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  <div class="rec-form-layout">
+    <div class="rec-form-main">
+      <mat-card class="cardWithShadow theme-card ess-card">
+        <mat-card-content>
+          <div class="ess-card-title"><mat-icon>article</mat-icon>{{ 'recruitment.openings.advert' | translate }}</div>
+          <dl class="rec-kv two">
+            <dt>{{ 'recruitment.common.vacancies' | translate }}</dt><dd>{{ o.hiredCount }}/{{ o.vacancies }}</dd>
+            <dt>{{ 'recruitment.common.recruiter' | translate }}</dt><dd>{{ o.recruiterName || ('recruitment.openings.unassigned' | translate) }}</dd>
+            <dt>{{ 'recruitment.common.hiringManager' | translate }}</dt><dd>{{ o.hiringManagerName || '—' }}</dd>
+            <dt>{{ 'recruitment.openings.publishDate' | translate }}</dt><dd>{{ (o.publishDate | localizedDate: 'dd/MM/yyyy') || '—' }}</dd>
+            <dt>{{ 'recruitment.openings.closeDate' | translate }}</dt><dd>{{ (o.closeDate | localizedDate: 'dd/MM/yyyy') || '—' }}</dd>
+            <dt>{{ 'recruitment.common.salary' | translate }}</dt><dd>{{ o.salaryFrom | number: '1.0-0' }} – {{ o.salaryTo | number: '1.0-0' }} <span class="ess-sub">{{ (o.showSalary ? 'recruitment.openings.salaryShown' : 'recruitment.openings.salaryHidden') | translate }}</span></dd>
+            <dt>{{ 'recruitment.openings.isPublic' | translate }}</dt><dd>{{ (o.isPublic ? 'shared.yes' : 'shared.no') | translate }}</dd>
+          </dl>
+          <div class="rec-text-block" *ngIf="o.description"><h5>{{ 'recruitment.openings.description' | translate }}</h5><p>{{ o.description }}</p></div>
+          <div class="rec-text-block" *ngIf="o.descriptionAr" dir="rtl"><h5>{{ 'recruitment.openings.descriptionAr' | translate }}</h5><p>{{ o.descriptionAr }}</p></div>
+          <div class="rec-text-block" *ngIf="o.requirements"><h5>{{ 'recruitment.openings.requirements' | translate }}</h5><p>{{ o.requirements }}</p></div>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="cardWithShadow theme-card ess-card">
+        <mat-card-content>
+          <div class="ess-card-title"><mat-icon>share</mat-icon>{{ 'recruitment.openings.channels' | translate }}</div>
+          <div class="rec-file" *ngFor="let c of o.channels">
+            <mat-icon class="rec-file-icon">campaign</mat-icon>
+            <div class="rec-file-body">
+              <span class="f-w-600">{{ 'recruitment.enums.channel.' + c.channel | translate }}</span>
+              <span class="ess-sub">
+                {{ c.postedAt | localizedDate: 'dd/MM/yyyy' }}<ng-container *ngIf="c.endedAt"> – {{ c.endedAt | localizedDate: 'dd/MM/yyyy' }}</ng-container>
+                <ng-container *ngIf="c.campaignCode"> · {{ 'recruitment.openings.campaign' | translate }}: {{ c.campaignCode }}</ng-container>
+              </span>
+              <a *ngIf="c.url" class="ess-sub" [href]="c.url" target="_blank" rel="noopener" dir="ltr">{{ c.url }}</a>
+              <span *ngIf="channelLink(c)" class="ess-sub" dir="ltr">{{ channelLink(c) }}</span>
+            </div>
+            <button mat-icon-button color="warn" *ngIf="o.canManage" (click)="removeChannel(c)" [matTooltip]="'actions.delete' | translate"><mat-icon>delete</mat-icon></button>
+          </div>
+          <div class="text-muted" *ngIf="!o.channels?.length">{{ 'recruitment.openings.noChannels' | translate }}</div>
+          <div class="rec-upload" *ngIf="o.canManage && o.canEdit">
+            <mat-form-field appearance="outline">
+              <mat-label>{{ 'recruitment.openings.channel' | translate }}</mat-label>
+              <mat-select [(value)]="newChannel.channel">
+                <mat-option *ngFor="let c of channels" [value]="c">{{ 'recruitment.enums.channel.' + c | translate }}</mat-option>
+              </mat-select>
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>{{ 'recruitment.openings.link' | translate }}</mat-label>
+              <input matInput [(ngModel)]="newChannel.url" maxlength="500" dir="ltr" placeholder="https://" />
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>{{ 'recruitment.openings.campaign' | translate }}</mat-label>
+              <input matInput [(ngModel)]="newChannel.campaignCode" maxlength="100" dir="ltr" />
+            </mat-form-field>
+            <button mat-stroked-button color="primary" (click)="addChannel()"><mat-icon>add</mat-icon>{{ 'actions.add' | translate }}</button>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    </div>
+    <div class="rec-form-side">
+      <mat-card class="cardWithShadow theme-card ess-card">
+        <mat-card-content>
+          <div class="ess-card-title"><mat-icon>history</mat-icon>{{ 'recruitment.common.history' | translate }}</div>
+          <app-rec-timeline [items]="o.history"></app-rec-timeline>
+        </mat-card-content>
+      </mat-card>
+    </div>
+  </div>
+</ng-container>

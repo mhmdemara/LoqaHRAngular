@@ -1,0 +1,118 @@
+<div class="row main-title-container">
+  <span class="main-title">
+    {{'shifts.addShift.mainTitle'|translate}}
+  </span>
+</div>
+
+
+<mat-card class="cardWithShadow theme-card" [formGroup]="form">
+
+  <mat-card-content>
+
+    <div class="row">
+      <mat-form-field appearance="outline" class="col-lg-6 col-md-6 col-sm-6 col-xs-12">
+        <mat-label>{{ 'shifts.addShift.name' | translate }}
+        </mat-label>
+        <input formControlName="name" matInput type="text" required />
+        <mat-error *ngIf="form.get('name').hasError('required') && form.get('name').touched">
+          {{'errorMsg.This field is required'|translate}}
+        </mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="col-lg-6 col-md-6 col-sm-6 col-xs-12">
+        <mat-label>{{ 'shifts.addShift.description' | translate }}</mat-label>
+        <input formControlName="description" matInput type="text" required />
+        <mat-error *ngIf="form.get('description').hasError('required') && form.get('description').touched">
+          {{'errorMsg.This field is required'|translate}}
+        </mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="col-lg-6 col-md-6 col-sm-6 col-xs-12">
+        <mat-label>{{'shifts.addShift.employee'|translate}}</mat-label>
+        <mat-select formControlName="employeeId" required>
+          <mat-option>
+            <ngx-mat-select-search [formControl]="formControl"
+              noEntriesFoundLabel="{{'shared.noDataAvailable'|translate}}"
+              placeholderLabel="{{'actions.search'|translate}}"
+              (ngModelChange)="filterEmployees($event)"></ngx-mat-select-search>
+          </mat-option>
+          <mat-option *ngFor="let item of filteredEmployees" [value]="item.id">
+            {{item.name }}
+          </mat-option>
+        </mat-select>
+        <mat-error *ngIf="form.get('employeeId').hasError('required') && form.get('employeeId').touched">
+          {{'errorMsg.This field is required'|translate}}
+        </mat-error>
+      </mat-form-field>
+
+      <div class="col-lg-6 col-md-6 col-sm-6 col-xs-12">
+        <span>{{ 'shifts.addShift.isNightShift' | translate}}</span>
+        <br>
+        <mat-slide-toggle formControlName="isNightShift" mat-slide-toggle labelPosition="before"
+          matTooltip="{{'shifts.addShift.isDayOff'|translate}}" (click)="$event.stopPropagation()">
+        </mat-slide-toggle>
+      </div>
+
+    </div>
+
+    <!-- <div class="row guide-container">
+      <span class="guide">
+        {{'shifts.addShift.lines'| translate }}
+      </span>
+    </div> -->
+
+  </mat-card-content>
+</mat-card>
+
+<mat-accordion>
+  <div class="panel-wrapper" *ngFor="let item of dayShifts; let i = index">
+    <mat-expansion-panel class="custom-panel">
+      <mat-expansion-panel-header>
+        <mat-panel-title>
+
+          <span>{{ item.dayName | translate}}</span>
+          <mat-slide-toggle [(ngModel)]="item.isOffDay" mat-slide-toggle labelPosition="before"
+            matTooltip="{{'shifts.addShift.isDayOff'|translate}}" (click)="$event.stopPropagation()">
+          </mat-slide-toggle>
+
+        </mat-panel-title>
+        <mat-panel-description>
+        </mat-panel-description>
+      </mat-expansion-panel-header>
+
+      <button mat-raised-button color="primary" (click)="addDayShiftLine(i)">
+        <mat-icon>add</mat-icon>
+        {{'shifts.addShift.addLine'| translate }}
+      </button>
+
+      <table>
+        <tr>
+          <th>{{'shifts.addShift.from' | translate}}</th>
+          <th>{{'shifts.addShift.to' | translate}}</th>
+          <th>{{'shifts.addShift.period' | translate}}</th>
+          <th>{{'shifts.addShift.actions' | translate}}</th>
+        </tr>
+        <tr *ngFor="let shift of item.shifts; let j=index">
+          <td>{{shift.from}}</td>
+          <td>{{shift.to}}</td>
+          <td>{{shift.hours}}:{{shift.minutes}}</td>
+          <td class="actions">
+            <button (click)="removeLine(i,j)" mat-mini-fab color="warn" matTooltip="{{'actions.delete'|translate}}">
+              <mat-icon>delete</mat-icon>
+            </button>
+            <button (click)="editLine(i,j,shift)" mat-mini-fab color="primary"
+              matTooltip="{{'actions.edit'|translate}}">
+              <mat-icon>edit</mat-icon>
+            </button>
+          </td>
+        </tr>
+      </table>
+    </mat-expansion-panel>
+  </div>
+</mat-accordion>
+
+<div class="actions-container">
+  <button mat-button (click)="back()">{{'actions.back'|translate}}</button>
+  <button mat-raised-button color="primary" (click)="submit()"
+    [disabled]="form.invalid">{{'actions.submit'|translate}}</button>
+</div>

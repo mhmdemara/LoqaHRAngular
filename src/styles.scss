@@ -1,0 +1,109 @@
+/* App-wide helpers. Brand values (colors, fonts) come from src/brand/brand.config.ts
+   as CSS variables (--brand-*); base html/body/font rules live in assets/scss/style.scss. */
+
+.add {
+  text-align: end;
+}
+
+.title-col {
+  margin-top: 0px;
+}
+
+.title {
+  font-size: 1.5rem;
+  color: var(--brand-primary);
+}
+
+.filter-header {
+  background-color: var(--brand-primary);
+  border-radius: 5px 5px 0px 0px;
+
+  * {
+    color: var(--brand-on-primary);
+  }
+}
+
+.main-title-container {
+  display: flex;
+  justify-content: space-around;
+}
+
+.main-title {
+  color: var(--brand-on-primary);
+  font-size: 2rem;
+  font-weight: bold;
+  text-align: center;
+  margin-bottom: 30px;
+  border: 1px solid var(--brand-primary);
+  padding: 20px;
+  background-color: var(--brand-primary);
+  border-radius: 10px 0px;
+  box-shadow: 10px 10px 4px 0px rgba(0, 0, 0, 0.1);
+}
+
+.actions-container {
+  display: flex;
+  justify-content: flex-end;
+}
+
+/////////////////////////////////////////////////////////////////////////
+/* Apply to all mat-table cells */
+td.mat-mdc-cell,
+.mat-mdc-header-cell {
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+  padding: 0 16px !important;
+}
+
+/* Apply different styling to header cells if needed */
+th.mat-mdc-header-cell,
+.mdc-data-table__header-cell {
+  overflow: visible !important; /* Don't truncate headers */
+  white-space: normal !important; /* Allow wrapping in headers */
+  text-overflow: clip !important;
+  padding: 0 16px !important;
+}
+
+/* Optional: Set fixed width for specific columns globally */
+.mat-column-id {
+  width: 80px !important;
+  min-width: 80px !important;
+  max-width: 80px !important;
+}
+
+.mat-column-name {
+  width: 100px !important;
+  min-width: 100px !important;
+  max-width: 100px !important;
+}
+
+/* Make all tables use fixed layout */
+.mat-mdc-table {
+  table-layout: fixed !important;
+}
+
+/* Enable tooltip on hover for truncated text */
+.mat-mdc-cell {
+  position: relative;
+}
+
+/* Optional: Add tooltip globally using CSS pseudo-element */
+.mat-mdc-cell:hover::after {
+  content: attr(data-full-text);
+  position: absolute;
+  background: var(--brand-ink);
+  color: var(--brand-surface);
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 12px;
+  z-index: 1000;
+  max-width: 300px;
+  word-wrap: break-word;
+  white-space: normal;
+  display: none;
+}
+
+.mat-mdc-cell:hover:has([matTooltip])::after {
+  display: block;
+}

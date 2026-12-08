@@ -1,0 +1,144 @@
+<a class="ess-back-link" routerLink="/recruitment/applications" [queryParams]="a ? { opening: a.jobOpeningId } : {}"><mat-icon>arrow_back</mat-icon>{{ 'recruitment.applications.back' | translate }}</a>
+<mat-progress-bar mode="indeterminate" *ngIf="loading"></mat-progress-bar>
+<ng-container *ngIf="a">
+  <div class="ess-page-header">
+    <div>
+      <h2 class="ess-page-title">{{ a.candidateName || a.candidateEmail }} <span class="rec-stage big" [attr.data-stage]="a.stage">{{ 'recruitment.stages.' + a.stage | translate }}</span></h2>
+      <div class="ess-page-subtitle">
+        <a [routerLink]="['/recruitment/openings', a.jobOpeningId]">{{ a.jobReference }} · {{ a.jobTitle }}</a>
+        · {{ a.applicationNumber }} · {{ 'recruitment.applications.appliedAt' | translate }} {{ a.appliedAt | localizedDate: 'dd/MM/yyyy' }}
+        · {{ 'recruitment.enums.source.' + a.source | translate }}
+      </div>
+    </div>
+    <div class="ess-page-actions" *ngIf="a.canManage && !a.isPanelOnly && !offerLive && a.allowedStages.length">
+      <button mat-stroked-button color="warn" *ngIf="can('Rejected')" (click)="move('Rejected')"><mat-icon>thumb_down</mat-icon>{{ 'recruitment.applications.reject' | translate }}</button>
+      <button mat-stroked-button *ngIf="can('OnHold')" (click)="move('OnHold')"><mat-icon>pause</mat-icon>{{ 'recruitment.stages.OnHold' | translate }}</button>
+      <button mat-flat-button color="primary" *ngIf="nextStage" (click)="move(nextStage!)">
+        <mat-icon>arrow_forward</mat-icon>{{ (a.stage === 'OnHold' ? 'recruitment.applications.resumeTo' : 'recruitment.applications.moveToNext') | translate: { stage: ('recruitment.stages.' + nextStage | translate) } }}</button>
+      <button mat-icon-button [matMenuTriggerFor]="stagesMenu" [attr.aria-label]="'recruitment.applications.moveToStage' | translate"><mat-icon>more_vert</mat-icon></button>
+      <mat-menu #stagesMenu="matMenu">
+        <div class="rec-menu-caption">{{ 'recruitment.applications.moveToStage' | translate }}</div>
+        <button mat-menu-item *ngFor="let s of forwardStages" (click)="move(s)"><mat-icon>arrow_forward</mat-icon>{{ 'recruitment.stages.' + s | translate }}</button>
+        <button mat-menu-item *ngFor="let s of backStages" (click)="move(s)"><mat-icon>undo</mat-icon>{{ 'recruitment.stages.' + s | translate }}</button>
+        <button mat-menu-item *ngIf="can('Withdrawn')" (click)="move('Withdrawn')"><mat-icon>logout</mat-icon>{{ 'recruitment.stages.Withdrawn' | translate }}</button>
+      </mat-menu>
+    </div>
+  </div>
+
+  <div class="ess-note" [ngClass]="a.stage === 'Rejected' || a.stage === 'Withdrawn' ? 'error' : 'warning'" *ngIf="a.lastStageReason && isReasonStage">
+    <mat-icon>info</mat-icon><div><strong>{{ 'recruitment.common.reason' | translate }}:</strong> {{ a.lastStageReason }}</div></div>
+  <div class="ess-note" *ngIf="!a.canManage && !a.isPanelOnly"><mat-icon>visibility</mat-icon>{{ 'recruitment.applications.readOnlyNote' | translate }}</div>
+  <div class="ess-note" *ngIf="offerLive && a.canManage && !a.isPanelOnly"><mat-icon>description</mat-icon>{{ 'recruitment.applications.offerLiveNote' | translate }}</div>
+  <div class="ess-note" *ngIf="a.isPanelOnly"><mat-icon>badge</mat-icon>{{ 'recruitment.applications.panelOnlyNote' | translate }}</div>
+
+  <div class="rec-summary-strip" *ngIf="!a.isPanelOnly">
+    <div class="rec-summary-item">
+      <span class="ess-sub">{{ 'recruitment.screening.score' | translate }}</span>
+      <b [ngClass]="a.screeningScore != null ? (a.screeningScore >= 70 ? 'text-success' : a.screeningScore >= 50 ? 'text-warning' : 'text-error') : ''">{{ a.screeningScore != null ? (a.screeningScore | number: '1.0-1') : '—' }}</b>
+    </div>
+    <div class="rec-summary-item">
+      <span class="ess-sub">{{ 'recruitment.selection.recommendation' | translate }}</span>
+      <app-status-badge *ngIf="a.recommendationStatus; else dash" [status]="a.recommendationStatus"></app-status-badge>
+    </div>
+    <div class="rec-summary-item">
+      <span class="ess-sub">{{ 'recruitment.offers.offer' | translate }}</span>
+      <a *ngIf="a.offerId; else dash" [routerLink]="['/recruitment/offers', a.offerId]"><app-status-badge [status]="a.offerStatus"></app-status-badge></a>
+    </div>
+    <a mat-stroked-button color="primary" class="m-l-auto" [routerLink]="['/recruitment/openings', a.jobOpeningId, 'selection']"><mat-icon>leaderboard</mat-icon>{{ 'recruitment.selection.board' | translate }}</a>
+  </div>
+  <ng-template #dash><b>—</b></ng-template>
+
+  <div class="rec-form-layout">
+    <div class="rec-form-main">
+      <mat-tab-group mat-stretch-tabs="false" animationDuration="0ms" [(selectedIndex)]="tab" (selectedIndexChange)="tabChanged()" class="rec-tabs">
+      <mat-tab [label]="'recruitment.applications.tabs.profile' | translate">
+      <mat-card class="cardWithShadow theme-card ess-card" *ngIf="a.coverLetter">
+        <mat-card-content>
+          <div class="ess-card-title"><mat-icon>mail</mat-icon>{{ 'recruitment.applications.coverLetter' | translate }}</div>
+          <p class="rec-pre">{{ a.coverLetter }}</p>
+        </mat-card-content>
+      </mat-card>
+      <mat-card class="cardWithShadow theme-card ess-card">
+        <mat-card-content>
+          <div class="rec-lines-head">
+            <div class="ess-card-title"><mat-icon>person</mat-icon>{{ 'recruitment.candidates.profile' | translate }}</div>
+            <a mat-button color="primary" *ngIf="access?.isTeam" [routerLink]="['/recruitment/candidates', a.candidateId]">{{ 'recruitment.applications.openCandidate' | translate }}</a>
+          </div>
+          <dl class="rec-kv two">
+            <dt>{{ 'recruitment.applications.expectedSalary' | translate }}</dt><dd>{{ (a.expectedSalary | number: '1.0-0') || '—' }}</dd>
+            <ng-container *ngIf="a.referredByName"><dt>{{ 'recruitment.candidates.referredBy' | translate }}</dt><dd>{{ a.referredByName }}</dd></ng-container>
+            <ng-container *ngIf="a.campaignCode"><dt>{{ 'recruitment.openings.campaign' | translate }}</dt><dd>{{ a.campaignCode }}</dd></ng-container>
+          </dl>
+          <app-rec-candidate-view [c]="a.candidate" [canEdit]="a.canManage && !a.isPanelOnly" (changed)="load()"></app-rec-candidate-view>
+        </mat-card-content>
+      </mat-card>
+      </mat-tab>
+      <mat-tab *ngIf="!a.isPanelOnly" [label]="'recruitment.applications.tabs.screening' | translate">
+        <ng-template matTabContent>
+          <mat-card class="cardWithShadow theme-card ess-card"><mat-card-content>
+            <app-rec-screening-panel [applicationId]="a.id" (changed)="load()"></app-rec-screening-panel>
+          </mat-card-content></mat-card>
+        </ng-template>
+      </mat-tab>
+      <mat-tab [label]="'recruitment.applications.tabs.interviews' | translate">
+        <ng-template matTabContent>
+          <mat-card class="cardWithShadow theme-card ess-card"><mat-card-content>
+            <app-rec-interviews-panel [applicationId]="a.id" [canManage]="a.canManage && !a.isPanelOnly" [isHr]="!!access?.isHrAdmin" (changed)="load()"></app-rec-interviews-panel>
+          </mat-card-content></mat-card>
+        </ng-template>
+      </mat-tab>
+      <mat-tab *ngIf="!a.isPanelOnly" [label]="'recruitment.applications.tabs.assessments' | translate">
+        <ng-template matTabContent>
+          <mat-card class="cardWithShadow theme-card ess-card"><mat-card-content>
+            <app-rec-assessments-panel [applicationId]="a.id" [canManage]="a.canManage" (changed)="load()"></app-rec-assessments-panel>
+          </mat-card-content></mat-card>
+        </ng-template>
+      </mat-tab>
+      <mat-tab *ngIf="hiringStage" [label]="'recruitment.applications.tabs.preEmployment' | translate">
+        <ng-template matTabContent>
+          <mat-card class="cardWithShadow theme-card ess-card"><mat-card-content>
+            <app-rec-pre-employment-panel [applicationId]="a.id" [canStart]="a.canManage && a.stage === 'OfferAccepted'" (changed)="load()"></app-rec-pre-employment-panel>
+          </mat-card-content></mat-card>
+        </ng-template>
+      </mat-tab>
+      <mat-tab *ngIf="hiringStage" [label]="'recruitment.applications.tabs.hiring' | translate">
+        <ng-template matTabContent>
+          <mat-card class="cardWithShadow theme-card ess-card"><mat-card-content>
+            <app-rec-hiring-panel [applicationId]="a.id" (changed)="load()"></app-rec-hiring-panel>
+          </mat-card-content></mat-card>
+        </ng-template>
+      </mat-tab>
+      </mat-tab-group>
+    </div>
+    <div class="rec-form-side" *ngIf="!a.isPanelOnly">
+      <mat-card class="cardWithShadow theme-card ess-card">
+        <mat-card-content>
+          <div class="ess-card-title"><mat-icon>sticky_note_2</mat-icon>{{ 'recruitment.applications.notes' | translate }}</div>
+          <div class="ess-note m-b-12"><mat-icon>lock</mat-icon>{{ 'recruitment.applications.notesPrivate' | translate }}</div>
+          <mat-form-field appearance="outline" class="w-100">
+            <mat-label>{{ 'recruitment.applications.note' | translate }}</mat-label>
+            <textarea matInput rows="3" maxlength="3000" [(ngModel)]="note"></textarea>
+          </mat-form-field>
+          <div class="rec-note-actions">
+            <mat-button-toggle-group *ngIf="access?.isTeam" [(value)]="noteVisibility">
+              <mat-button-toggle value="RecruitmentTeam">{{ 'recruitment.enums.visibility.RecruitmentTeam' | translate }}</mat-button-toggle>
+              <mat-button-toggle value="HiringTeam">{{ 'recruitment.enums.visibility.HiringTeam' | translate }}</mat-button-toggle>
+            </mat-button-toggle-group>
+            <button mat-flat-button color="primary" [disabled]="!note.trim()" (click)="addNote()">{{ 'actions.add' | translate }}</button>
+          </div>
+          <div class="rec-note" *ngFor="let n of a.notes">
+            <div class="rec-tl-meta"><strong>{{ n.byName }}</strong> · {{ n.at | localizedDate: 'dd/MM/yyyy HH:mm' }}
+              <span class="ess-chip">{{ 'recruitment.enums.visibility.' + n.visibility | translate }}</span></div>
+            <p class="rec-pre">{{ n.text }}</p>
+          </div>
+        </mat-card-content>
+      </mat-card>
+      <mat-card class="cardWithShadow theme-card ess-card">
+        <mat-card-content>
+          <div class="ess-card-title"><mat-icon>history</mat-icon>{{ 'recruitment.common.history' | translate }}</div>
+          <app-rec-timeline [items]="a.history" kind="stage"></app-rec-timeline>
+        </mat-card-content>
+      </mat-card>
+    </div>
+  </div>
+</ng-container>

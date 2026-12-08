@@ -1,0 +1,71 @@
+<div class="cb">
+  <div class="cb-head">
+    <strong>Step condition</strong>
+    <span class="cb-muted" *ngIf="!rows.length && !text">Always applies</span>
+    <span class="cb-spacer"></span>
+    <button type="button" class="cb-link" (click)="toggleAdvanced()">{{ advanced ? 'Simple editor' : 'Advanced' }}</button>
+    <button type="button" class="cb-link danger" *ngIf="rows.length || text" (click)="clear()">Clear</button>
+  </div>
+
+  <!-- simple -->
+  <ng-container *ngIf="!advanced">
+    <div class="cb-row" *ngFor="let r of rows; let i = index">
+      <select class="cb-in join" *ngIf="i > 0" [(ngModel)]="r.join" (ngModelChange)="changed()">
+        <option value="and">AND</option><option value="or">OR</option>
+      </select>
+      <span class="cb-if" *ngIf="i === 0">IF</span>
+
+      <select class="cb-in field" [(ngModel)]="r.field" (ngModelChange)="onFieldChange(r)">
+        <option *ngFor="let f of fields" [value]="f.name">{{ f.name }}</option>
+      </select>
+
+      <select class="cb-in op" [(ngModel)]="r.op" (ngModelChange)="changed()">
+        <option *ngFor="let o of opsFor(r)" [value]="o.op">{{ o.label }}</option>
+      </select>
+
+      <ng-container [ngSwitch]="fieldOf(r.field)?.type">
+        <select *ngSwitchCase="'bool'" class="cb-in val" [(ngModel)]="r.value" (ngModelChange)="changed()">
+          <option value="true">true</option><option value="false">false</option>
+        </select>
+        <ng-container *ngSwitchCase="'enum'">
+          <select *ngIf="!isList(r)" class="cb-in val" [(ngModel)]="r.value" (ngModelChange)="changed()">
+            <option *ngFor="let o of fieldOf(r.field)?.options" [value]="o">{{ o }}</option>
+          </select>
+          <input *ngIf="isList(r)" class="cb-in val" [(ngModel)]="r.value" (ngModelChange)="changed()" placeholder="values, comma separated" />
+        </ng-container>
+        <input *ngSwitchCase="'date'" type="date" class="cb-in val" [(ngModel)]="r.value" (ngModelChange)="changed()" />
+        <input *ngSwitchCase="'number'" class="cb-in val" [attr.inputmode]="isList(r) ? null : 'decimal'" [(ngModel)]="r.value" (ngModelChange)="changed()" [placeholder]="isList(r) ? '1, 2, 3' : 'number'" />
+        <input *ngSwitchDefault class="cb-in val" [(ngModel)]="r.value" (ngModelChange)="changed()" [placeholder]="isList(r) ? 'a, b, c' : 'text'" />
+      </ng-container>
+
+      <button type="button" class="cb-x" (click)="removeRow(i)" title="Remove">✕</button>
+    </div>
+    <button type="button" class="cb-btn" (click)="addRow()" [disabled]="!fields.length">+ Add rule</button>
+  </ng-container>
+
+  <!-- advanced -->
+  <ng-container *ngIf="advanced">
+    <textarea class="cb-in cb-text" rows="3" [(ngModel)]="text" (ngModelChange)="onTextChange()"
+              placeholder="e.g. TotalDays > 5 and (LeaveTypeId in (1, 2) or Requester.DepartmentCode == 'SALES')"></textarea>
+    <div class="cb-fields">
+      <span class="cb-muted">Fields:</span>
+      <button type="button" class="cb-chip" *ngFor="let f of fields" (click)="insertField(f.name)" [title]="f.type">{{ f.name }}</button>
+    </div>
+    <div class="cb-muted small">Operators: == != &gt; &gt;= &lt; &lt;= and or not in contains startsWith + - * / ( ) · Today · dates as '2026-12-31'</div>
+  </ng-container>
+
+  <div class="cb-preview" *ngIf="!advanced && text"><code>{{ text }}</code></div>
+
+  <div class="cb-validate">
+    <input *ngIf="allowTest" class="cb-in test" type="number" min="1" [(ngModel)]="testId" placeholder="Test on request #" />
+    <button type="button" class="cb-btn" [disabled]="validating || !text" (click)="validate()">{{ validating ? 'Checking…' : (testId ? 'Validate & test' : 'Validate') }}</button>
+    <span class="ok" *ngIf="result?.isValid && result?.testResult == null">✓ Valid</span>
+    <span class="ok" *ngIf="result?.isValid && result?.testResult === true">✓ Step APPLIES to request #{{ testId }}</span>
+    <span class="warn" *ngIf="result?.isValid && result?.testResult === false">Step is SKIPPED for request #{{ testId }}</span>
+    <span class="bad" *ngIf="result && !result.isValid">✕ {{ result.error }}</span>
+    <span class="bad" *ngIf="error">{{ error.message }}</span>
+  </div>
+  <div class="cb-values" *ngIf="testValues().length">
+    <span *ngFor="let v of testValues()"><b>{{ v.key }}</b> = {{ v.value ?? 'null' }}</span>
+  </div>
+</div>

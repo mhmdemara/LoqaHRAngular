@@ -1,0 +1,144 @@
+@if (!editing) {
+  <div class="ess-page-header">
+    <div>
+      <h2 class="ess-page-title">{{ 'blog.admin.title' | translate }}</h2>
+      <div class="ess-page-subtitle">{{ 'blog.admin.subtitle' | translate }}</div>
+    </div>
+    <div class="d-flex" style="gap: 8px">
+      <a mat-stroked-button color="primary" routerLink="/page" target="_blank">
+        <mat-icon>open_in_new</mat-icon> {{ 'blog.admin.viewBlog' | translate }}
+      </a>
+      <button mat-flat-button color="primary" (click)="create()">
+        <mat-icon>add</mat-icon> {{ 'blog.admin.new' | translate }}
+      </button>
+    </div>
+  </div>
+
+  @if (loading) { <mat-progress-bar mode="indeterminate"></mat-progress-bar> }
+
+  <mat-card class="cardWithShadow theme-card ess-card">
+    <mat-card-content>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic" class="search">
+        <mat-icon matPrefix>search</mat-icon>
+        <input matInput [value]="search" (input)="search = $any($event.target).value" [placeholder]="'blog.admin.search' | translate" />
+      </mat-form-field>
+
+      @if (filtered.length) {
+        <ul class="posts">
+          @for (p of filtered; track key(p)) {
+            <li>
+              @if (imageUrl(p.imageURL); as img) {
+                <img [src]="img" alt="" />
+              } @else {
+                <span class="thumb-blank"><mat-icon>article</mat-icon></span>
+              }
+              <div class="info">
+                <b>{{ p.title }}</b>
+                <small dir="ltr">/page/{{ p.slug }}</small>
+              </div>
+              <span class="ess-chip" [class.on]="isPublished(p)">
+                {{ (isPublished(p) ? 'blog.admin.published' : 'blog.admin.hidden') | translate }}
+              </span>
+              @if (p.createdAt) { <span class="date">{{ p.createdAt | date: 'mediumDate' : undefined : lang }}</span> }
+              <div class="actions">
+                <a mat-icon-button [routerLink]="['/page', p.slug]" target="_blank" [attr.aria-label]="'blog.admin.view' | translate"><mat-icon>visibility</mat-icon></a>
+                <button mat-icon-button (click)="edit(p)" [attr.aria-label]="'actions.edit' | translate"><mat-icon>edit</mat-icon></button>
+                <button mat-icon-button color="warn" (click)="remove(p)" [attr.aria-label]="'actions.delete' | translate"><mat-icon>delete_outline</mat-icon></button>
+              </div>
+            </li>
+          }
+        </ul>
+      } @else if (!loading) {
+        <div class="ess-empty">
+          <mat-icon>article</mat-icon>
+          <p>{{ (search ? 'blog.admin.noResults' : 'blog.admin.empty') | translate }}</p>
+          @if (!search) { <button mat-flat-button color="primary" (click)="create()">{{ 'blog.admin.new' | translate }}</button> }
+        </div>
+      }
+    </mat-card-content>
+  </mat-card>
+} @else {
+  <div class="ess-page-header">
+    <div>
+      <button type="button" class="ess-back-link" (click)="cancel()">{{ 'blog.admin.back' | translate }}</button>
+      <h2 class="ess-page-title">{{ (editing.id != null ? 'blog.admin.edit' : 'blog.admin.new') | translate }}</h2>
+    </div>
+    <div class="d-flex" style="gap: 8px">
+      <button mat-stroked-button (click)="cancel()">{{ 'actions.cancel' | translate }}</button>
+      <button mat-flat-button color="primary" (click)="save()" [disabled]="saving">
+        <mat-icon>save</mat-icon> {{ (saving ? 'blog.admin.saving' : 'blog.admin.save') | translate }}
+      </button>
+    </div>
+  </div>
+
+  <form [formGroup]="form" (ngSubmit)="save()" class="editor">
+    <mat-card class="cardWithShadow theme-card ess-card main">
+      <mat-card-content>
+        <mat-form-field appearance="outline" class="w-100">
+          <mat-label>{{ 'blog.admin.f.title' | translate }}</mat-label>
+          <input matInput formControlName="title" />
+          @if (invalid('title')) { <mat-error>{{ 'blog.admin.required' | translate }}</mat-error> }
+        </mat-form-field>
+
+        <mat-tab-group [(selectedIndex)]="editorTab" animationDuration="0ms">
+          <mat-tab [label]="'blog.admin.write' | translate">
+            <div class="toolbar" role="toolbar" [attr.aria-label]="'blog.admin.format' | translate">
+              <button type="button" (click)="wrap('h2')">H2</button>
+              <button type="button" (click)="wrap('h3')">H3</button>
+              <button type="button" (click)="wrap('p')">¶</button>
+              <button type="button" (click)="wrap('strong')"><b>B</b></button>
+              <button type="button" (click)="wrap('em')"><i>I</i></button>
+              <button type="button" (click)="wrap('ul')"><mat-icon>format_list_bulleted</mat-icon></button>
+              <button type="button" (click)="wrap('blockquote')"><mat-icon>format_quote</mat-icon></button>
+              <button type="button" (click)="wrap('a')"><mat-icon>link</mat-icon></button>
+            </div>
+            <textarea #contentBox formControlName="content" class="content-box" dir="ltr"
+              [class.bad]="invalid('content')" [placeholder]="'blog.admin.contentHint' | translate"></textarea>
+            @if (invalid('content')) { <small class="err">{{ 'blog.admin.required' | translate }}</small> }
+          </mat-tab>
+          <mat-tab [label]="'blog.admin.preview' | translate">
+            <div class="preview" [innerHTML]="form.controls.content.value"></div>
+          </mat-tab>
+        </mat-tab-group>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card class="cardWithShadow theme-card ess-card side">
+      <mat-card-content>
+        <mat-form-field appearance="outline" class="w-100">
+          <mat-label>{{ 'blog.admin.f.slug' | translate }}</mat-label>
+          <input matInput formControlName="slug" dir="ltr" (input)="onSlugInput()" />
+          <mat-hint dir="ltr">/page/{{ form.controls.slug.value }}</mat-hint>
+          @if (invalid('slug')) { <mat-error>{{ 'blog.admin.slugError' | translate }}</mat-error> }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="w-100">
+          <mat-label>{{ 'blog.admin.f.image' | translate }}</mat-label>
+          <input matInput formControlName="imageURL" dir="ltr" placeholder="https://..." />
+        </mat-form-field>
+        @if (imageUrl(form.controls.imageURL.value || ''); as img) {
+          <img class="cover-preview" [src]="img" alt="" />
+        }
+
+        <h4 class="seo-title">{{ 'blog.admin.seo' | translate }}</h4>
+        <mat-form-field appearance="outline" class="w-100">
+          <mat-label>{{ 'blog.admin.f.metaTitle' | translate }}</mat-label>
+          <input matInput formControlName="metaTitle" maxlength="70" />
+          <mat-hint align="end">{{ form.controls.metaTitle.value?.length || 0 }}/70</mat-hint>
+        </mat-form-field>
+        <mat-form-field appearance="outline" class="w-100">
+          <mat-label>{{ 'blog.admin.f.metaDescription' | translate }}</mat-label>
+          <textarea matInput formControlName="metaDescription" rows="3" maxlength="170"></textarea>
+          <mat-hint align="end">{{ form.controls.metaDescription.value?.length || 0 }}/170</mat-hint>
+        </mat-form-field>
+
+        <!-- how the post appears in Google results -->
+        <div class="serp">
+          <span class="serp__url" dir="ltr">loqahr.com › page › {{ form.controls.slug.value }}</span>
+          <span class="serp__title">{{ form.controls.metaTitle.value || form.controls.title.value || ('blog.admin.f.title' | translate) }}</span>
+          <span class="serp__desc">{{ form.controls.metaDescription.value || ('blog.admin.metaHint' | translate) }}</span>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </form>
+}

@@ -1,0 +1,114 @@
+<app-page-header></app-page-header>
+
+<mat-card class="cardWithShadow theme-card ess-filter-card" [formGroup]="form">
+  <!-- <mat-card-header class="filter-header">
+    <div class="col-6 title-col">
+      <mat-card-title class="m-b-0 title">{{'actions.filters'|translate}}</mat-card-title>
+    </div>
+  </mat-card-header> 
+  <mat-divider></mat-divider> -->
+  <mat-card-content>
+    <div>
+      <mat-form-field appearance="outline" class="col-6">
+        <mat-label>{{ 'shared.searchKey' | translate }}
+        </mat-label>
+        <input formControlName="searchProperty" matInput type="text" />
+      </mat-form-field>
+      <mat-form-field appearance="outline" class="col-6">
+        <mat-label>{{ 'shared.asOfDate' | translate }}
+        </mat-label>
+        <input formControlName="asOfDate" matInput type="date" />
+      </mat-form-field>
+    </div>
+    <div class="ess-filter-actions">
+      <button mat-flat-button color="primary" (click)="GetAll()">
+        <mat-icon>search</mat-icon>
+        {{'actions.search'|translate}}
+      </button>
+    </div>
+  </mat-card-content>
+</mat-card>
+<mat-card class="cardWithShadow theme-card">
+  <mat-card-header>
+    <div class="col-6 title-col">
+      <!-- <mat-card-title class="m-b-0 title">{{'leaveRequest.title'|translate}}</mat-card-title> -->
+      <app-table-tools (excel)="exportExcel()"></app-table-tools>
+    </div>
+  </mat-card-header>
+
+
+  <mat-divider></mat-divider>
+  <mat-card-content>
+
+    <div class="table-responsive">
+      <table id="data-table" mat-table [dataSource]="dataSource" *ngIf="dataSource?.length; else noDataTemplate" matSort
+        (matSortChange)="announceSortChange($event)">
+        <!-- NO. Column -->
+        <ng-container matColumnDef="NO.">
+          <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-14 p-l-0">
+            {{'leaveRequest.NO.'|translate}}
+          </th>
+          <td mat-cell *matCellDef="let element; let i = index" class="p-l-0">
+            <div class="d-flex align-items-center">
+              {{ element.id }}
+            </div>
+          </td>
+        </ng-container>
+
+        <!-- courseName Column -->
+        <ng-container matColumnDef="workerCodeID">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-14">
+            {{'travelRequest.workerCodeID'|translate}}
+          </th>
+          <td mat-cell *matCellDef="let element" class="mat-body-1">
+            {{ element.workerCodeID }}
+          </td>
+        </ng-container>
+        <!-- courseName Column -->
+        <ng-container matColumnDef="workerName">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-14">
+            {{'travelRequest.workerName'|translate}}
+          </th>
+          <td mat-cell *matCellDef="let element" class="mat-body-1">
+            {{ element.workerName }}
+          </td>
+        </ng-container>
+
+        <!-- leaveType Column -->
+        <ng-container matColumnDef="joinDate">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-14">
+            {{'leaveRequest.joinDate'|translate}}
+          </th>
+          <td mat-cell *matCellDef="let element" class="mat-body-1">
+            {{ element.joinDate }}
+          </td>
+        </ng-container>
+        <!-- leaveType Column -->
+        <ng-container matColumnDef="leaveBalance">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-14">
+            {{'leaveRequest.leaveBalance'|translate}}
+          </th>
+          <td mat-cell *matCellDef="let element" class="mat-body-1">
+            {{ element.leaveBalance }}
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+      </table>
+      <mat-paginator (page)="handlePaginator($event)" [length]="totalCount" showFirstLastButtons
+        [pageSize]="MatPaginatorSize?.pageSize" [pageSizeOptions]="MatPaginatorSize?.pageSizeOptions"
+        aria-label="Select page">
+      </mat-paginator>
+
+      <!-- No Data Template -->
+      <ng-template #noDataTemplate>
+        <div class="ess-empty">
+          <mat-icon>inbox</mat-icon>
+          <p>{{ 'shared.noDataAvailable' | translate }}</p>
+        </div>
+      </ng-template>
+
+    </div>
+  </mat-card-content>
+</mat-card>

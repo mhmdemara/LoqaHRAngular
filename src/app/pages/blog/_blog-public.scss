@@ -1,0 +1,156 @@
+// shared look of the public blog pages (same tokens as the landing page)
+$teal: var(--brand-primary);
+$teal-dark: var(--brand-primary-dark);
+$ink: var(--brand-ink);
+$mint: var(--brand-secondary);
+$mint-soft: var(--brand-secondary-lighter);
+$wash: var(--brand-surface-soft);
+$gold: var(--brand-accent);
+$muted: var(--brand-text-muted);
+$line: var(--brand-border);
+
+:host {
+  display: block;
+}
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+h1, h2, h3, p, ul {
+  margin: 0;
+  padding: 0;
+}
+a {
+  color: inherit;
+}
+:focus-visible {
+  outline: 3px solid $gold;
+  outline-offset: 2px;
+}
+
+.bp {
+  min-height: 100vh;
+  background: #fff;
+  color: $ink;
+  font-family: var(--brand-font-ar);
+  font-size: 17px;
+  line-height: 1.7;
+  &.ltr {
+    font-family: var(--brand-font-en);
+    font-size: 16px;
+  }
+}
+.wrap {
+  width: 100%;
+  max-width: 1120px;
+  margin-inline: auto;
+  padding-inline: clamp(20px, 5vw, 48px);
+}
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid $line;
+  &__in {
+    height: 72px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  &__logo img {
+    display: block;
+    height: 44px;
+    width: auto;
+  }
+  &__nav {
+    margin-inline-start: auto;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+}
+.link {
+  display: inline-flex;
+  align-items: center;
+  height: 40px;
+  padding: 0 14px;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 600;
+  color: $muted;
+  text-decoration: none;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  font-family: inherit;
+  &:hover {
+    color: $teal;
+    background: $wash;
+  }
+}
+.cta {
+  display: inline-flex;
+  align-items: center;
+  height: 44px;
+  padding: 0 20px;
+  border-radius: 999px;
+  background: $teal;
+  color: #fff;
+  font-weight: 600;
+  font-size: 15px;
+  text-decoration: none;
+  &:hover {
+    background: $teal-dark;
+  }
+}
+.state {
+  padding: 80px 0;
+  text-align: center;
+  color: $muted;
+  p + .cta,
+  p + .link {
+    margin-top: 18px;
+  }
+}
+.skeleton {
+  background: linear-gradient(90deg, $wash 0, var(--brand-border-soft) 50%, $wash 100%);
+  background-size: 200% 100%;
+  animation: bp-shimmer 1.2s linear infinite;
+  border-radius: 16px;
+}
+@keyframes bp-shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+.foot {
+  margin-top: 80px;
+  background: $ink;
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 14px;
+  padding-block: 28px;
+  .wrap {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  img {
+    height: 40px;
+    display: block;
+  }
+}
+@media (max-width: 640px) {
+  .hide-sm {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    animation: none;
+  }
+}

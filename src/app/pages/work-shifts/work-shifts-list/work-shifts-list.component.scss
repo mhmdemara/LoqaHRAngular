@@ -1,0 +1,62 @@
+$primary-Color: var(--brand-primary);
+
+.title-col {
+  margin-top: 0px;
+}
+
+.title {
+  font-size: 2rem;
+  color: $primary-Color;
+}
+
+.actions {
+  width: 100%;
+  display: flex;
+  flex-direction: row;
+  justify-content: space-around;
+}
+
+.icon-verified {
+  color: var(--brand-success);
+}
+
+.icon-canceled {
+  background-color: var(--brand-danger);
+}
+
+.img-action {
+  width: 40px;
+  height: 40px;
+  border-radius: 10%;
+  cursor: pointer;
+}
+
+.filter-header {
+  background-color: $primary-Color;
+  border-radius: 5px 5px 0px 0px;
+
+  * {
+    color: white;
+  }
+}
+
+.actions-img {
+  width: 30px;
+  height: 30px;
+}
+
+.add-container {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.add {
+  text-align: end;
+  width: 60px;
+  height: 60px;
+  cursor: pointer;
+  border: 1px solid #f4efefb8;
+  background-color: #f4efefb8;
+  border-radius: 15%;
+  //box-shadow: 5px 5px 4px 0px rgba(0, 0, 0, 0.1);
+}

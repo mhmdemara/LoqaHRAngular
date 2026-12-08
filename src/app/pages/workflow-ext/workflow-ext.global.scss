@@ -1,0 +1,117 @@
+// Global styles of the workflow extension screens (delegation, conditions) (scoped under .wf-page). No UI library required.
+// Add once to src/styles.scss:   @import 'app/workflow-ext/workflow-ext.global';
+// Override the variables below to match the ESS theme.
+.wf-page {
+  --wf-primary: var(--app-primary, var(--brand-primary));
+  --wf-primary-soft: color-mix(in srgb, var(--wf-primary) 12%, transparent);
+  --wf-border: var(--brand-border-soft);
+  --wf-muted: var(--brand-text-muted);
+  --wf-bg: #ffffff;
+  --wf-bg-soft: var(--brand-surface-soft);
+  --wf-success: var(--brand-success-dark);
+  --wf-warning: var(--brand-warning-dark);
+  --wf-danger: var(--brand-danger-dark);
+  --wf-radius: 10px;
+
+  display: block;
+  color: var(--brand-text);
+  font-size: 14px;
+  padding: 16px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+.wf-header { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+.wf-header h2 { margin: 0; font-size: 20px; }
+.wf-sub { color: var(--wf-muted); font-size: 13px; margin-top: 2px; }
+
+.wf-card {
+  background: var(--wf-bg);
+  border: 1px solid var(--wf-border);
+  border-radius: var(--wf-radius);
+  padding: 16px;
+  margin-bottom: 16px;
+}
+.wf-card h3 { margin: 0 0 12px; font-size: 16px; }
+
+.wf-grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+.wf-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.wf-spacer { flex: 1; }
+
+.wf-field { display: flex; flex-direction: column; gap: 4px; }
+.wf-field label { font-size: 12px; color: var(--wf-muted); font-weight: 600; }
+.wf-field input, .wf-field select, .wf-field textarea, .wf-input {
+  border: 1px solid var(--wf-border);
+  border-radius: 8px;
+  padding: 8px 10px;
+  font: inherit;
+  background: #fff;
+  min-width: 0;
+}
+.wf-field textarea { min-height: 70px; resize: vertical; }
+.wf-check { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+
+.wf-btn {
+  border: 1px solid var(--wf-border);
+  background: #fff;
+  border-radius: 8px;
+  padding: 7px 14px;
+  font: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.wf-btn:hover:not(:disabled) { background: var(--wf-bg-soft); }
+.wf-btn:disabled { opacity: .5; cursor: not-allowed; }
+.wf-btn.primary { background: var(--wf-primary); border-color: var(--wf-primary); color: #fff; }
+.wf-btn.primary:hover:not(:disabled) { filter: brightness(1.1); background: var(--wf-primary); }
+.wf-btn.danger { color: var(--wf-danger); border-color: color-mix(in srgb, var(--wf-danger) 40%, white); }
+.wf-btn.small { padding: 4px 10px; font-size: 12px; }
+.wf-link { background: none; border: 0; color: var(--wf-primary); cursor: pointer; padding: 0; font: inherit; }
+
+.wf-table-wrap { overflow-x: auto; }
+.wf-table { width: 100%; border-collapse: collapse; }
+.wf-table th, .wf-table td { text-align: start; padding: 9px 10px; border-bottom: 1px solid var(--wf-border); vertical-align: top; }
+.wf-table th { font-size: 12px; color: var(--wf-muted); font-weight: 600; background: var(--wf-bg-soft); }
+.wf-table tr.sub td { background: var(--wf-bg-soft); }
+.wf-num { text-align: end !important; font-variant-numeric: tabular-nums; }
+
+.wf-badge {
+  display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600;
+  background: var(--wf-bg-soft); color: var(--wf-muted); border: 1px solid var(--wf-border);
+}
+.wf-badge.Active, .wf-badge.InProgress, .wf-badge.Draft-assignment { background: var(--brand-primary-lighter); color: var(--brand-primary-dark); border-color: var(--brand-secondary-light); }
+.wf-badge.Published, .wf-badge.Completed, .wf-badge.Submitted { background: var(--brand-success-lighter); color: var(--wf-success); border-color: var(--brand-success-light); }
+.wf-badge.Closed { background: var(--brand-warning-lighter); color: var(--wf-warning); border-color: var(--brand-warning-light); }
+.wf-badge.Cancelled { background: var(--brand-danger-lighter); color: var(--wf-danger); border-color: var(--brand-danger-light); }
+
+.wf-alert { border-radius: 8px; padding: 10px 12px; margin-bottom: 12px; font-size: 13px; }
+.wf-alert.error { background: var(--brand-danger-lighter); color: var(--wf-danger); border: 1px solid var(--brand-danger-light); }
+.wf-alert.success { background: var(--brand-success-lighter); color: var(--wf-success); border: 1px solid var(--brand-success-light); }
+.wf-alert.warn { background: var(--brand-warning-lighter); color: var(--wf-warning); border: 1px solid var(--brand-warning-light); }
+.wf-alert ul { margin: 6px 0 0; padding-inline-start: 18px; }
+
+.wf-stat { background: var(--wf-bg-soft); border-radius: 8px; padding: 12px; }
+.wf-stat .v { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.wf-stat .l { font-size: 12px; color: var(--wf-muted); }
+
+.wf-bar { height: 8px; background: var(--wf-bg-soft); border-radius: 999px; overflow: hidden; min-width: 80px; }
+.wf-bar > span { display: block; height: 100%; background: var(--wf-primary); border-radius: 999px; }
+
+.wf-empty { text-align: center; color: var(--wf-muted); padding: 28px 8px; }
+.wf-muted { color: var(--wf-muted); }
+.wf-chip {
+  display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; margin: 2px;
+  border-radius: 999px; background: var(--wf-primary-soft); color: var(--wf-primary); font-size: 12px;
+}
+
+@media (max-width: 640px) {
+  .wf-page { padding: 12px; }
+  .wf-hide-sm { display: none; }
+}
+
+// delegation states
+.wf-badge.Scheduled { background: var(--brand-info-lighter); color: var(--brand-info-dark); border-color: var(--brand-info-light); }
+.wf-badge.Expired { background: var(--brand-surface-soft); color: var(--brand-text-muted); border-color: var(--brand-border-soft); }
+.wf-badge.Revoked { background: var(--brand-danger-lighter); color: var(--wf-danger); border-color: var(--brand-danger-light); }
+.wf-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--wf-border); margin-bottom: 12px; }
+.wf-tabs button { background: none; border: 0; padding: 8px 14px; cursor: pointer; font: inherit; color: var(--wf-muted); border-bottom: 2px solid transparent; }
+.wf-tabs button.on { color: var(--wf-primary); border-bottom-color: var(--wf-primary); font-weight: 600; }

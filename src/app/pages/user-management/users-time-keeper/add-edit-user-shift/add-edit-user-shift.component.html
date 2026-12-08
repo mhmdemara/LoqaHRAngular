@@ -1,0 +1,58 @@
+<form [formGroup]="form" style="min-width:1000px;" [dir]="(directionService.dir$ | async)">
+  <div fxLayout="row" fxLayoutAlign="end center" mat-dialog-title>
+    <button class="text-secondary" mat-dialog-close mat-icon-button type="button">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+
+  <mat-divider class="-mx-6 text-border"></mat-divider>
+
+  <mat-dialog-content fxLayout="column">
+    <div class="flex row">
+
+      <mat-form-field appearance="outline" class="col-lg-6 col-md-6 col-sm-6 col-xs-12">
+        <mat-label>{{'timeKeeper.addUserShift.schedule'|translate}}</mat-label>
+        <mat-select formControlName="scheduleId" required>
+          <mat-option *ngFor="let item of schedules" [value]="item.id">
+            {{item.title }}
+          </mat-option>
+        </mat-select>
+        <mat-error *ngIf="form.get('scheduleId').hasError('required') && form.get('scheduleId').touched">
+          {{'errorMsg.This field is required'|translate}}
+        </mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="col-lg-6 col-md-6 col-sm-6 col-xs-12">
+        <mat-label>{{'timeKeeper.addUserShift.employee'|translate}}</mat-label>
+        <mat-select formControlName="userId" required>
+          <mat-option>
+            <ngx-mat-select-search [formControl]="formControl"
+              noEntriesFoundLabel="{{'shared.noDataAvailable'|translate}}"
+              placeholderLabel="{{'actions.search'|translate}}"
+              (ngModelChange)="filterEmployees($event)"></ngx-mat-select-search>
+          </mat-option>
+          <mat-option *ngFor="let item of filteredEmployees" [value]="item.id">
+            {{item.firstName + ' ' + item.lastName }}
+          </mat-option>
+        </mat-select>
+        <mat-error *ngIf="form.get('userId').hasError('required') && form.get('userId').touched">
+          {{'errorMsg.This field is required'|translate}}
+        </mat-error>
+      </mat-form-field>
+
+    </div>
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button mat-button mat-dialog-close type="button">{{'actions.cancel' | translate}} </button>
+    <button mat-raised-button *ngIf="isCreateMode()" (click)="submit()" color="primary" mat-button
+      [disabled]="form.invalid">
+      {{'actions.create' | translate}}
+    </button>
+    <button mat-raised-button *ngIf="isUpdateMode()" (click)="submit()" color="primary" mat-button
+      [disabled]="form.invalid">
+      {{'actions.update' | translate}}
+    </button>
+  </mat-dialog-actions>
+
+</form>

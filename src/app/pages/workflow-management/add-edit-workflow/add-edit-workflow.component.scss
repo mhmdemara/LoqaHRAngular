@@ -1,0 +1,33 @@
+.guide-container {
+  display: flex;
+  justify-content: center;
+}
+
+.guide {
+  text-align: center;
+  font-size: 25px;
+  font-weight: 500;
+  color: var(--brand-primary);
+}
+
+.steps-container {
+  margin-top: 2rem;
+  cursor: move;
+}
+
+.step-condition {
+  display: block;
+  margin: 4px 0 8px;
+}
+
+.material-symbols-outlined {
+  font-variation-settings:
+    "FILL" 0,
+    "wght" 400,
+    "GRAD" 0,
+    "opsz" 24;
+}
+
+.label {
+  color: #000;
+}

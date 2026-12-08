@@ -1,0 +1,39 @@
+// Self-contained so the builder can be dropped into any existing screen.
+:host {
+  --cb-primary: var(--app-primary, var(--brand-primary));
+  --cb-border: var(--brand-border-soft);
+  --cb-muted: var(--brand-text-muted);
+  display: block;
+  font-size: 13px;
+}
+.cb { border: 1px solid var(--cb-border); border-radius: 10px; padding: 12px; background: #fff; }
+.cb-head { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.cb-spacer { flex: 1; }
+.cb-muted { color: var(--cb-muted); }
+.small { font-size: 12px; margin-top: 4px; }
+.cb-link { background: none; border: 0; color: var(--cb-primary); cursor: pointer; padding: 0; font: inherit; }
+.cb-link.danger { color: var(--brand-danger-dark); }
+
+.cb-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 6px; }
+.cb-if { width: 72px; font-weight: 700; color: var(--cb-primary); font-size: 12px; }
+.cb-in { border: 1px solid var(--cb-border); border-radius: 8px; padding: 6px 8px; font: inherit; background: #fff; min-width: 0; }
+.cb-in.join { width: 72px; }
+.cb-in.field { flex: 1 1 180px; }
+.cb-in.op { width: 120px; }
+.cb-in.val { flex: 1 1 140px; }
+.cb-in.test { width: 150px; }
+.cb-text { width: 100%; box-sizing: border-box; font-family: ui-monospace, Menlo, Consolas, monospace; resize: vertical; }
+.cb-x { border: 0; background: none; color: var(--cb-muted); cursor: pointer; font-size: 14px; }
+.cb-btn { border: 1px solid var(--cb-border); background: #fff; border-radius: 8px; padding: 5px 12px; cursor: pointer; font: inherit; }
+.cb-btn:disabled { opacity: .5; cursor: not-allowed; }
+
+.cb-fields { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; margin-top: 6px; }
+.cb-chip { border: 0; border-radius: 999px; padding: 2px 8px; background: color-mix(in srgb, var(--cb-primary) 10%, transparent); color: var(--cb-primary); cursor: pointer; font-size: 12px; }
+
+.cb-preview { margin-top: 8px; background: var(--brand-surface-soft); border-radius: 8px; padding: 6px 10px; overflow-x: auto; }
+.cb-preview code { white-space: pre-wrap; word-break: break-word; }
+.cb-validate { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
+.ok { color: var(--brand-success-dark); font-weight: 600; }
+.warn { color: var(--brand-warning-dark); font-weight: 600; }
+.bad { color: var(--brand-danger-dark); }
+.cb-values { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 6px; color: var(--cb-muted); font-size: 12px; }

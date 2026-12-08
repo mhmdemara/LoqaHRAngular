@@ -1,0 +1,203 @@
+<a class="ess-back-link" routerLink="/recruitment/requisitions"><mat-icon>arrow_back</mat-icon>{{ 'recruitment.requisitions.back' | translate }}</a>
+<div class="ess-page-header">
+  <div>
+    <h2 class="ess-page-title">{{ id ? (('recruitment.requisitions.edit' | translate) + ' ' + number) : ('recruitment.requisitions.add' | translate) }}</h2>
+    <div class="ess-page-subtitle">{{ 'recruitment.requisitions.formHint' | translate }}</div>
+  </div>
+</div>
+<mat-progress-bar mode="indeterminate" *ngIf="loading || saving"></mat-progress-bar>
+<div class="ess-note error" *ngIf="errors.length"><mat-icon>error</mat-icon><ul><li *ngFor="let e of errors">{{ e | translate }}</li></ul></div>
+
+<div class="rec-form-layout" [formGroup]="form">
+  <div class="rec-form-main">
+    <!-- position -->
+    <mat-card class="cardWithShadow theme-card ess-card">
+      <mat-card-content>
+        <div class="ess-card-title"><mat-icon>badge</mat-icon>{{ 'recruitment.requisitions.position' | translate }}</div>
+        <div class="ess-form-grid">
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'recruitment.requisitions.type' | translate }}</mat-label>
+            <mat-select formControlName="requestType" required>
+              <mat-option *ngFor="let t of types" [value]="t">{{ 'recruitment.enums.requisitionType.' + t | translate }}</mat-option>
+            </mat-select>
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'recruitment.common.employmentType' | translate }}</mat-label>
+            <mat-select formControlName="employmentType" required>
+              <mat-option *ngFor="let t of employmentTypes" [value]="t">{{ 'recruitment.enums.employmentType.' + t | translate }}</mat-option>
+            </mat-select>
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'recruitment.common.department' | translate }}</mat-label>
+            <input matInput formControlName="departmentCode" [matAutocomplete]="deptAuto" maxlength="50" required />
+            <mat-autocomplete #deptAuto><mat-option *ngFor="let d of lookups.departments" [value]="d.value">{{ d.name }}</mat-option></mat-autocomplete>
+            <mat-error>{{ 'errorMsg.This field is required' | translate }}</mat-error>
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'recruitment.common.section' | translate }}</mat-label>
+            <input matInput formControlName="section" maxlength="100" />
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'recruitment.common.jobTitle' | translate }}</mat-label>
+            <input matInput formControlName="jobTitle" [matAutocomplete]="jobAuto" maxlength="120" required />
+            <mat-autocomplete #jobAuto><mat-option *ngFor="let j of lookups.jobTitles" [value]="j">{{ j }}</mat-option></mat-autocomplete>
+            <mat-error>{{ 'errorMsg.This field is required' | translate }}</mat-error>
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'recruitment.common.grade' | translate }}</mat-label>
+            <input matInput formControlName="grade" maxlength="30" />
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'recruitment.common.branch' | translate }}</mat-label>
+            <mat-select formControlName="branchId">
+              <mat-option [value]="null">{{ 'recruitment.common.allBranches' | translate }}</mat-option>
+              <mat-option *ngFor="let b of lookups.branches" [value]="+b.value">{{ b.name }}</mat-option>
+            </mat-select>
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'recruitment.common.vacancies' | translate }}</mat-label>
+            <input matInput type="number" min="1" max="500" formControlName="vacancies" required />
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'recruitment.requisitions.joiningDate' | translate }}</mat-label>
+            <input matInput [matDatepicker]="jd" formControlName="expectedJoiningDate" [min]="today" />
+            <mat-datepicker-toggle matSuffix [for]="jd"></mat-datepicker-toggle>
+            <mat-datepicker #jd></mat-datepicker>
+            <mat-hint>{{ 'recruitment.requisitions.requiredToSubmit' | translate }}</mat-hint>
+          </mat-form-field>
+          <app-rec-user-picker formControlName="hiringManagerId" label="recruitment.common.hiringManager" [initialName]="names['hiringManagerId']"
+            hint="recruitment.requisitions.requiredToSubmit"></app-rec-user-picker>
+          <app-rec-user-picker formControlName="reportingToId" label="recruitment.requisitions.reportingTo" [initialName]="names['reportingToId']"></app-rec-user-picker>
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'recruitment.common.workLocation' | translate }}</mat-label>
+            <input matInput formControlName="workLocation" maxlength="150" />
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'recruitment.requisitions.workingSchedule' | translate }}</mat-label>
+            <input matInput formControlName="workingSchedule" maxlength="150" />
+          </mat-form-field>
+        </div>
+
+        <div class="rec-subsection" *ngIf="isReplacement">
+          <div class="ess-note warning"><mat-icon>swap_horiz</mat-icon>{{ 'recruitment.requisitions.replacementNote' | translate }}</div>
+          <div class="ess-form-grid">
+            <app-rec-user-picker formControlName="replacedEmployeeId" label="recruitment.requisitions.replacedEmployee" [initialName]="names['replacedEmployeeId']" [required]="true"></app-rec-user-picker>
+            <mat-form-field appearance="outline" class="ess-span-2">
+              <mat-label>{{ 'recruitment.requisitions.replacementReason' | translate }}</mat-label>
+              <input matInput formControlName="replacementReason" maxlength="500" required />
+            </mat-form-field>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- job description -->
+    <mat-card class="cardWithShadow theme-card ess-card">
+      <mat-card-content>
+        <div class="ess-card-title"><mat-icon>description</mat-icon>{{ 'recruitment.requisitions.jobDetails' | translate }}</div>
+        <div class="ess-form-grid">
+          <mat-form-field appearance="outline" class="ess-span-all">
+            <mat-label>{{ 'recruitment.requisitions.jobDescription' | translate }}</mat-label>
+            <textarea matInput rows="4" formControlName="jobDescription" maxlength="4000"></textarea>
+          </mat-form-field>
+          <mat-form-field appearance="outline" class="ess-span-all">
+            <mat-label>{{ 'recruitment.requisitions.responsibilities' | translate }}</mat-label>
+            <textarea matInput rows="3" formControlName="responsibilities" maxlength="4000"></textarea>
+          </mat-form-field>
+          <mat-form-field appearance="outline" class="ess-span-all">
+            <mat-label>{{ 'recruitment.requisitions.qualifications' | translate }}</mat-label>
+            <textarea matInput rows="2" formControlName="qualifications" maxlength="2000"></textarea>
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'recruitment.common.minExperience' | translate }}</mat-label>
+            <input matInput type="number" min="0" max="60" formControlName="minExperienceYears" />
+          </mat-form-field>
+          <mat-form-field appearance="outline" class="ess-span-2">
+            <mat-label>{{ 'recruitment.requisitions.experience' | translate }}</mat-label>
+            <input matInput formControlName="experience" maxlength="1000" />
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'recruitment.requisitions.skills' | translate }}</mat-label>
+            <input matInput formControlName="skills" maxlength="1000" />
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'recruitment.requisitions.certifications' | translate }}</mat-label>
+            <input matInput formControlName="certifications" maxlength="1000" />
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'recruitment.requisitions.languages' | translate }}</mat-label>
+            <input matInput formControlName="languages" maxlength="300" />
+          </mat-form-field>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- money -->
+    <mat-card class="cardWithShadow theme-card ess-card">
+      <mat-card-content>
+        <div class="ess-card-title"><mat-icon>payments</mat-icon>{{ 'recruitment.requisitions.compensation' | translate }}</div>
+        <div class="ess-form-grid">
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'recruitment.common.salaryFrom' | translate }}</mat-label>
+            <input matInput type="number" min="0" formControlName="salaryFrom" />
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'recruitment.common.salaryTo' | translate }}</mat-label>
+            <input matInput type="number" min="0" formControlName="salaryTo" />
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'recruitment.requisitions.allowances' | translate }}</mat-label>
+            <input matInput type="number" min="0" formControlName="allowances" />
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'recruitment.requisitions.costCenter' | translate }}</mat-label>
+            <input matInput formControlName="costCenter" maxlength="50" />
+          </mat-form-field>
+        </div>
+        <div class="ess-sub">{{ 'recruitment.requisitions.estimatedCost' | translate }}: <strong>{{ estimatedCost | number: '1.0-0' }}</strong> ({{ 'recruitment.requisitions.costFormula' | translate }})</div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+
+  <!-- plan / budget check -->
+  <div class="rec-form-side">
+    <mat-card class="cardWithShadow theme-card ess-card rec-sticky">
+      <mat-card-content>
+        <div class="ess-card-title"><mat-icon>fact_check</mat-icon>{{ 'recruitment.requisitions.planCheck' | translate }}</div>
+        <div *ngIf="check; else noCheck">
+          <div class="ess-note" [ngClass]="budgetTone()">
+            <mat-icon>{{ check.status === 'WithinPlan' ? 'check_circle' : check.status === 'NoPlan' ? 'info' : 'warning' }}</mat-icon>
+            <div>
+              <strong>{{ 'recruitment.enums.budget.' + check.status | translate }}</strong>
+              <div>{{ 'recruitment.enums.budgetHint.' + check.status | translate }}</div>
+            </div>
+          </div>
+          <dl class="rec-kv" *ngIf="check.planLineId">
+            <dt>{{ 'recruitment.plans.plan' | translate }}</dt><dd>{{ check.planNumber }}</dd>
+            <dt>{{ 'recruitment.plans.approvedHeadcount' | translate }}</dt><dd>{{ check.approvedHeadcount }}</dd>
+            <dt>{{ 'recruitment.plans.current' | translate }}</dt><dd>{{ check.currentHeadcount }}</dd>
+            <dt>{{ 'recruitment.plans.committed' | translate }}</dt><dd>{{ check.committedVacancies }}</dd>
+            <dt>{{ 'recruitment.plans.available' | translate }}</dt><dd class="f-w-600">{{ check.available }}</dd>
+            <dt>{{ 'recruitment.plans.budget' | translate }}</dt><dd>{{ check.budget | number: '1.0-0' }}</dd>
+            <dt>{{ 'recruitment.plans.availableBudget' | translate }}</dt><dd>{{ check.availableBudget | number: '1.0-0' }}</dd>
+          </dl>
+          <dl class="rec-kv"><dt>{{ 'recruitment.requisitions.estimatedCost' | translate }}</dt><dd class="f-w-600">{{ check.requestedCost | number: '1.0-0' }}</dd></dl>
+
+          <ng-container *ngIf="check.needsException">
+            <p class="ess-sub m-t-12">{{ 'recruitment.requisitions.exceptionHint' | translate }}</p>
+            <mat-form-field appearance="outline" class="w-100">
+              <mat-label>{{ 'recruitment.requisitions.exceptionJustification' | translate }} *</mat-label>
+              <textarea matInput rows="4" formControlName="exceptionJustification" maxlength="1000"></textarea>
+            </mat-form-field>
+          </ng-container>
+        </div>
+        <ng-template #noCheck><p class="text-muted">{{ 'recruitment.requisitions.checkHint' | translate }}</p></ng-template>
+
+        <div class="rec-side-actions">
+          <button mat-stroked-button color="primary" [disabled]="saving" (click)="save(false)"><mat-icon>save</mat-icon>{{ 'actions.saveDraft' | translate }}</button>
+          <button mat-flat-button color="primary" [disabled]="saving" (click)="save(true)"><mat-icon>send</mat-icon>{{ 'recruitment.requisitions.submit' | translate }}</button>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+</div>

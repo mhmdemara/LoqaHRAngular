@@ -1,0 +1,76 @@
+<div class="bp" [attr.dir]="lang === 'ar' ? 'rtl' : 'ltr'" [class.ltr]="lang !== 'ar'">
+  <header class="bar">
+    <div class="wrap bar__in">
+      <a class="bar__logo" routerLink="/"><img [src]="brand.logoBilingual" [alt]="brand.fullName" /></a>
+      <nav class="bar__nav">
+        <a class="link hide-sm" routerLink="/">{{ 'blog.home' | translate }}</a>
+        <button type="button" class="link" (click)="toggleLang()">{{ lang === 'ar' ? 'English' : 'العربية' }}</button>
+        <a class="cta" routerLink="/" fragment="signup">{{ 'landing.nav.start' | translate }}</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="intro">
+      <h1>{{ 'blog.title' | translate }}</h1>
+      <p>{{ 'blog.subtitle' | translate }}</p>
+    </div>
+
+    @if (loading) {
+      <div class="grid" aria-busy="true">
+        @for (i of [1, 2, 3]; track i) {
+          <div class="card card--ghost"><div class="skeleton cover"></div><div class="skeleton l1"></div><div class="skeleton l2"></div></div>
+        }
+      </div>
+    } @else if (failed) {
+      <div class="state" role="alert">
+        <p>{{ 'blog.loadError' | translate }}</p>
+        <button type="button" class="link" (click)="load()">{{ 'blog.retry' | translate }}</button>
+      </div>
+    } @else if (!posts.length) {
+      <div class="state">
+        <p>{{ 'blog.empty' | translate }}</p>
+        <a class="cta" routerLink="/">{{ 'blog.home' | translate }}</a>
+      </div>
+    } @else {
+      <!-- the newest post leads -->
+      <a class="lead" [routerLink]="link(posts[0])">
+        @if (imageUrl(posts[0].imageURL); as img) {
+          <img class="lead__img" [src]="img" [alt]="posts[0].title" />
+        } @else {
+          <div class="lead__img lead__img--blank" aria-hidden="true"></div>
+        }
+        <div class="lead__body">
+          @if (posts[0].createdAt) { <time [attr.datetime]="posts[0].createdAt">{{ posts[0].createdAt | date: 'longDate' : undefined : lang }}</time> }
+          <h2>{{ posts[0].title }}</h2>
+          <p>{{ excerpt(posts[0], 220) }}</p>
+          <span class="more">{{ 'blog.read' | translate }}</span>
+        </div>
+      </a>
+
+      @if (posts.length > 1) {
+        <div class="grid">
+          @for (p of posts.slice(1); track key(p)) {
+            <a class="card" [routerLink]="link(p)">
+              @if (imageUrl(p.imageURL); as img) {
+                <img class="cover" [src]="img" [alt]="p.title" loading="lazy" />
+              } @else {
+                <div class="cover cover--blank" aria-hidden="true"></div>
+              }
+              @if (p.createdAt) { <time [attr.datetime]="p.createdAt">{{ p.createdAt | date: 'longDate' : undefined : lang }}</time> }
+              <h3>{{ p.title }}</h3>
+              <p>{{ excerpt(p) }}</p>
+            </a>
+          }
+        </div>
+      }
+    }
+  </main>
+
+  <footer class="foot">
+    <div class="wrap">
+      <img [src]="brand.logoBilingualOnDark" [alt]="brand.fullName" />
+      <span>© {{ brand.name }}</span>
+    </div>
+  </footer>
+</div>

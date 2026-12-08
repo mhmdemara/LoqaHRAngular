@@ -1,0 +1,162 @@
+<div class="row main-title-container">
+  <span class="main-title">
+    {{'pendingRequests.requestDetails.mainTitle'|translate}}
+  </span>
+</div>
+
+<div class="ess-note warning" *ngIf="request?.isDelegated">
+  <mat-icon>assignment_ind</mat-icon>
+  <span>{{ 'pendingRequests.delegatedFrom' | translate: { name: request?.delegatedFromUserName } }}</span>
+</div>
+
+<mat-tab-group>
+
+  <mat-tab label="{{'pendingRequests.requestDetails.requestInfo'|translate}}">
+    <mat-card class="cardWithShadow theme-card">
+      <mat-card-content>
+
+        <span style="display:flex">
+          <div class="col-lg-4 col-md-4 col-sm-12">
+            <div class="d-flex align-items-center info-section">
+              <img src="assets/images/icons/request-title.png" alt="users" width="48" />
+              <div class="m-l-12">
+                <h6 class="mat-subtitle-1 text-truncate-2 f-s-15 f-w-600">
+                  {{ 'pendingRequests.requestDetails.title' |translate }}
+                </h6>
+                <span class="f-s-14 mat-body-1">{{ request?.requestDetails?.title }}</span>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-4 col-md-4 col-sm-12">
+            <div class="d-flex align-items-center info-section">
+              <img src="assets/images/icons/user.png" alt="users" width="48" />
+              <div class="m-l-12">
+                <h6 class="mat-subtitle-1 text-truncate-2 f-s-15 f-w-600">
+                  {{ 'pendingRequests.requestDetails.username' |translate }}
+                </h6>
+                <span class="f-s-14 mat-body-1">{{ request?.requestDetails?.userName }}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-lg-4 col-md-4 col-sm-12">
+            <div class="d-flex align-items-center info-section">
+              <img src="assets/images/icons/pending.png" alt="users" width="48" />
+              <div class="m-l-12">
+                <h6 class="mat-subtitle-1 text-truncate-2 f-s-15 f-w-600">
+                  {{ 'pendingRequests.requestDetails.status' |translate }}
+                </h6>
+                <app-status-badge [status]="request?.requestDetails?.status"></app-status-badge>
+              </div>
+            </div>
+          </div>
+
+        </span>
+
+        <span style="display:flex">
+          <div class="col-lg-4 col-md-4 col-sm-12">
+            <div class="d-flex align-items-center info-section">
+              <img src="assets/images/icons/request-info.png" alt="users" width="48" />
+              <div class="m-l-12">
+                <h6 class="mat-subtitle-1 text-truncate-2 f-s-15 f-w-600">
+                  {{ 'pendingRequests.requestDetails.requestInfo' |translate }}
+                </h6>
+                <span class="f-s-14 mat-body-1" style="white-space: pre-line">{{ request?.requestDetails?.requestInfo }}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-lg-4 col-md-4 col-sm-12">
+            <div class="d-flex align-items-center info-section">
+              <img src="assets/images/icons/calendar.png" alt="users" width="48" class="rounded" />
+              <div class="m-l-12">
+                <h6 class="mat-subtitle-1 text-truncate-2 f-s-15 f-w-600">
+                  {{ 'pendingRequests.requestDetails.transDate' |translate }}
+                </h6>
+                <span class="f-s-14 mat-body-1">{{ (request?.requestDetails?.transDate ?? request?.actionDate) | localizedDate: 'd MMM y' }}</span>
+              </div>
+            </div>
+          </div>
+
+
+        </span>
+
+      </mat-card-content>
+
+    </mat-card>
+  </mat-tab>
+
+  <mat-tab label="{{'pendingRequests.requestDetails.requestTimeline'|translate}}">
+    <div class="workflow-container">
+
+      <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 workflow-card"
+        *ngFor="let step of steps">
+        <div class="workflow-dot-wrapper">
+          <div class="workflow-dot" [ngStyle]="{'background-color':getStatusColor(step.status)}"></div>
+          <!-- <img [src]="getStatusIcon(step.status)" class="card-icon" alt=""> -->
+          <div class="workflow-line" *ngIf="!isLastStep(step)"></div>
+        </div>
+        <div class="workflow-content">
+
+          <div class="workflow-title workflow-statement">
+            <img src="assets/images/icons/avatar.png" class="card-icon" alt="">
+
+            <span class="workflow-title-status">
+              <span class="workflow-text">{{ step.status === 'Skipped' ? ('statuses.Skipped' | translate) : step.assignedToUserName }}</span>
+
+              <app-status-badge [status]="step.status"></app-status-badge>
+            </span>
+
+          </div>
+
+          <!-- <div class="workflow-description workflow-statement">
+            <img src="assets/images/icons/job.png" class="card-icon" alt="">
+            <span>{{ step.description }}</span>
+          </div> -->
+
+          <!-- <div *ngIf="step.reference" class="workflow-reference">{{ step.reference }}</div> -->
+
+          <div class="workflow-description workflow-statement f-s-13" *ngIf="step.actionByUserName && step.actionByUserName !== step.assignedToUserName">
+            <mat-icon class="card-icon text-primary" style="font-size: 20px">how_to_reg</mat-icon>
+            <span>
+              {{ 'pendingRequests.actionBy' | translate: { name: step.actionByUserName } }}
+              <ng-container *ngIf="step.onBehalfOfUserName">· {{ 'pendingRequests.onBehalfOf' | translate: { name: step.onBehalfOfUserName } }}</ng-container>
+            </span>
+          </div>
+
+          <span class="date-time-wrapper workflow-statement">
+            <img src="assets/images/icons/calendar.png" class="card-icon" alt="">
+            <span *ngIf="step.actionDate">{{step.actionDate | localizedDate:'d MMM y'}}</span>
+          </span>
+
+          <span class="date-time-wrapper workflow-statement">
+            <img src="assets/images/icons/time.png" class="card-icon" alt="">
+            <span *ngIf="step.actionDate">{{step.actionDate | localizedDate:'shortTime'}}</span>
+          </span>
+
+          <span class="date-time-wrapper workflow-statement">
+            <img src="assets/images/icons/comment.png" class="card-icon" alt="">
+            <span>{{ step.comment ?? ('shared.notExist'|translate)}}</span>
+          </span>
+
+        </div>
+      </div>
+
+
+    </div>
+  </mat-tab>
+</mat-tab-group>
+
+<div class="actions-container" *ngIf="canAct">
+
+  <button mat-raised-button class="approve-btn" [disabled]="busy" (click)="openCommentDialog('Approve')">
+    <mat-icon>check</mat-icon>
+    {{'actions.approve'|translate}}
+  </button>
+
+  <button mat-raised-button [disabled]="busy" (click)="openCommentDialog('Reject')" class="reject-btn">
+    <mat-icon>close</mat-icon>
+    {{'actions.reject'|translate}}
+  </button>
+
+</div>

@@ -1,0 +1,491 @@
+// =====================================================================================
+//  Shared look for the Evaluation 360 / Workflow / Delegation pages.
+//  Built on the template palette (_variables.scss) so it matches the rest of the app.
+// =====================================================================================
+
+// ---------- page header (title + actions) ----------
+.ess-page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 20px;
+
+  .ess-page-title {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 600;
+    color: $textPrimary;
+  }
+
+  .ess-page-subtitle {
+    margin-top: 4px;
+    font-size: 14px;
+    color: $muted;
+  }
+
+  .ess-page-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+}
+
+.ess-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: $primary;
+  cursor: pointer;
+  font-size: 14px;
+  margin-bottom: 6px;
+  text-decoration: none;
+
+  .mat-icon {
+    font-size: 18px;
+    height: 18px;
+    width: 18px;
+  }
+}
+
+[dir='rtl'] .ess-back-link .mat-icon {
+  transform: scaleX(-1);
+}
+
+// ---------- cards ----------
+.ess-card.mat-mdc-card {
+  margin-bottom: 20px;
+}
+
+.ess-card-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 16px;
+  font-weight: 600;
+  color: $textPrimary;
+  margin: 0 0 14px;
+}
+
+.ess-card-hint {
+  font-size: 13px;
+  color: $muted;
+  margin: -8px 0 14px;
+}
+
+// ---------- stat tiles ----------
+.ess-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.ess-stat {
+  background: $white;
+  border-radius: $border-radius;
+  box-shadow: $cardshadow;
+  padding: 18px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+
+  .ess-stat-icon {
+    width: 46px;
+    height: 46px;
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
+    background: $light-primary;
+    color: $primary;
+    flex-shrink: 0;
+
+    &.success { background: $light-success; color: $success; }
+    &.warning { background: $light-warning; color: darken($warning, 15%); }
+    &.accent { background: $light-accent; color: darken($accent, 15%); }
+  }
+
+  .ess-stat-value {
+    font-size: 22px;
+    font-weight: 700;
+    color: $textPrimary;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.2;
+  }
+
+  .ess-stat-label {
+    font-size: 13px;
+    color: $muted;
+  }
+}
+
+// ---------- progress ----------
+.ess-progress {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 120px;
+
+  .mat-mdc-progress-bar { flex: 1; border-radius: 6px; }
+
+  .ess-progress-text {
+    font-size: 12px;
+    color: $muted;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+// ---------- chips / badges ----------
+.ess-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 10px;
+  margin: 2px;
+  border-radius: 999px;
+  background: $light-primary;
+  color: $primary;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 22px;
+  white-space: nowrap;
+
+  &.muted { background: $light; color: $muted; }
+  &.clickable { cursor: pointer; border: 0; }
+}
+
+.ess-badge {
+  display: inline-block;
+  line-height: 1.4;
+  vertical-align: middle;
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+// ---------- tables ----------
+.ess-table-wrap {
+  overflow-x: auto;
+}
+
+.ess-table.mat-mdc-table {
+  table-layout: auto !important;
+
+  td.mat-mdc-cell {
+    white-space: normal !important;
+    padding-top: 10px !important;
+    padding-bottom: 10px !important;
+  }
+
+  .ess-sub {
+    display: block;
+    font-size: 12px;
+    color: $muted;
+  }
+
+  .ess-num {
+    text-align: end;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ess-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 2px;
+    white-space: nowrap;
+  }
+
+  tr.ess-detail-row td {
+    background: $gray-200;
+  }
+}
+
+.ess-empty {
+  text-align: center;
+  color: $muted;
+  padding: 32px 12px;
+
+  .mat-icon {
+    font-size: 40px;
+    height: 40px;
+    width: 40px;
+    color: $gray-100;
+  }
+}
+
+// ---------- forms ----------
+.ess-form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  column-gap: 16px;
+
+  .mat-mdc-form-field { width: 100%; }
+  .ess-span-all { grid-column: 1 / -1; }
+}
+
+.ess-check-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 4px 16px;
+}
+
+.ess-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+// ---------- alerts inside pages ----------
+.ess-note {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  border-radius: 10px;
+  padding: 12px 14px;
+  margin-bottom: 16px;
+  font-size: 14px;
+  background: $light-primary;
+  color: darken($primary, 10%);
+
+  &.warning { background: $light-warning; color: darken($warning, 30%); }
+  &.success { background: $light-success; color: darken($success, 20%); }
+  &.error { background: $light-error; color: darken($error, 30%); }
+
+  ul { margin: 6px 0 0; padding-inline-start: 18px; }
+  .mat-icon { flex-shrink: 0; }
+}
+
+// ---------- 360 rating pills ----------
+.ess-rating {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+
+  button {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    border: 1px solid $borderColor;
+    background: $white;
+    color: $textPrimary;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+
+    &:hover:not(:disabled) { border-color: $primary; color: $primary; }
+    &.selected { background: $primary; border-color: $primary; color: $white; }
+    &:disabled { cursor: default; }
+    &:disabled:not(.selected) { opacity: 0.5; }
+  }
+}
+
+// SweetAlert in Arabic
+.swal-rtl {
+  direction: rtl;
+}
+.swal-details {
+  text-align: start;
+  margin: 10px 0 0;
+  padding-inline-start: 20px;
+  font-size: 14px;
+}
+
+@media (max-width: 600px) {
+  .ess-page-header .ess-page-title { font-size: 19px; }
+  .ess-hide-sm { display: none !important; }
+}
+
+.cursor-pointer { cursor: pointer; }
+
+// ---------- breadcrumb above page titles (app-page-header)
+.ess-breadcrumb {
+  font-size: 12px;
+  font-weight: 500;
+  color: $muted;
+  margin-bottom: 2px;
+}
+
+// ---------- compact filter bar used by the list pages
+.ess-filter-card.mat-mdc-card {
+  margin-bottom: 16px;
+
+  > .mat-mdc-card-content {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 0 16px;
+    padding: 16px 20px 0 !important;
+
+    // the field wrappers become part of the same row
+    > div:not(.ess-filter-actions) {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0 16px;
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    .mat-mdc-form-field {
+      flex: 1 1 220px;
+      max-width: 340px;
+      width: auto !important;
+      padding: 0 !important;
+    }
+  }
+
+  .ess-filter-actions {
+    display: flex;
+    gap: 8px;
+    margin-inline-start: auto;
+    padding-top: 6px;
+    padding-bottom: 16px;
+
+    .mat-mdc-unelevated-button {
+      height: 42px;
+      border-radius: 10px;
+    }
+  }
+}
+
+// ---------- table cards of the list pages
+.cardWithShadow > .mat-mdc-card-header {
+  padding: 14px 20px;
+
+  .title-col {
+    width: auto;
+    max-width: none;
+    flex: 1 1 auto;
+    padding: 0;
+  }
+}
+
+@media (max-width: 600px) {
+  .ess-filter-card .mat-mdc-form-field {
+    max-width: none !important;
+    flex-basis: 100% !important;
+  }
+  .ess-filter-card .ess-filter-actions {
+    width: 100%;
+    button { flex: 1; }
+  }
+}
+
+// ---------- phones: every table row becomes a card (labels from ResponsiveTableDirective)
+@media (max-width: 600px) {
+  table.ess-cards.mat-mdc-table {
+    display: block;
+    width: 100% !important;
+    table-layout: auto !important;
+    background: transparent;
+
+    > thead {
+      display: none;
+    }
+
+    > tbody {
+      display: block;
+    }
+
+    > tbody > tr.mat-mdc-row {
+      display: block;
+      height: auto;
+      margin: 0 0 12px;
+      padding: 6px 14px;
+      border: 1px solid $borderColor;
+      border-radius: 12px;
+      background: $white;
+      box-shadow: 0 1px 2px rgba(41, 52, 61, 0.04);
+    }
+
+    > tbody > tr > td.mat-mdc-cell {
+      // label | value grid: several inline children (chips, text, buttons) stay together in the value column
+      display: grid;
+      grid-template-columns: minmax(84px, 36%) minmax(0, 1fr);
+      column-gap: 12px;
+      align-items: start;
+      justify-items: end;
+      width: 100% !important;
+      max-width: none !important;
+      min-width: 0 !important;
+      box-sizing: border-box;
+      min-height: 0;
+      padding: 8px 0 !important;
+      border-bottom: 1px dashed $borderColor;
+      white-space: normal !important;
+      text-align: end;
+      overflow: visible;
+
+      &:last-child {
+        border-bottom: 0;
+      }
+
+      &::before {
+        content: attr(data-label);
+        grid-column: 1;
+        grid-row: 1 / span 20;
+        justify-self: start;
+        font-size: 12.5px;
+        font-weight: 600;
+        color: $muted;
+        text-align: start;
+      }
+
+      > * {
+        grid-column: 2;
+      }
+
+      // cells without a header (actions): buttons on their own line
+      &[data-label='']::before {
+        display: none;
+      }
+      &[data-label=''] {
+        display: flex;
+        justify-content: flex-end;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      > * {
+        min-width: 0;
+      }
+
+      .actions,
+      .row-actions,
+      .ess-actions {
+        flex-wrap: wrap;
+        justify-content: flex-end;
+      }
+    }
+
+    // expanded detail rows (cycle participants)
+    > tbody > tr.ess-detail-row {
+      display: block;
+      > td { display: block; padding: 0 !important; border: 0; &::before { display: none; } }
+    }
+  }
+
+  .table-responsive {
+    overflow-x: visible;
+  }
+}
+
+// ---------- phones: less padding so content gets the width
+@media (max-width: 600px) {
+  .pageWrapper {
+    padding: 16px 12px;
+  }
+  .body-wrapper {
+    margin: 0 0 16px;
+  }
+  .cardWithShadow > .mat-mdc-card-content {
+    padding: 12px !important;
+  }
+  .cardWithShadow > .mat-mdc-card-header {
+    padding: 12px;
+  }
+}

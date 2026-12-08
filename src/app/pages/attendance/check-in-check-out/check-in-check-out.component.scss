@@ -1,0 +1,36 @@
+.page-container {
+  margin: 0 auto;
+}
+
+.title-container {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.title {
+  text-align: center;
+  font-size: 50px;
+  width: 100%;
+}
+
+.btn-container {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  margin-top: 50px;
+}
+
+.check-btn {
+  width: 100px;
+  height: 100px;
+}
+
+.icon {
+  width: 200px;
+  height: 200px;
+  border-radius: 50%;
+  cursor: pointer;
+  filter: drop-shadow(5px 2px 5px rgba(0, 0, 0, 0.5));
+}

@@ -1,0 +1,29 @@
+<form [formGroup]="form" style="min-width:1000px;">
+
+  <div class="flex row">
+
+    <mat-form-field appearance="outline" class="col-md-6">
+      <mat-label>{{'users.userName' | translate}}</mat-label>
+      <input formControlName="userName" matInput type="text" required>
+      <mat-error *ngIf="form.get('userName').hasError('required') && form.get('userName').touched">
+        {{"errorMsg.This field is required" |translate}}
+      </mat-error>
+    </mat-form-field>
+    <mat-form-field appearance="outline" class="col-md-6">
+      <mat-label>{{'users.phoneNumber' | translate}}</mat-label>
+      <input formControlName="phoneNumber" matInput type="text" required>
+      <mat-error *ngIf="form.get('phoneNumber').hasError('required') && form.get('phoneNumber').touched">
+        {{"errorMsg.This field is required" |translate}}
+      </mat-error>
+    </mat-form-field>
+
+  </div>
+
+  <div class="actions-container">
+    <button mat-button type="button">{{'actions.cancel' | translate}} </button>
+    <button mat-raised-button (click)="submit()" color="primary" mat-button [disabled]="form.invalid">
+      {{'actions.update' | translate}}
+    </button>
+  </div>
+
+</form>

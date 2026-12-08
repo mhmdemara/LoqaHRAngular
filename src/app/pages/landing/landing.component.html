@@ -1,0 +1,439 @@
+<div class="lq" [attr.dir]="dir" [class.is-rtl]="dir === 'rtl'">
+  <a class="skip" href="#main">{{ 'landing.nav.skip' | translate }}</a>
+
+  <!-- ============ top bar ============ -->
+  <header class="bar" [class.bar--scrolled]="scrolled">
+    <div class="wrap bar__in">
+      <a class="bar__logo" routerLink="/" [attr.aria-label]="brand.name">
+        <img [src]="brand.logoBilingual" [alt]="brand.fullName" width="146" height="57" />
+      </a>
+
+      <nav class="bar__nav" [class.open]="menuOpen" [attr.aria-label]="'landing.nav.label' | translate">
+        <button type="button" (click)="go('roles')">{{ 'landing.nav.features' | translate }}</button>
+        <button type="button" (click)="go('modules')">{{ 'landing.nav.modules' | translate }}</button>
+        <button type="button" (click)="go('pricing')">{{ 'landing.nav.pricing' | translate }}</button>
+        <button type="button" (click)="go('faq')">{{ 'landing.nav.faq' | translate }}</button>
+        <a routerLink="/page">{{ 'landing.nav.blog' | translate }}</a>
+      </nav>
+
+      <div class="bar__actions">
+        <button type="button" class="lang" (click)="toggleLang()" [attr.aria-label]="'landing.nav.switchLang' | translate">
+          {{ lang === 'ar' ? 'English' : 'العربية' }}
+        </button>
+        @if (isLoggedIn) {
+          <a class="lq-btn lq-btn--ghost" routerLink="/dashboard">{{ 'landing.nav.dashboard' | translate }}</a>
+        } @else {
+          <a class="lq-btn lq-btn--ghost hide-sm" routerLink="/authentication/login">{{ 'landing.nav.login' | translate }}</a>
+        }
+        <button type="button" class="lq-btn lq-btn--primary hide-sm" (click)="go('signup')">{{ 'landing.nav.start' | translate }}</button>
+        <button type="button" class="burger" (click)="menuOpen = !menuOpen" [attr.aria-expanded]="menuOpen"
+          [attr.aria-label]="'landing.nav.menu' | translate">
+          <span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- ============ hero ============ -->
+    <section class="hero">
+      <div class="wrap hero__in">
+        <div class="hero__copy">
+          <h1>{{ 'landing.hero.title' | translate }}</h1>
+          <p class="lead">{{ 'landing.hero.lead' | translate }}</p>
+          <div class="hero__cta">
+            <button type="button" class="lq-btn lq-btn--primary lq-btn--lg" (click)="go('signup')">
+              {{ 'landing.hero.cta' | translate: { days: settings.trialDays } }}
+            </button>
+            <button type="button" class="lq-btn lq-btn--line lq-btn--lg" (click)="go('pricing')">{{ 'landing.hero.secondary' | translate }}</button>
+          </div>
+          <ul class="hero__facts">
+            <li>{{ 'landing.hero.fact1' | translate }}</li>
+            <li>{{ 'landing.hero.fact2' | translate }}</li>
+            <li>{{ 'landing.hero.fact3' | translate }}</li>
+          </ul>
+        </div>
+
+        <!-- the product moment: one request travelling through the approval chain -->
+        <div class="journey" aria-hidden="true">
+          <div class="journey__card">
+            <div class="journey__head">
+              <span class="journey__type">
+                <span class="iconify" data-icon="solar:calendar-mark-linear"></span>
+                {{ 'landing.journey.type' | translate }}
+              </span>
+              <span class="journey__ref">#LV-2418</span>
+            </div>
+            <div class="journey__who">
+              <span class="avatar">{{ 'landing.journey.initials' | translate }}</span>
+              <div>
+                <strong>{{ 'landing.journey.employee' | translate }}</strong>
+                <small>{{ 'landing.journey.dates' | translate }}</small>
+              </div>
+            </div>
+            <ol class="journey__steps">
+              <li class="s s1"><span class="dot"></span>
+                <div><b>{{ 'landing.journey.s1' | translate }}</b><small>{{ 'landing.journey.s1t' | translate }}</small></div></li>
+              <li class="s s2"><span class="dot"></span>
+                <div><b>{{ 'landing.journey.s2' | translate }}</b><small>{{ 'landing.journey.s2t' | translate }}</small></div></li>
+              <li class="s s3"><span class="dot"></span>
+                <div><b>{{ 'landing.journey.s3' | translate }}</b><small>{{ 'landing.journey.s3t' | translate }}</small></div></li>
+              <li class="s s4"><span class="dot"></span>
+                <div><b>{{ 'landing.journey.s4' | translate }}</b><small>{{ 'landing.journey.s4t' | translate }}</small></div></li>
+            </ol>
+            <div class="journey__status">
+              <span class="pending">{{ 'landing.journey.pending' | translate }}</span>
+              <span class="approved">{{ 'landing.journey.approved' | translate }}</span>
+            </div>
+          </div>
+          <div class="journey__balance">
+            <small>{{ 'landing.journey.balance' | translate }}</small>
+            <b><span class="before">21</span><span class="after">16</span></b>
+            <small>{{ 'landing.journey.days' | translate }}</small>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ by role ============ -->
+    <section class="roles" id="roles">
+      <div class="wrap">
+        <h2>{{ 'landing.roles.title' | translate }}</h2>
+        <p class="sub">{{ 'landing.roles.sub' | translate }}</p>
+
+        <div class="roles__box">
+          <div class="roles__tabs" role="tablist">
+            @for (r of roles; track r.id) {
+              <button type="button" role="tab" [id]="'tab-' + r.id" [attr.aria-selected]="role === r.id"
+                [attr.aria-controls]="'panel-' + r.id" [class.on]="role === r.id" (click)="role = r.id">
+                <span class="iconify" [attr.data-icon]="r.icon"></span>
+                <span>
+                  <b>{{ 'landing.roles.' + r.id + '.name' | translate }}</b>
+                  <small>{{ 'landing.roles.' + r.id + '.tagline' | translate }}</small>
+                </span>
+              </button>
+            }
+          </div>
+          <div class="roles__panel" role="tabpanel" [id]="'panel-' + role" [attr.aria-labelledby]="'tab-' + role">
+            <h3>{{ 'landing.roles.' + role + '.headline' | translate }}</h3>
+            <ul>
+              @for (i of activeRole.items; track i) {
+                <li>
+                  <b>{{ 'landing.roles.' + role + '.items.' + i + '.t' | translate }}</b>
+                  <span>{{ 'landing.roles.' + role + '.items.' + i + '.d' | translate }}</span>
+                </li>
+              }
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ modules ============ -->
+    <section class="modules" id="modules">
+      <div class="wrap">
+        <div class="modules__head">
+          <h2>{{ 'landing.modules.title' | translate }}</h2>
+          <p class="sub">{{ 'landing.modules.sub' | translate }}</p>
+        </div>
+        <div class="modules__grid">
+          @for (g of moduleGroups; track g.id) {
+            <div class="mgroup">
+              <h3>{{ 'landing.modules.groups.' + g.id | translate }}</h3>
+              <ul>
+                @for (m of g.modules; track m.id) {
+                  <li>
+                    <span class="iconify" [attr.data-icon]="m.icon"></span>
+                    <div>
+                      <b>{{ 'landing.modules.items.' + m.id + '.t' | translate }}</b>
+                      <span>{{ 'landing.modules.items.' + m.id + '.d' | translate }}</span>
+                    </div>
+                  </li>
+                }
+              </ul>
+            </div>
+          }
+        </div>
+
+        <div class="engine">
+          <div class="engine__copy">
+            <h3>{{ 'landing.engine.title' | translate }}</h3>
+            <p>{{ 'landing.engine.text' | translate }}</p>
+          </div>
+          <ul class="engine__list">
+            <li>{{ 'landing.engine.p1' | translate }}</li>
+            <li>{{ 'landing.engine.p2' | translate }}</li>
+            <li>{{ 'landing.engine.p3' | translate }}</li>
+            <li>{{ 'landing.engine.p4' | translate }}</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ how it starts (a real sequence) ============ -->
+    <section class="steps">
+      <div class="wrap">
+        <h2>{{ 'landing.steps.title' | translate }}</h2>
+        <ol>
+          @for (s of steps; track s; let i = $index) {
+            <li>
+              <span class="n">{{ i + 1 }}</span>
+              <b>{{ 'landing.steps.' + s + '.t' | translate }}</b>
+              <p>{{ 'landing.steps.' + s + '.d' | translate }}</p>
+            </li>
+          }
+        </ol>
+      </div>
+    </section>
+
+    <!-- ============ pricing ============ -->
+    <section class="pricing" id="pricing">
+      <div class="wrap">
+        <div class="pricing__head">
+          <div>
+            <h2>{{ 'landing.pricing.title' | translate }}</h2>
+            <p class="sub">{{ 'landing.pricing.sub' | translate: { days: settings.trialDays } }}</p>
+          </div>
+          @if (hasYearly) {
+            <div class="cycle" role="radiogroup" [attr.aria-label]="'landing.pricing.cycle' | translate">
+              <button type="button" role="radio" [attr.aria-checked]="cycle === 'Monthly'" [class.on]="cycle === 'Monthly'"
+                (click)="cycle = 'Monthly'">{{ 'landing.pricing.monthly' | translate }}</button>
+              <button type="button" role="radio" [attr.aria-checked]="cycle === 'Yearly'" [class.on]="cycle === 'Yearly'"
+                (click)="cycle = 'Yearly'">{{ 'landing.pricing.yearly' | translate }}
+                @if (yearlySaving > 0) { <em>{{ 'landing.pricing.save' | translate: { n: yearlySaving } }}</em> }</button>
+            </div>
+          }
+        </div>
+
+        <div class="plans">
+          @for (p of visiblePlans; track planValue(p)) {
+            <article class="plan" [class.plan--featured]="p.featured">
+              @if (p.featured) { <span class="plan__flag">{{ 'landing.pricing.popular' | translate }}</span> }
+              <h3>{{ planName(p) }}</h3>
+              <p class="plan__desc">{{ p.description || ('landing.plans.' + p.key + '.desc' | translate) }}</p>
+              <div class="plan__price">
+                @if (price(p) !== null) {
+                  <b>{{ price(p) | number: '1.0-0' }}</b>
+                  <span>{{ 'landing.pricing.currency' | translate }} / {{ (cycle === 'Monthly' ? 'landing.pricing.perMonth' : 'landing.pricing.perYear') | translate }}</span>
+                } @else {
+                  <b class="custom">{{ 'landing.pricing.custom' | translate }}</b>
+                }
+              </div>
+              <ul class="plan__limits">
+                <li>{{ p.maxEmployees ? ('landing.pricing.upToEmployees' | translate: { n: p.maxEmployees }) : ('landing.pricing.unlimitedEmployees' | translate) }}</li>
+                @if (p.maxAdmins) { <li>{{ 'landing.pricing.admins' | translate: { n: p.maxAdmins } }}</li> }
+                @if (p.maxTeams) { <li>{{ 'landing.pricing.teams' | translate: { n: p.maxTeams } }}</li> }
+              </ul>
+              @if (p.features.length) {
+                <ul class="plan__features">
+                  @for (f of p.features; track f) { <li>{{ 'landing.planFeatures.' + f | translate }}</li> }
+                </ul>
+              }
+              @if (price(p) !== null) {
+                <button type="button" class="lq-btn lq-btn--lg" [class.lq-btn--primary]="p.featured" [class.lq-btn--line]="!p.featured"
+                  (click)="go('signup', planValue(p))">{{ 'landing.pricing.choose' | translate }}</button>
+              } @else {
+                <a class="lq-btn lq-btn--lg lq-btn--line" [href]="'mailto:' + settings.salesEmail">{{ 'landing.pricing.contact' | translate }}</a>
+              }
+            </article>
+          }
+        </div>
+        <p class="pricing__note">{{ 'landing.pricing.note' | translate }}</p>
+      </div>
+    </section>
+
+    <!-- ============ signup ============ -->
+    <section class="signup" id="signup">
+      <div class="wrap signup__in">
+        <div class="signup__aside">
+          <h2>{{ 'landing.signup.title' | translate }}</h2>
+          <p>{{ 'landing.signup.sub' | translate: { days: settings.trialDays } }}</p>
+          <ul>
+            <li>{{ 'landing.signup.b1' | translate }}</li>
+            <li>{{ 'landing.signup.b2' | translate }}</li>
+            <li>{{ 'landing.signup.b3' | translate }}</li>
+          </ul>
+          <p class="signup__help">
+            {{ 'landing.signup.help' | translate }}
+            <a [href]="'mailto:' + settings.salesEmail">{{ settings.salesEmail }}</a>
+          </p>
+        </div>
+
+        <div class="signup__card">
+          @if (result) {
+            <div class="done" role="status">
+              <span class="done__mark iconify" data-icon="solar:check-circle-bold"></span>
+              <h3>{{ 'landing.signup.done.title' | translate }}</h3>
+              <p>{{ 'landing.signup.done.text' | translate }}</p>
+              <dl>
+                <dt>{{ 'landing.signup.done.username' | translate }}</dt>
+                <dd dir="ltr">{{ result.username }}</dd>
+                <dt>{{ 'landing.signup.done.careers' | translate }}</dt>
+                <dd dir="ltr"><a [routerLink]="settings.careersPath + result.companyCode">{{ settings.careersPath }}{{ result.companyCode }}</a></dd>
+              </dl>
+              <a class="lq-btn lq-btn--primary lq-btn--lg" routerLink="/authentication/login">{{ 'landing.signup.done.login' | translate }}</a>
+            </div>
+          } @else {
+            <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+              <fieldset>
+                <legend>{{ 'landing.signup.company' | translate }}</legend>
+                <div class="f">
+                  <label for="companyName">{{ 'landing.signup.f.companyName' | translate }}</label>
+                  <input id="companyName" formControlName="companyName" autocomplete="organization" [class.bad]="invalid('companyName')" />
+                  @if (invalid('companyName')) { <small class="err">{{ 'landing.signup.errors.required' | translate }}</small> }
+                </div>
+                <div class="f">
+                  <label for="companyCode">{{ 'landing.signup.f.companyCode' | translate }}</label>
+                  <div class="prefix" dir="ltr" [class.bad]="invalid('companyCode') || codeTaken">
+                    <span>{{ settings.careersPath }}</span>
+                    <input id="companyCode" formControlName="companyCode" (input)="onCodeInput()" autocapitalize="off" spellcheck="false" />
+                  </div>
+                  @if (codeTaken) {
+                    <small class="err">{{ 'landing.signup.errors.codeTaken' | translate }}</small>
+                  } @else if (invalid('companyCode')) {
+                    <small class="err">{{ 'landing.signup.errors.code' | translate }}</small>
+                  } @else {
+                    <small class="hint">{{ 'landing.signup.f.companyCodeHint' | translate }}</small>
+                  }
+                </div>
+                <div class="row2">
+                  <div class="f">
+                    <label for="employees">{{ 'landing.signup.f.employees' | translate }}</label>
+                    <select id="employees" formControlName="employees">
+                      @for (r of employeeRanges; track r) { <option [value]="r">{{ r }}</option> }
+                    </select>
+                  </div>
+                  <div class="f">
+                    <label for="planId">{{ 'landing.signup.f.plan' | translate }}</label>
+                    <select id="planId" formControlName="planId">
+                      @for (p of plans; track planValue(p)) {
+                        @if (price(p) !== null) { <option [value]="planValue(p)">{{ planName(p) }}</option> }
+                      }
+                    </select>
+                  </div>
+                </div>
+              </fieldset>
+
+              <fieldset>
+                <legend>{{ 'landing.signup.admin' | translate }}</legend>
+                <div class="row2">
+                  <div class="f">
+                    <label for="firstName">{{ 'landing.signup.f.firstName' | translate }}</label>
+                    <input id="firstName" formControlName="firstName" autocomplete="given-name" [class.bad]="invalid('firstName')" />
+                    @if (invalid('firstName')) { <small class="err">{{ 'landing.signup.errors.required' | translate }}</small> }
+                  </div>
+                  <div class="f">
+                    <label for="lastName">{{ 'landing.signup.f.lastName' | translate }}</label>
+                    <input id="lastName" formControlName="lastName" autocomplete="family-name" [class.bad]="invalid('lastName')" />
+                    @if (invalid('lastName')) { <small class="err">{{ 'landing.signup.errors.required' | translate }}</small> }
+                  </div>
+                </div>
+                <div class="row2">
+                  <div class="f">
+                    <label for="email">{{ 'landing.signup.f.email' | translate }}</label>
+                    <input id="email" type="email" dir="ltr" formControlName="email" autocomplete="email" [class.bad]="invalid('email')" />
+                    @if (invalid('email')) { <small class="err">{{ 'landing.signup.errors.email' | translate }}</small> }
+                  </div>
+                  <div class="f">
+                    <label for="phone">{{ 'landing.signup.f.phone' | translate }}</label>
+                    <input id="phone" type="tel" dir="ltr" formControlName="phone" autocomplete="tel" placeholder="+966 5x xxx xxxx" [class.bad]="invalid('phone')" />
+                    @if (invalid('phone')) { <small class="err">{{ 'landing.signup.errors.phone' | translate }}</small> }
+                  </div>
+                </div>
+                <div class="row2">
+                  <div class="f">
+                    <label for="password">{{ 'landing.signup.f.password' | translate }}</label>
+                    <div class="pw">
+                      <input id="password" [type]="showPassword ? 'text' : 'password'" dir="ltr" formControlName="password"
+                        autocomplete="new-password" [class.bad]="invalid('password')" />
+                      <button type="button" (click)="showPassword = !showPassword" [attr.aria-pressed]="showPassword"
+                        [attr.aria-label]="(showPassword ? 'login.hidePassword' : 'login.showPassword') | translate">
+                        <span class="iconify" [attr.data-icon]="showPassword ? 'solar:eye-closed-linear' : 'solar:eye-linear'"></span>
+                      </button>
+                    </div>
+                    <small [class.err]="invalid('password')" [class.hint]="!invalid('password')">{{ 'landing.signup.errors.password' | translate }}</small>
+                  </div>
+                  <div class="f">
+                    <label for="confirmPassword">{{ 'landing.signup.f.confirmPassword' | translate }}</label>
+                    <input id="confirmPassword" [type]="showPassword ? 'text' : 'password'" dir="ltr" formControlName="confirmPassword"
+                      autocomplete="new-password" [class.bad]="form.hasError('mismatch') && form.get('confirmPassword')?.touched" />
+                    @if (form.hasError('mismatch') && form.get('confirmPassword')?.touched) {
+                      <small class="err">{{ 'landing.signup.errors.mismatch' | translate }}</small>
+                    }
+                  </div>
+                </div>
+              </fieldset>
+
+              <label class="check">
+                <input type="checkbox" formControlName="acceptTerms" />
+                <span>{{ 'landing.signup.f.terms' | translate }}</span>
+              </label>
+              @if (invalid('acceptTerms')) { <small class="err">{{ 'landing.signup.errors.terms' | translate }}</small> }
+
+              @if (submitError) { <div class="alert" role="alert">{{ submitError }}</div> }
+
+              <button type="submit" class="lq-btn lq-btn--primary lq-btn--lg lq-btn--block" [disabled]="submitting">
+                {{ (submitting ? 'landing.signup.creating' : 'landing.signup.submit') | translate }}
+              </button>
+              <p class="signin">{{ 'landing.signup.haveAccount' | translate }}
+                <a routerLink="/authentication/login">{{ 'landing.nav.login' | translate }}</a></p>
+            </form>
+          }
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ faq ============ -->
+    <section class="faq" id="faq">
+      <div class="wrap faq__in">
+        <h2>{{ 'landing.faq.title' | translate }}</h2>
+        <div class="faq__list">
+          @for (q of faqs; track q) {
+            <div class="qa" [class.open]="openFaq === q">
+              <h3>
+                <button type="button" [attr.aria-expanded]="openFaq === q" [attr.aria-controls]="'a-' + q"
+                  (click)="openFaq = openFaq === q ? null : q">
+                  {{ 'landing.faq.' + q + '.q' | translate }}
+                  <span class="pm" aria-hidden="true"></span>
+                </button>
+              </h3>
+              <div class="qa__a" [id]="'a-' + q" [hidden]="openFaq !== q">
+                <p>{{ 'landing.faq.' + q + '.a' | translate }}</p>
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============ footer ============ -->
+  <footer class="foot">
+    <div class="wrap foot__in">
+      <div class="foot__brand">
+        <img [src]="brand.logoBilingualOnDark" [alt]="brand.fullName" width="150" height="59" />
+        <p>{{ 'landing.footer.tagline' | translate }}</p>
+      </div>
+      <div class="foot__cols">
+        <div>
+          <h4>{{ 'landing.footer.product' | translate }}</h4>
+          <button type="button" (click)="go('roles')">{{ 'landing.nav.features' | translate }}</button>
+          <button type="button" (click)="go('modules')">{{ 'landing.nav.modules' | translate }}</button>
+          <button type="button" (click)="go('pricing')">{{ 'landing.nav.pricing' | translate }}</button>
+          <a routerLink="/page">{{ 'landing.nav.blog' | translate }}</a>
+        </div>
+        <div>
+          <h4>{{ 'landing.footer.account' | translate }}</h4>
+          <a routerLink="/authentication/login">{{ 'landing.nav.login' | translate }}</a>
+          <button type="button" (click)="go('signup')">{{ 'landing.nav.start' | translate }}</button>
+        </div>
+        <div>
+          <h4>{{ 'landing.footer.contact' | translate }}</h4>
+          <a [href]="'mailto:' + settings.salesEmail" dir="ltr">{{ settings.salesEmail }}</a>
+          <a [href]="'tel:' + settings.salesPhone.replace(' ', '')" dir="ltr">{{ settings.salesPhone }}</a>
+        </div>
+      </div>
+    </div>
+    <div class="wrap foot__legal">© {{ year }} {{ brand.name }}. {{ 'landing.footer.rights' | translate }}</div>
+  </footer>
+</div>

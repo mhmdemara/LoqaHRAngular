@@ -1,0 +1,54 @@
+<form [formGroup]="form" style="min-width:1000px;" [dir]="(directionService.dir$ | async)">
+  <div fxLayout="row" fxLayoutAlign="end center" mat-dialog-title>
+    <button class="text-secondary" mat-dialog-close mat-icon-button type="button">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+
+  <mat-divider class="-mx-6 text-border"></mat-divider>
+
+  <mat-dialog-content fxLayout="column">
+    <div class="flex row">
+
+      <mat-form-field appearance="outline" class="col-md-6">
+        <mat-label>{{'branchUsers.name' | translate}}</mat-label>
+        <input formControlName="name" matInput type="text" required readonly />
+        <mat-error *ngIf="form.get('name').hasError('required') && form.get('name').touched">
+          {{"errorMsg.This field is required" |translate}}
+        </mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="col-md-6">
+        <mat-label>{{'branchUsers.assignedUsers' | translate}}</mat-label>
+        <mat-select formControlName="usersIDs" required multiple>
+          <mat-option>
+            <ngx-mat-select-search [formControl]="formControl"
+              noEntriesFoundLabel="{{'shared.noDataAvailable'|translate}}"
+              placeholderLabel="{{'actions.search'|translate}}"
+              (ngModelChange)="filterUsers($event)"></ngx-mat-select-search>
+          </mat-option>
+          <mat-option *ngFor="let item of filteredUsers" [value]="item.id">
+            {{item.name }}
+          </mat-option>
+        </mat-select>
+        <mat-error *ngIf="form.get('usersIDs').hasError('required') && form.get('usersIDs').touched">
+          {{"errorMsg.This field is required" |translate}}
+        </mat-error>
+      </mat-form-field>
+
+    </div>
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button mat-button mat-dialog-close type="button">{{'actions.cancel' | translate}} </button>
+    <button mat-raised-button *ngIf="isCreateMode()" (click)="submit()" color="primary" mat-button
+      [disabled]="form.invalid">
+      {{'actions.create' | translate}}
+    </button>
+    <button mat-raised-button *ngIf="isUpdateMode()" (click)="submit()" color="primary" mat-button
+      [disabled]="form.invalid">
+      {{'actions.update' | translate}}
+    </button>
+  </mat-dialog-actions>
+
+</form>

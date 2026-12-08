@@ -1,0 +1,75 @@
+<form style="min-width:1200px;">
+
+  <div fxLayout="row" fxLayoutAlign="end center" mat-dialog-title>
+    <button class="text-secondary" mat-dialog-close mat-icon-button type="button">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+
+  <mat-divider class="-mx-6 text-border"></mat-divider>
+
+  <mat-dialog-content fxLayout="column" [dir]="(directionService.dir$ | async)">
+
+    <div class="row">
+      <div class="col-4">
+        <h5>{{'leaveRequestDetails.employee' | translate}}</h5>
+        <span class="info">{{getUsername()}}</span>
+      </div>
+      <div class="col-4">
+        <h5>{{'leaveRequestDetails.period' | translate}}</h5>
+        <span class="info">{{defaults.fromDate}} - {{defaults.toDate}}</span>
+      </div>
+      <div class="col-4">
+        <h5>{{'leaveRequestDetails.leaveType' | translate}}</h5>
+        <span class="info">{{defaults.leaveType}}</span>
+      </div>
+    </div>
+
+    <br>
+    <br>
+
+    <div class="row">
+
+      <div class="col-4">
+        <h5>{{'leaveRequestDetails.comments' | translate}}</h5>
+        <span class="info">{{defaults.comments}}</span>
+      </div>
+
+      <div class="col-4">
+        <h5>{{'leaveRequestDetails.approvedBy' | translate}}</h5>
+        <span class="info">{{defaults.approvedBy}}</span>
+      </div>
+      <div class="col-4">
+        <h5>{{'leaveRequestDetails.approvedOn' | translate}}</h5>
+        <span class="info">{{defaults.approvedOn}}</span>
+      </div>
+    </div>
+
+    <br>
+    <br>
+
+    <div class="row">
+      <div class="col-4">
+        <h5>{{'leaveRequestDetails.status' | translate}}</h5>
+        <span class="info">{{ defaults.status ? (('statuses.' + defaults.status) | translate) : '' }}</span>
+      </div>
+      <div class="col-4">
+        <h5>{{'leaveRequestDetails.createdOn' | translate}}</h5>
+        <span class="info">{{defaults.createdOn}}</span>
+      </div>
+      <div class="col-4">
+        <h5>{{'leaveRequest.image' | translate}}</h5>
+        <span class="info">
+          @if(defaults.image){
+            <img [src]="this.imageBaseUrl + defaults.image" alt="users" width="48" class="rounded" />
+            }
+          @else {
+          <span>{{'shared.notExist'|translate}}</span>
+          }
+        </span>
+      </div>
+    </div>
+
+  </mat-dialog-content>
+
+</form>

@@ -1,0 +1,117 @@
+<h2 mat-dialog-title class="req-dialog__title">
+  <span class="req-dialog__icon"><i-tabler [name]="type.icon"></i-tabler></span>
+  <span>
+    {{ (isEdit ? 'essRequests.editTitle' : 'essRequests.newTitle') | translate: { type: (type.title | translate) } }}
+  </span>
+</h2>
+
+<mat-dialog-content [formGroup]="form" class="req-dialog__content">
+  <div class="req-dialog__loading" *ngIf="loading">
+    <mat-spinner diameter="32"></mat-spinner>
+  </div>
+
+  <div class="ess-form-grid" *ngIf="!loading">
+    <!-- HR: the employee the request is for -->
+    <mat-form-field appearance="outline" class="ess-span-all" *ngIf="pickEmployee">
+      <mat-label>{{ 'essRequests.f.employee' | translate }}</mat-label>
+      <mat-icon matPrefix>person</mat-icon>
+      <mat-select formControlName="employeeId">
+        <mat-option>
+          <ngx-mat-select-search
+            [formControl]="employeeSearch"
+            [placeholderLabel]="'shared.typeToSearch' | translate"
+            [noEntriesFoundLabel]="'shared.noDataAvailable' | translate"
+          ></ngx-mat-select-search>
+        </mat-option>
+        <mat-option *ngFor="let e of employees" [value]="e.id">{{ e.name }}</mat-option>
+      </mat-select>
+      <mat-error>{{ 'errorMsg.This field is required' | translate }}</mat-error>
+    </mat-form-field>
+
+    <ng-container *ngFor="let f of type.fields">
+      <ng-container *ngIf="visible(f)">
+        <!-- select -->
+        <mat-form-field appearance="outline" *ngIf="f.kind === 'select'" [class.ess-span-all]="f.span">
+          <mat-label>{{ f.label | translate }}</mat-label>
+          <mat-select [formControlName]="f.key" [required]="isRequired(f)">
+            <mat-option *ngIf="!isRequired(f)" [value]="null">—</mat-option>
+            <mat-option *ngFor="let o of options(f); trackBy: trackOpt" [value]="o.value">
+              {{ o.translate ? (o.label | translate) : o.label }}
+            </mat-option>
+          </mat-select>
+          <mat-hint *ngIf="!f.options && !options(f).length">{{ 'essRequests.noOptions' | translate }}</mat-hint>
+          <mat-error>{{ 'errorMsg.This field is required' | translate }}</mat-error>
+        </mat-form-field>
+
+        <!-- date -->
+        <mat-form-field appearance="outline" *ngIf="f.kind === 'date'" [class.ess-span-all]="f.span">
+          <mat-label>{{ f.label | translate }}</mat-label>
+          <input matInput [matDatepicker]="picker" [formControlName]="f.key" [required]="isRequired(f)" />
+          <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+          <mat-datepicker #picker></mat-datepicker>
+          <mat-error>{{ 'errorMsg.This field is required' | translate }}</mat-error>
+        </mat-form-field>
+
+        <!-- time -->
+        <mat-form-field appearance="outline" *ngIf="f.kind === 'time'" [class.ess-span-all]="f.span">
+          <mat-label>{{ f.label | translate }}</mat-label>
+          <input matInput type="time" [formControlName]="f.key" [required]="isRequired(f)" />
+          <mat-error>{{ 'errorMsg.This field is required' | translate }}</mat-error>
+        </mat-form-field>
+
+        <!-- text -->
+        <mat-form-field appearance="outline" *ngIf="f.kind === 'text'" [class.ess-span-all]="f.span">
+          <mat-label>{{ f.label | translate }}</mat-label>
+          <input matInput [formControlName]="f.key" [required]="isRequired(f)" [attr.maxlength]="f.maxLength" />
+          <mat-hint align="end" *ngIf="f.maxLength">{{ form.controls[f.key].value?.length || 0 }} / {{ f.maxLength }}</mat-hint>
+          <mat-error>{{ 'errorMsg.This field is required' | translate }}</mat-error>
+        </mat-form-field>
+
+        <!-- textarea -->
+        <mat-form-field appearance="outline" *ngIf="f.kind === 'textarea'" [class.ess-span-all]="f.span">
+          <mat-label>{{ f.label | translate }}</mat-label>
+          <textarea matInput rows="3" [formControlName]="f.key" [required]="isRequired(f)" [attr.maxlength]="f.maxLength"></textarea>
+          <mat-hint align="end" *ngIf="f.maxLength">{{ form.controls[f.key].value?.length || 0 }} / {{ f.maxLength }}</mat-hint>
+          <mat-error>{{ 'errorMsg.This field is required' | translate }}</mat-error>
+        </mat-form-field>
+
+        <!-- checkbox -->
+        <div class="req-dialog__check" *ngIf="f.kind === 'checkbox'" [class.ess-span-all]="f.span">
+          <mat-checkbox color="primary" [formControlName]="f.key">{{ f.label | translate }}</mat-checkbox>
+        </div>
+
+        <!-- file -->
+        <div class="req-dialog__file ess-span-all" *ngIf="f.kind === 'file'">
+          <input #fileInput type="file" hidden accept=".pdf,.png,.jpg,.jpeg" (change)="onFile($event, f)" />
+          <button mat-stroked-button type="button" (click)="fileInput.click()">
+            <mat-icon>attach_file</mat-icon>
+            {{ f.label | translate }}<span *ngIf="isRequired(f)"> *</span>
+          </button>
+          <span class="req-dialog__file-name" *ngIf="fileName">
+            {{ fileName }}
+            <button mat-icon-button type="button" (click)="clearFile(f, fileInput)" [attr.aria-label]="'actions.clear' | translate">
+              <mat-icon>close</mat-icon>
+            </button>
+          </span>
+          <span class="req-dialog__file-error" *ngIf="isRequired(f) && !fileName && form.controls[f.key].touched">
+            {{ 'essRequests.err.attachmentRequired' | translate }}
+          </span>
+        </div>
+      </ng-container>
+    </ng-container>
+  </div>
+
+  <div class="ess-note m-t-12" *ngIf="travelDays">
+    <mat-icon>event</mat-icon>
+    <span>{{ 'essRequests.travelDays' | translate: { days: travelDays } }}</span>
+  </div>
+  <div class="ess-note error m-t-12" *ngIf="formError">{{ formError | translate }}</div>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button mat-dialog-close [disabled]="saving">{{ 'actions.cancel' | translate }}</button>
+  <button mat-flat-button color="primary" (click)="save()" [disabled]="loading || saving">
+    <mat-spinner *ngIf="saving" diameter="18" class="req-dialog__btn-spinner"></mat-spinner>
+    {{ (isEdit ? 'actions.save' : 'essRequests.submit') | translate }}
+  </button>
+</mat-dialog-actions>

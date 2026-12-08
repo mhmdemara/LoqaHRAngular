@@ -1,0 +1,31 @@
+<app-auth-shell [step]="2" [title]="'forgot.step2.title' | translate"
+  [subtitle]="'forgot.step2.sub' | translate" [subtitleLtr]="masked">
+  <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <mat-label class="mat-subtitle-2 f-s-14 f-w-600 m-b-12 d-block">{{ 'forgot.step2.code' | translate }}</mat-label>
+    <mat-form-field appearance="outline" class="width-100" color="primary">
+      <input matInput formControlName="otp" (input)="onOtpInput()" inputmode="numeric" autocomplete="one-time-code"
+        dir="ltr" maxlength="8" class="fp-otp" placeholder="• • • • • •" />
+      @if (form.controls.otp.touched && form.controls.otp.hasError('required')) {
+        <mat-error>{{ 'errorMsg.This field is required' | translate }}</mat-error>
+      } @else if (form.controls.otp.touched && form.controls.otp.hasError('pattern')) {
+        <mat-error>{{ 'forgot.step2.invalid' | translate }}</mat-error>
+      }
+    </mat-form-field>
+
+    <button mat-flat-button color="primary" class="width-100" type="submit" [disabled]="verifying">
+      {{ (verifying ? 'forgot.step2.verifying' : 'forgot.step2.verify') | translate }}
+    </button>
+  </form>
+
+  <p class="lq-auth__new">
+    @if (secondsLeft > 0) {
+      {{ 'forgot.step2.resendIn' | translate: { s: secondsLeft } }}
+    } @else {
+      {{ 'forgot.step2.noCode' | translate }}
+      <a href="" (click)="$event.preventDefault(); resend()" [attr.aria-disabled]="resending">{{ 'forgot.step2.resend' | translate }}</a>
+    }
+  </p>
+  <p class="lq-auth__new" style="margin-top: 8px">
+    <a routerLink="/authentication/forgot-password">{{ 'forgot.step2.changePhone' | translate }}</a>
+  </p>
+</app-auth-shell>

@@ -1,0 +1,62 @@
+<div class="row main-title-container">
+  <span class="main-title">
+    {{'settings.basicSettings.title'|translate}}
+  </span>
+</div>
+
+
+<mat-card class="cardWithShadow theme-card" [formGroup]="form">
+
+  <mat-card-content>
+    <div class="row">
+      <mat-form-field appearance="outline" class="col-lg-6 col-md-6 col-sm-6 col-xs-12">
+        <mat-label>{{ 'settings.basicSettings.appName' | translate }}
+        </mat-label>
+        <input matInput formControlName="appName" required />
+        <mat-error *ngIf="form.get('appName').hasError('required') && form.get('appName').touched">
+          {{'errorMsg.This field is required'|translate}}
+        </mat-error>
+      </mat-form-field>
+      <mat-form-field appearance="outline" class="col-lg-6 col-md-6 col-sm-6 col-xs-12">
+        <mat-label>{{ 'settings.basicSettings.appVersion' | translate }}
+        </mat-label>
+        <input matInput formControlName="appVersion" required />
+        <mat-error *ngIf="form.get('appVersion').hasError('required') && form.get('appVersion').touched">
+          {{'errorMsg.This field is required'|translate}}
+        </mat-error>
+      </mat-form-field>
+      <mat-form-field appearance="outline" class="col-lg-6 col-md-6 col-sm-6 col-xs-12">
+        <mat-label>{{ 'settings.basicSettings.country' | translate }}
+        </mat-label>
+        <input matInput formControlName="country" required />
+        <mat-error *ngIf="form.get('country').hasError('required') && form.get('country').touched">
+          {{'errorMsg.This field is required'|translate}}
+        </mat-error>
+      </mat-form-field>
+      <mat-form-field appearance="outline" class="col-lg-6 col-md-6 col-sm-6 col-xs-12">
+        <mat-label>{{ 'settings.basicSettings.currency' | translate }}
+        </mat-label>
+        <input matInput formControlName="currency" required />
+        <mat-error *ngIf="form.get('currency').hasError('required') && form.get('currency').touched">
+          {{'errorMsg.This field is required'|translate}}
+        </mat-error>
+      </mat-form-field>
+      <mat-form-field appearance="outline" class="col-lg-6 col-md-6 col-sm-6 col-xs-12">
+        <mat-label>{{ 'settings.basicSettings.currencySymbol' | translate }}
+        </mat-label>
+        <input matInput formControlName="currencySymbol" required />
+        <mat-error *ngIf="form.get('currencySymbol').hasError('required') && form.get('currencySymbol').touched">
+          {{'errorMsg.This field is required'|translate}}
+        </mat-error>
+      </mat-form-field>
+      <mat-form-field appearance="outline" class="col-lg-6 col-md-6 col-sm-6 col-xs-12">
+        <mat-label>{{ 'settings.basicSettings.phoneCountryCode' | translate }}
+        </mat-label>
+        <input matInput formControlName="phoneCountryCode" required />
+        <mat-error *ngIf="form.get('phoneCountryCode').hasError('required') && form.get('phoneCountryCode').touched">
+          {{'errorMsg.This field is required'|translate}}
+        </mat-error>
+      </mat-form-field>
+    </div>
+  </mat-card-content>
+</mat-card>

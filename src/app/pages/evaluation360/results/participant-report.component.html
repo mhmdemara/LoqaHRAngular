@@ -1,0 +1,138 @@
+<div class="e360-page" *ngIf="r as rep; else loadingTpl">
+  <div class="e360-header">
+    <div>
+      <button class="e360-link no-print" (click)="back()">‹ Back</button>
+      <h2>{{ rep.employeeName }}</h2>
+      <div class="e360-sub">
+        {{ rep.jobName }} <span *ngIf="rep.employeeCode">· {{ rep.employeeCode }}</span> · {{ rep.cycleName }}
+        <span class="e360-badge" [ngClass]="rep.cycleStatus">{{ rep.cycleStatus }}</span>
+      </div>
+    </div>
+    <button class="e360-btn no-print" (click)="print()">Print / PDF</button>
+  </div>
+
+  <div class="e360-alert warn" *ngIf="!rep.isEmployeeView && rep.cycleStatus === 'Active'">
+    Live report: the cycle is still active, numbers will change until it is closed.
+  </div>
+  <div class="e360-alert success" *ngIf="rep.isEmployeeView">
+    To protect anonymity, peers and direct reports are shown only when at least the minimum number of colleagues answered.
+  </div>
+
+  <!-- summary -->
+  <div class="e360-grid" style="margin-bottom:16px">
+    <div class="e360-stat score">
+      <div class="v">{{ rep.finalPercent != null ? (rep.finalPercent | number:'1.0-1') + '%' : '—' }}</div>
+      <div class="l">Overall weighted score<span *ngIf="rep.finalOnScale != null"> · {{ rep.finalOnScale | number:'1.0-2' }} / {{ rep.ratingScale }}</span></div>
+    </div>
+    <div class="e360-stat"><div class="v">{{ rep.responsesCount }}/{{ rep.invitedCount }}</div><div class="l">Responses</div></div>
+  </div>
+
+  <!-- groups -->
+  <div class="e360-card">
+    <h3>By rater group</h3>
+    <div class="grp" *ngFor="let g of rep.groups">
+      <div class="grp-name">
+        <strong>{{ label(g.group) }}</strong>
+        <div class="e360-muted">{{ g.responsesCount }}/{{ g.invitedCount }} responses · weight {{ g.weight }}%</div>
+      </div>
+      <ng-container *ngIf="!g.hidden; else hiddenTpl">
+        <div class="e360-bar big"><span [style.width.%]="g.percent ?? 0"></span></div>
+        <div class="grp-val">{{ g.average != null ? (g.average | number:'1.0-2') : '—' }}</div>
+      </ng-container>
+      <ng-template #hiddenTpl>
+        <div class="e360-muted hidden-note">Not shown (too few responses) – still counted in the overall score</div>
+      </ng-template>
+    </div>
+  </div>
+
+  <!-- competencies -->
+  <div class="e360-card" *ngIf="rep.competencies.length">
+    <h3>Competencies · self vs others</h3>
+    <div class="e360-table-wrap">
+      <table class="e360-table">
+        <thead>
+          <tr>
+            <th>Competency</th>
+            <th *ngFor="let k of groupKeys" class="e360-num">{{ label(k) }}</th>
+            <th class="e360-num">Others avg</th>
+            <th class="e360-num">Gap</th>
+            <th class="e360-num">Weighted</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let c of rep.competencies">
+            <td><strong>{{ c.name }}</strong><div class="e360-muted" dir="rtl" *ngIf="c.nameAr">{{ c.nameAr }}</div></td>
+            <td *ngFor="let k of groupKeys" class="e360-num">{{ c.byGroup[k] != null ? (c.byGroup[k] | number:'1.0-2') : '—' }}</td>
+            <td class="e360-num"><strong>{{ c.othersAverage != null ? (c.othersAverage | number:'1.0-2') : '—' }}</strong></td>
+            <td class="e360-num gap" [ngClass]="gapClass(c.gap)">{{ c.gap != null ? ((c.gap > 0 ? '+' : '') + (c.gap | number:'1.0-2')) : '—' }}</td>
+            <td class="e360-num">{{ c.weightedPercent != null ? (c.weightedPercent | number:'1.0-1') + '%' : '—' }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="e360-sub" style="margin-top:8px">Gap = others − self. A negative gap means the self rating is higher than how others see it (possible blind spot).</div>
+  </div>
+
+  <!-- strengths / development -->
+  <div class="two-col">
+    <div class="e360-card">
+      <h3>Top strengths</h3>
+      <div class="sd" *ngFor="let q of rep.strengths">
+        <div>{{ q.text }}<div class="e360-muted">{{ q.competencyName }}</div></div>
+        <strong>{{ q.othersAverage | number:'1.0-2' }}</strong>
+      </div>
+      <div class="e360-muted" *ngIf="!rep.strengths.length">—</div>
+    </div>
+    <div class="e360-card">
+      <h3>Development areas</h3>
+      <div class="sd" *ngFor="let q of rep.developmentAreas">
+        <div>{{ q.text }}<div class="e360-muted">{{ q.competencyName }}</div></div>
+        <strong>{{ q.othersAverage | number:'1.0-2' }}</strong>
+      </div>
+      <div class="e360-muted" *ngIf="!rep.developmentAreas.length">—</div>
+    </div>
+  </div>
+
+  <!-- questions -->
+  <div class="e360-card" *ngIf="rep.questions.length">
+    <h3>All questions</h3>
+    <div class="e360-table-wrap">
+      <table class="e360-table">
+        <thead><tr><th>Question</th><th class="e360-num">Self</th><th class="e360-num">Others</th><th style="width:30%"></th></tr></thead>
+        <tbody>
+          <tr *ngFor="let q of rep.questions">
+            <td>{{ q.text }}<div class="e360-muted">{{ q.competencyName }} · {{ q.responsesCount }} responses</div></td>
+            <td class="e360-num">{{ q.selfScore ?? '—' }}</td>
+            <td class="e360-num"><strong>{{ q.othersAverage != null ? (q.othersAverage | number:'1.0-2') : '—' }}</strong></td>
+            <td>
+              <div class="dual">
+                <div class="e360-bar"><span [style.width.%]="pct(q.othersAverage)"></span></div>
+                <div class="e360-bar self"><span [style.width.%]="pct(q.selfScore)"></span></div>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="e360-sub legend"><span class="sw"></span> others <span class="sw self"></span> self</div>
+  </div>
+
+  <!-- comments -->
+  <div class="e360-card">
+    <h3>Comments ({{ rep.comments.length }})</h3>
+    <div class="e360-muted" *ngIf="!rep.comments.length">No comments.</div>
+    <div class="comment" *ngFor="let c of rep.comments">
+      <div class="e360-muted small">
+        <span *ngIf="c.group">{{ label(c.group) }}</span><span *ngIf="c.group"> · </span><span>{{ c.question || 'Overall' }}</span>
+      </div>
+      <div>“{{ c.text }}”</div>
+    </div>
+  </div>
+</div>
+
+<ng-template #loadingTpl>
+  <div class="e360-page">
+    <div class="e360-alert error" *ngIf="error">{{ error.message }}</div>
+    <div class="e360-empty" *ngIf="!error">Loading…</div>
+  </div>
+</ng-template>

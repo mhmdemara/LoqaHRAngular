@@ -1,0 +1,67 @@
+<div class="e360-page" *ngIf="form as f; else loadingTpl">
+  <div class="e360-header">
+    <div>
+      <a class="e360-link" routerLink="../../my-evaluations">‹ My evaluations</a>
+      <h2>{{ f.raterType === 'Self' ? 'Self evaluation' : f.employeeName }}</h2>
+      <div class="e360-sub">
+        {{ f.cycleName }} · {{ f.raterType === 'Self' ? 'about yourself' : 'you are rating as: ' + label(f.raterType) }}
+        · due {{ f.endDate | date:'dd/MM/yyyy' }}
+      </div>
+    </div>
+    <div class="e360-row">
+      <span class="e360-muted">{{ answered }}/{{ allQuestions.length }} answered</span>
+    </div>
+  </div>
+
+  <div class="e360-alert warn" *ngIf="f.isReadOnly">
+    {{ f.status === 'Submitted' ? 'This evaluation was submitted and can no longer be changed.' : 'This evaluation cycle is not open for answers.' }}
+  </div>
+  <div class="e360-alert error" *ngIf="error">{{ error.message }}<ul *ngIf="error.details?.length"><li *ngFor="let d of error.details">{{ d }}</li></ul></div>
+  <div class="e360-alert success" *ngIf="info">{{ info }}</div>
+
+  <div class="e360-card scale-legend" *ngIf="!f.isReadOnly">
+    <strong>Rating scale 1 – {{ f.ratingScale }}</strong>
+    <span class="e360-muted"> · 1 = needs significant improvement · {{ f.ratingScale }} = outstanding. Click a selected value again to clear it.</span>
+  </div>
+
+  <div class="e360-card" *ngFor="let c of f.competencies">
+    <h3>{{ c.name }} <span class="e360-muted" *ngIf="c.nameAr" dir="rtl">· {{ c.nameAr }}</span></h3>
+    <div class="e360-sub" *ngIf="c.description" style="margin-top:-6px; margin-bottom:10px">{{ c.description }}</div>
+
+    <div class="question" *ngFor="let q of c.questions" [class.missing]="showMissing && q.isRequired && !isAnswered(q)">
+      <div class="q-text">
+        {{ q.text }} <span class="req" *ngIf="q.isRequired">*</span>
+        <div class="e360-muted" dir="rtl" *ngIf="q.textAr">{{ q.textAr }}</div>
+      </div>
+
+      <div class="scale" *ngIf="q.questionType === 'Rating'" role="radiogroup">
+        <button type="button" *ngFor="let s of scale" class="pt" [class.on]="q.score === s"
+                [disabled]="f.isReadOnly" [attr.aria-checked]="q.score === s" role="radio"
+                [title]="scaleHint(s)" (click)="setScore(q, s)">{{ s }}</button>
+      </div>
+
+      <textarea class="e360-input comment" maxlength="2000" [disabled]="f.isReadOnly"
+                [placeholder]="q.questionType === 'Text' ? 'Your answer' : 'Optional comment / example'"
+                [(ngModel)]="q.comment"></textarea>
+    </div>
+  </div>
+
+  <div class="e360-card">
+    <h3>Overall comment</h3>
+    <textarea class="e360-input comment" style="min-height:90px" maxlength="2000" [disabled]="f.isReadOnly"
+              placeholder="Strengths, what to keep doing, what to improve…" [(ngModel)]="f.overallComment"></textarea>
+  </div>
+
+  <div class="e360-row actions" *ngIf="!f.isReadOnly">
+    <span class="e360-spacer"></span>
+    <button class="e360-btn" [disabled]="saving" (click)="save(false)">Save draft</button>
+    <button class="e360-btn primary" [disabled]="saving" (click)="save(true)">Submit evaluation</button>
+  </div>
+</div>
+
+<ng-template #loadingTpl>
+  <div class="e360-page">
+    <div class="e360-alert error" *ngIf="error">{{ error.message }}</div>
+    <div class="e360-empty" *ngIf="!error">Loading…</div>
+  </div>
+</ng-template>

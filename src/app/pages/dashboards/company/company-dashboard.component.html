@@ -1,0 +1,246 @@
+<div class="dash">
+  <!-- header + period filter (one row, above everything) -->
+  <header class="dash__head">
+    <div>
+      <h1>{{ 'dash.company.title' | translate }}</h1>
+      @if (data) {
+        <p>{{ data.period.from | date: 'd MMM' : undefined : lang }} – {{ data.period.to | date: 'd MMM y' : undefined : lang }}</p>
+      }
+    </div>
+    <div class="seg" role="radiogroup" [attr.aria-label]="'dash.period' | translate">
+      @for (p of presets; track p) {
+        <button type="button" role="radio" [attr.aria-checked]="preset === p" [class.on]="preset === p" (click)="setPreset(p)">
+          {{ 'dash.presets.' + p | translate }}
+        </button>
+      }
+    </div>
+  </header>
+
+  @if (loading && !data) {
+    <div class="skel-grid" aria-busy="true">
+      <div class="skel skel--wide"></div>
+      @for (i of [1, 2, 3, 4]; track i) { <div class="skel"></div> }
+      <div class="skel skel--tall"></div><div class="skel skel--tall"></div>
+    </div>
+  } @else if (failed && !data) {
+    <div class="dash__state" role="alert">
+      <p>{{ 'dash.loadError' | translate }}</p>
+      <button type="button" class="btn-line" (click)="load()">{{ 'dash.retry' | translate }}</button>
+    </div>
+  } @else if (data) {
+    <div [class.is-refreshing]="loading">
+      <!-- ============ today: the one bold band ============ -->
+      <section class="today" [attr.aria-label]="'dash.today.title' | translate">
+        <div class="today__main">
+          <div class="today__title">
+            <h2>{{ 'dash.today.title' | translate }}</h2>
+            <span>{{ data.today.date | date: 'EEEE d MMMM' : undefined : lang }}</span>
+            @if (data.today.isHoliday) { <span class="tag tag--gold">{{ 'dash.today.holiday' | translate }}</span> }
+          </div>
+          <div class="today__nums">
+            <div><b>{{ n(data.today.present) }}</b><span><i class="sw sw--present"></i>{{ 'dash.today.present' | translate }}</span></div>
+            <div><b>{{ n(data.today.onLeave) }}</b><span><i class="sw sw--leave"></i>{{ 'dash.today.onLeave' | translate }}</span></div>
+            <div><b>{{ n(data.today.notCheckedIn) }}</b><span><i class="sw sw--none"></i>{{ 'dash.today.notCheckedIn' | translate }}</span></div>
+            <div class="minor"><b>{{ n(data.today.onPermission) }}</b><span>{{ 'dash.today.onPermission' | translate }}</span></div>
+          </div>
+          <!-- proportion of the active workforce -->
+          <div class="today__bar" role="img"
+            [attr.aria-label]="('dash.today.present' | translate) + ' ' + data.today.present + ', ' + ('dash.today.onLeave' | translate) + ' ' + data.today.onLeave + ', ' + ('dash.today.notCheckedIn' | translate) + ' ' + data.today.notCheckedIn">
+            <span class="sw--present" [style.width.%]="pct(data.today.present, todayTotal)" [title]="('dash.today.present' | translate) + ': ' + data.today.present"></span>
+            <span class="sw--leave" [style.width.%]="pct(data.today.onLeave, todayTotal)" [title]="('dash.today.onLeave' | translate) + ': ' + data.today.onLeave"></span>
+            <span class="sw--none" [style.width.%]="pct(data.today.notCheckedIn, todayTotal)" [title]="('dash.today.notCheckedIn' | translate) + ': ' + data.today.notCheckedIn"></span>
+          </div>
+          <small class="today__note">{{ 'dash.today.note' | translate: { n: n(data.workforce.activeEmployees) } }}</small>
+        </div>
+
+        <a class="today__approvals" routerLink="/request-management/all-pending-requests">
+          <span class="lbl">{{ 'dash.approvals.pending' | translate }}</span>
+          <b>{{ n(data.approvals.pending) }}</b>
+          @if (data.approvals.pendingOverThreeDays > 0) {
+            <span class="warn">{{ 'dash.approvals.overThreeDays' | translate: { n: n(data.approvals.pendingOverThreeDays) } }}</span>
+          } @else {
+            <span class="ok">{{ 'dash.approvals.onTime' | translate }}</span>
+          }
+          <span class="go">{{ 'dash.approvals.open' | translate }}</span>
+        </a>
+      </section>
+
+      <!-- ============ KPI tiles ============ -->
+      <section class="tiles">
+        <div class="tile">
+          <span class="tile__lbl">{{ 'dash.kpi.activeEmployees' | translate }}</span>
+          <b class="tile__val">{{ n(data.workforce.activeEmployees) }}</b>
+          <span class="tile__sub">
+            @if (data.workforce.joiners) { +{{ n(data.workforce.joiners) }} {{ 'dash.kpi.joiners' | translate }} }
+            @if (data.workforce.leavers) { <span class="sep"></span>−{{ n(data.workforce.leavers) }} {{ 'dash.kpi.leavers' | translate }} }
+            @if (!data.workforce.joiners && !data.workforce.leavers) { {{ 'dash.kpi.noChange' | translate }} }
+          </span>
+        </div>
+        <div class="tile">
+          <span class="tile__lbl">{{ 'dash.kpi.turnover' | translate }}</span>
+          <b class="tile__val">{{ n(data.workforce.turnoverRate, 1) }}<small>%</small></b>
+          <span class="tile__sub">{{ 'dash.kpi.turnoverHint' | translate }}</span>
+        </div>
+        <div class="tile">
+          <span class="tile__lbl">{{ 'dash.kpi.requests' | translate }}</span>
+          <b class="tile__val">{{ n(requestsTotal) }}</b>
+          <span class="tile__sub">{{ 'dash.kpi.approvalRate' | translate: { n: n(data.approvals.approvalRate, 1) } }}</span>
+        </div>
+        <div class="tile">
+          <span class="tile__lbl">{{ 'dash.kpi.openJobs' | translate }}</span>
+          <b class="tile__val">{{ n(data.recruitment.openJobs) }}</b>
+          <span class="tile__sub">{{ 'dash.kpi.vacanciesApps' | translate: { v: n(data.recruitment.openVacancies), a: n(data.recruitment.applications) } }}</span>
+        </div>
+        <div class="tile">
+          <span class="tile__lbl">{{ 'dash.kpi.hires' | translate }}</span>
+          <b class="tile__val">{{ n(data.recruitment.hires) }}</b>
+          <span class="tile__sub">{{ 'dash.kpi.inPeriod' | translate }}</span>
+        </div>
+        <div class="tile">
+          <span class="tile__lbl">{{ 'dash.kpi.evaluation' | translate }}</span>
+          @if (data.evaluation.cycleId) {
+            <b class="tile__val">{{ n(data.evaluation.completionRate, 0) }}<small>%</small></b>
+            <span class="meter" role="meter" aria-valuemin="0" aria-valuemax="100" [attr.aria-valuenow]="data.evaluation.completionRate">
+              <span [style.width.%]="data.evaluation.completionRate"></span>
+            </span>
+            <span class="tile__sub" [title]="data.evaluation.cycleName">{{ data.evaluation.cycleName }}</span>
+          } @else {
+            <b class="tile__val tile__val--muted">–</b>
+            <span class="tile__sub">{{ 'dash.kpi.noCycle' | translate }}</span>
+          }
+        </div>
+        <div class="tile">
+          <span class="tile__lbl">{{ 'dash.kpi.expenses' | translate }}</span>
+          <b class="tile__val">{{ n(data.money.expensesApproved) }}<small> {{ 'dash.sar' | translate }}</small></b>
+          <span class="tile__sub">{{ 'dash.kpi.expensesPending' | translate: { n: n(data.money.expensesPending) } }}</span>
+        </div>
+        <div class="tile">
+          <span class="tile__lbl">{{ 'dash.kpi.loans' | translate }}</span>
+          <b class="tile__val">{{ n(data.money.loansApproved) }}<small> {{ 'dash.sar' | translate }}</small></b>
+          <span class="tile__sub">{{ 'dash.kpi.inPeriod' | translate }}</span>
+        </div>
+      </section>
+
+      <!-- ============ requests ============ -->
+      <section class="row row--2-1">
+        <app-dash-chart
+          [title]="'dash.charts.requestsTrend' | translate"
+          [subtitle]="'dash.charts.last12' | translate"
+          type="bar" [stacked]="true" [height]="300" [locale]="lang"
+          [categories]="trend.categories" [series]="trend.series"
+        ></app-dash-chart>
+
+        <section class="panel" [attr.aria-label]="'dash.charts.byType' | translate">
+          <header class="panel__head">
+            <h3>{{ 'dash.charts.byType' | translate }}</h3>
+            <span class="muted">{{ 'dash.kpi.pendingN' | translate: { n: n(pendingRequests) } }}</span>
+          </header>
+          <ul class="legend">
+            <li><i [style.background]="statusColors.good"></i>{{ 'dash.status.approved' | translate }}</li>
+            <li><i [style.background]="statusColors.warning"></i>{{ 'dash.status.pending' | translate }}</li>
+            <li><i [style.background]="statusColors.critical"></i>{{ 'dash.status.rejected' | translate }}</li>
+            <li><i [style.background]="statusColors.neutral"></i>{{ 'dash.status.other' | translate }}</li>
+          </ul>
+          <ul class="types">
+            @for (r of data.requests; track r.type) {
+              @if (r.total > 0) {
+                <li>
+                  <span class="types__name">{{ 'dash.requestTypes.' + r.type | translate }}</span>
+                  <span class="types__bar" [style.width.%]="pct(r.total, maxRequests)">
+                    @if (r.hasStatus) {
+                      <i [style.flex]="r.approved" [style.background]="statusColors.good" [title]="('dash.status.approved' | translate) + ': ' + r.approved"></i>
+                      <i [style.flex]="r.pending" [style.background]="statusColors.warning" [title]="('dash.status.pending' | translate) + ': ' + r.pending"></i>
+                      <i [style.flex]="r.rejected" [style.background]="statusColors.critical" [title]="('dash.status.rejected' | translate) + ': ' + r.rejected"></i>
+                      <i [style.flex]="r.cancelled" [style.background]="statusColors.neutral" [title]="('dash.status.cancelled' | translate) + ': ' + r.cancelled"></i>
+                    } @else {
+                      <i [style.flex]="1" [style.background]="statusColors.neutral"></i>
+                    }
+                  </span>
+                  <b class="types__n">{{ n(r.total) }}</b>
+                </li>
+              }
+            }
+            @if (!requestsTotal) { <li class="empty">{{ 'dash.noRequests' | translate }}</li> }
+          </ul>
+        </section>
+      </section>
+
+      <!-- ============ attendance + leave + people ============ -->
+      <section class="row row--3">
+        <app-dash-chart
+          [title]="'dash.charts.attendance' | translate"
+          [subtitle]="'dash.charts.last30' | translate"
+          type="area" [height]="260" [locale]="lang"
+          [categories]="attendance.categories" [series]="attendance.series"
+        ></app-dash-chart>
+        <app-dash-chart
+          [title]="'dash.charts.leaveDays' | translate"
+          [subtitle]="'dash.charts.inPeriod' | translate"
+          type="hbar" [height]="260" [locale]="lang" [unit]="' ' + ('dash.days' | translate)"
+          [categories]="leaveTypes.categories" [series]="leaveTypes.series"
+        ></app-dash-chart>
+        <app-dash-chart
+          [title]="'dash.charts.teams' | translate"
+          [subtitle]="genderText"
+          type="hbar" [height]="260" [locale]="lang"
+          [categories]="teams.categories" [series]="teams.series"
+        ></app-dash-chart>
+      </section>
+
+      <!-- ============ recruitment + upcoming + approvals by type ============ -->
+      <section class="row row--3">
+        <app-dash-chart
+          [title]="'dash.charts.funnel' | translate"
+          [subtitle]="'dash.charts.funnelSub' | translate"
+          [emptyText]="'dash.noApplications' | translate"
+          type="hbar" [height]="260" [locale]="lang"
+          [categories]="funnel.categories" [series]="funnel.series"
+        ></app-dash-chart>
+
+        <section class="panel">
+          <header class="panel__head">
+            <h3>{{ 'dash.upcoming.title' | translate }}</h3>
+            <span class="muted">{{ 'dash.upcoming.sub' | translate }}</span>
+          </header>
+          @if (data.upcomingLeaves.length) {
+            <ul class="people">
+              @for (l of data.upcomingLeaves; track l.userId + l.from) {
+                <li>
+                  <span class="av">{{ l.employeeName?.charAt(0) }}</span>
+                  <div><b>{{ l.employeeName }}</b><small>{{ l.leaveType }}</small></div>
+                  <span class="when">{{ l.from | date: 'd MMM' : undefined : lang }}<small>{{ 'dash.upcoming.days' | translate: { n: l.days } }}</small></span>
+                </li>
+              }
+            </ul>
+          } @else {
+            <p class="empty">{{ 'dash.upcoming.empty' | translate }}</p>
+          }
+        </section>
+
+        <section class="panel">
+          <header class="panel__head">
+            <h3>{{ 'dash.approvals.byType' | translate }}</h3>
+            @if (data.approvals.oldestPendingDays > 0) {
+              <span class="muted">{{ 'dash.approvals.oldest' | translate: { n: n(data.approvals.oldestPendingDays, 1) } }}</span>
+            }
+          </header>
+          @if (data.approvals.pendingByType.length) {
+            <ul class="rank">
+              @for (p of data.approvals.pendingByType.slice(0, 7); track p.key) {
+                <li>
+                  <span>{{ p.label }}</span>
+                  <span class="rank__bar"><i [style.width.%]="pct(p.value, data.approvals.pendingByType[0].value)"></i></span>
+                  <b>{{ n(p.value) }}</b>
+                </li>
+              }
+            </ul>
+          } @else {
+            <p class="empty">{{ 'dash.approvals.none' | translate }}</p>
+          }
+        </section>
+      </section>
+
+      <p class="dash__foot">{{ 'dash.generated' | translate: { t: (data.generatedAt | date: 'shortTime' : undefined : lang) } }}</p>
+    </div>
+  }
+</div>

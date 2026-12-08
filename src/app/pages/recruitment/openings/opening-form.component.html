@@ -1,0 +1,143 @@
+<a class="ess-back-link" routerLink="/recruitment/openings"><mat-icon>arrow_back</mat-icon>{{ 'recruitment.openings.back' | translate }}</a>
+<div class="ess-page-header">
+  <div>
+    <h2 class="ess-page-title">{{ id ? (('recruitment.openings.edit' | translate) + ' ' + reference) : ('recruitment.openings.add' | translate) }}</h2>
+    <div class="ess-page-subtitle" *ngIf="requisitionNumber">{{ 'recruitment.openings.fromRequisition' | translate: { n: requisitionNumber } }}</div>
+  </div>
+  <div class="ess-page-actions">
+    <button mat-flat-button color="primary" [disabled]="saving" (click)="save()"><mat-icon>save</mat-icon>{{ 'actions.save' | translate }}</button>
+  </div>
+</div>
+<mat-progress-bar mode="indeterminate" *ngIf="loading || saving"></mat-progress-bar>
+<div class="ess-note error" *ngIf="errors.length"><mat-icon>error</mat-icon><ul><li *ngFor="let e of errors">{{ e | translate }}</li></ul></div>
+
+<form [formGroup]="form">
+  <div class="ess-note warning" *ngIf="exception">
+    <mat-icon>gpp_maybe</mat-icon>
+    <div class="w-100">
+      <strong>{{ 'recruitment.openings.exceptionTitle' | translate }}</strong>
+      <div>{{ 'recruitment.openings.exceptionHint' | translate }}</div>
+      <mat-form-field appearance="outline" class="w-100 m-t-12">
+        <mat-label>{{ 'recruitment.openings.exceptionReason' | translate }}</mat-label>
+        <textarea matInput rows="2" formControlName="exceptionReason" maxlength="1000" required></textarea>
+      </mat-form-field>
+    </div>
+  </div>
+
+  <mat-card class="cardWithShadow theme-card ess-card">
+    <mat-card-content>
+      <div class="ess-card-title"><mat-icon>work</mat-icon>{{ 'recruitment.openings.basics' | translate }}</div>
+      <div class="ess-form-grid">
+        <mat-form-field appearance="outline" class="ess-span-2">
+          <mat-label>{{ 'recruitment.openings.publicTitle' | translate }}</mat-label>
+          <input matInput formControlName="title" maxlength="150" required />
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'recruitment.openings.titleAr' | translate }}</mat-label>
+          <input matInput formControlName="titleAr" maxlength="150" dir="rtl" />
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'recruitment.common.department' | translate }}</mat-label>
+          <input matInput formControlName="departmentCode" [matAutocomplete]="deptAuto" maxlength="50" required [readonly]="!exception" />
+          <mat-autocomplete #deptAuto><mat-option *ngFor="let d of lookups.departments" [value]="d.value">{{ d.name }}</mat-option></mat-autocomplete>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'recruitment.common.jobTitle' | translate }}</mat-label>
+          <input matInput formControlName="jobTitle" [matAutocomplete]="jobAuto" maxlength="120" required [readonly]="!exception" />
+          <mat-autocomplete #jobAuto><mat-option *ngFor="let j of lookups.jobTitles" [value]="j">{{ j }}</mat-option></mat-autocomplete>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'recruitment.common.branch' | translate }}</mat-label>
+          <mat-select formControlName="branchId">
+            <mat-option [value]="null">{{ 'recruitment.common.allBranches' | translate }}</mat-option>
+            <mat-option *ngFor="let b of lookups.branches" [value]="+b.value">{{ b.name }}</mat-option>
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'recruitment.common.employmentType' | translate }}</mat-label>
+          <mat-select formControlName="employmentType">
+            <mat-option *ngFor="let t of employmentTypes" [value]="t">{{ 'recruitment.enums.employmentType.' + t | translate }}</mat-option>
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'recruitment.common.workLocation' | translate }}</mat-label>
+          <input matInput formControlName="workLocation" maxlength="150" />
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'recruitment.common.vacancies' | translate }}</mat-label>
+          <input matInput type="number" min="1" formControlName="vacancies" required />
+          <mat-hint *ngIf="!exception">{{ 'recruitment.openings.vacanciesHint' | translate }}</mat-hint>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'recruitment.common.recruiter' | translate }}</mat-label>
+          <mat-select formControlName="recruiterId">
+            <mat-option [value]="null">{{ 'recruitment.openings.unassigned' | translate }}</mat-option>
+            <mat-option *ngFor="let u of lookups.recruiters" [value]="u.id">{{ u.name }}</mat-option>
+          </mat-select>
+        </mat-form-field>
+        <app-rec-user-picker formControlName="hiringManagerId" label="recruitment.common.hiringManager" [initialName]="hiringManagerName"></app-rec-user-picker>
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'recruitment.openings.screeningTemplate' | translate }}</mat-label>
+          <mat-select formControlName="screeningTemplateId">
+            <mat-option [value]="null">{{ 'recruitment.openings.defaultTemplate' | translate }}</mat-option>
+            <mat-option *ngFor="let t of screeningTemplates" [value]="t.id">{{ t.name }}</mat-option>
+          </mat-select>
+        </mat-form-field>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  <mat-card class="cardWithShadow theme-card ess-card">
+    <mat-card-content>
+      <div class="ess-card-title"><mat-icon>article</mat-icon>{{ 'recruitment.openings.advert' | translate }}</div>
+      <div class="ess-form-grid">
+        <mat-form-field appearance="outline" class="ess-span-all">
+          <mat-label>{{ 'recruitment.openings.description' | translate }}</mat-label>
+          <textarea matInput rows="6" formControlName="description" maxlength="4000"></textarea>
+          <mat-hint>{{ 'recruitment.openings.descriptionHint' | translate }}</mat-hint>
+        </mat-form-field>
+        <mat-form-field appearance="outline" class="ess-span-all">
+          <mat-label>{{ 'recruitment.openings.descriptionAr' | translate }}</mat-label>
+          <textarea matInput rows="4" formControlName="descriptionAr" maxlength="4000" dir="rtl"></textarea>
+        </mat-form-field>
+        <mat-form-field appearance="outline" class="ess-span-all">
+          <mat-label>{{ 'recruitment.openings.requirements' | translate }}</mat-label>
+          <textarea matInput rows="4" formControlName="requirements" maxlength="4000"></textarea>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'recruitment.common.minExperience' | translate }}</mat-label>
+          <input matInput type="number" min="0" max="60" formControlName="minExperienceYears" />
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'recruitment.common.salaryFrom' | translate }}</mat-label>
+          <input matInput type="number" min="0" formControlName="salaryFrom" />
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'recruitment.common.salaryTo' | translate }}</mat-label>
+          <input matInput type="number" min="0" formControlName="salaryTo" />
+        </mat-form-field>
+        <mat-slide-toggle formControlName="showSalary" color="primary" class="rec-toggle">{{ 'recruitment.openings.showSalary' | translate }}</mat-slide-toggle>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  <mat-card class="cardWithShadow theme-card ess-card">
+    <mat-card-content>
+      <div class="ess-card-title"><mat-icon>public</mat-icon>{{ 'recruitment.openings.publishing' | translate }}</div>
+      <div class="ess-form-grid">
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'recruitment.openings.publishDate' | translate }}</mat-label>
+          <input matInput [matDatepicker]="pd" formControlName="publishDate" />
+          <mat-datepicker-toggle matSuffix [for]="pd"></mat-datepicker-toggle><mat-datepicker #pd></mat-datepicker>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'recruitment.openings.closeDate' | translate }}</mat-label>
+          <input matInput [matDatepicker]="cd" formControlName="closeDate" />
+          <mat-datepicker-toggle matSuffix [for]="cd"></mat-datepicker-toggle><mat-datepicker #cd></mat-datepicker>
+        </mat-form-field>
+        <mat-slide-toggle formControlName="isPublic" color="primary" class="rec-toggle">{{ 'recruitment.openings.isPublic' | translate }}</mat-slide-toggle>
+      </div>
+      <p class="ess-sub">{{ 'recruitment.openings.publishHint' | translate }}</p>
+    </mat-card-content>
+  </mat-card>
+</form>

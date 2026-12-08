@@ -1,0 +1,29 @@
+<form style="min-width:1200px;">
+  <div fxLayout="row" fxLayoutAlign="end center" mat-dialog-title>
+    <button class="text-secondary" mat-dialog-close mat-icon-button type="button">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+
+  <mat-divider class="-mx-6 text-border"></mat-divider>
+
+  <mat-dialog-content fxLayout="column" [dir]="(directionService.dir$ | async)">
+
+    <h3 class="title">{{record.title}}</h3>
+
+    <section class="example-section">
+      <span class="example-list-section">
+        <ul>
+          @for(task of record.items; track task; let i = $index){
+          <li>
+
+            <mat-checkbox>
+              <span class="item-label"> {{task.label}}</span>
+            </mat-checkbox>
+          </li>
+          }
+        </ul>
+      </span>
+    </section>
+  </mat-dialog-content>
+</form>

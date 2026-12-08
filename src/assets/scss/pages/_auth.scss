@@ -1,0 +1,209 @@
+.blank-layout-container {
+  height: 100vh;
+  display: flex;
+  background-size: cover;
+  align-items: center;
+}
+
+.auth-title {
+  font-size: 36px;
+  line-height: 44px;
+}
+
+.img-height {
+  height: calc(100vh - 83px);
+}
+
+.custom-row {
+  &.row {
+    margin-right: -8px;
+    margin-left: -8px;
+    .col-2,
+    .col-12 {
+      padding-right: 8px;
+      padding-left: 8px;
+    }
+  }
+}
+
+.or-border {
+  position: relative;
+  text-align: center;
+  &:before {
+    content: "";
+    position: absolute;
+    left: 0;
+    width: 100px;
+    top: 50%;
+    height: 1px;
+    background: $borderColor;
+  }
+  &:after {
+    content: "";
+    position: absolute;
+    right: 0;
+    width: 100px;
+    top: 50%;
+    height: 1px;
+    background: $borderColor;
+  }
+}
+
+.boxed-auth {
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+}
+
+.max-width-form {
+  max-width: 450px;
+}
+
+.mat-mdc-form-field.mat-form-field-invalid {
+  .mdc-notched-outline__leading,
+  .mdc-notched-outline__notch,
+  .mdc-notched-outline__trailing {
+    border-color: $error !important;
+  }
+}
+
+
+// ---------------------------------------------------------------
+// LoqaHR sign-in: brand panel + form
+// ---------------------------------------------------------------
+.lq-auth {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: minmax(360px, 0.9fr) 1.1fr;
+  background: #fff;
+
+  &__brand {
+    position: relative;
+    overflow: hidden;
+    background: var(--brand-primary);
+    color: #fff;
+    padding: 48px clamp(32px, 4vw, 64px);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    // the logo's rounded foot
+    &::after {
+      content: "";
+      position: absolute;
+      inset-inline-end: -120px;
+      bottom: -140px;
+      width: 420px;
+      height: 300px;
+      border-radius: 999px;
+      background: var(--brand-secondary);
+      opacity: 0.22;
+    }
+  }
+  &__logo img {
+    height: 64px;
+    display: block;
+  }
+  &__pitch {
+    position: relative;
+    z-index: 1;
+    max-width: 30ch;
+    h2 {
+      font-size: clamp(28px, 2.8vw, 40px);
+      line-height: 1.25;
+      font-weight: 700;
+      margin: 0;
+      color: #fff;
+    }
+    p {
+      margin-top: 14px;
+      font-size: 17px;
+      line-height: 1.6;
+      color: rgba(255, 255, 255, 0.8);
+    }
+  }
+  &__main {
+    display: flex;
+    flex-direction: column;
+    padding: 28px clamp(20px, 5vw, 64px);
+  }
+  &__top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  &__mobile-logo {
+    visibility: hidden;
+    img {
+      height: 34px;
+      display: block;
+    }
+  }
+  &__back {
+    color: var(--brand-text-muted);
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 500;
+    &:hover {
+      color: var(--brand-primary);
+    }
+  }
+  &__box {
+    width: 100%;
+    max-width: 440px;
+    margin: auto;
+    padding-block: 32px;
+    h1 {
+      font-size: 32px;
+      font-weight: 700;
+      color: var(--brand-ink);
+      margin: 0;
+    }
+  }
+  &__sub {
+    margin: 8px 0 28px;
+    color: var(--brand-text-muted);
+    font-size: 15.5px;
+  }
+  &__new {
+    margin-top: 28px;
+    text-align: center;
+    color: var(--brand-text-muted);
+    font-size: 14.5px;
+    a {
+      color: var(--brand-primary);
+      font-weight: 600;
+      text-decoration: none;
+    }
+  }
+  .custom-row {
+    margin: 0 !important;
+    justify-content: stretch !important;
+    > .col-8 {
+      flex: 1;
+      max-width: 100%;
+      padding: 0;
+    }
+    button {
+      height: 48px;
+      border-radius: 999px;
+    }
+  }
+  .mat-mdc-fab.mat-mdc-extended-fab {
+    height: 52px;
+    border-radius: 999px;
+    box-shadow: none;
+  }
+  .m-s-auto {
+    margin-inline-start: auto;
+  }
+
+  @media (max-width: 900px) {
+    grid-template-columns: 1fr;
+    &__brand {
+      display: none;
+    }
+    &__mobile-logo {
+      visibility: visible;
+    }
+  }
+}

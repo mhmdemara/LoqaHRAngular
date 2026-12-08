@@ -1,0 +1,100 @@
+<div class="cb">
+  <div class="cb-head">
+    <mat-icon class="cb-icon">rule</mat-icon>
+    <span class="f-w-600">{{ 'workflow.condition.title' | translate }}</span>
+    <span class="cb-muted" *ngIf="!rows.length && !text">{{ 'workflow.condition.alwaysApplies' | translate }}</span>
+    <span class="cb-spacer"></span>
+    <ng-container *ngIf="!readonly">
+      <button mat-button type="button" color="primary" (click)="toggleAdvanced()">
+        {{ (advanced ? 'workflow.condition.simpleEditor' : 'workflow.condition.advanced') | translate }}
+      </button>
+      <button mat-button type="button" color="warn" *ngIf="rows.length || text" (click)="clear()">
+        {{ 'actions.clear' | translate }}
+      </button>
+    </ng-container>
+  </div>
+
+  <!-- simple mode -->
+  <ng-container *ngIf="!advanced">
+    <div class="cb-row" *ngFor="let r of rows; let i = index">
+      <mat-form-field appearance="outline" class="cb-join" subscriptSizing="dynamic" *ngIf="i > 0">
+        <mat-select [(ngModel)]="r.join" (ngModelChange)="changed()" [disabled]="readonly">
+          <mat-option value="and">{{ 'workflow.condition.and' | translate }}</mat-option>
+          <mat-option value="or">{{ 'workflow.condition.or' | translate }}</mat-option>
+        </mat-select>
+      </mat-form-field>
+      <span class="cb-if" *ngIf="i === 0">{{ 'workflow.condition.if' | translate }}</span>
+
+      <mat-form-field appearance="outline" class="cb-field" subscriptSizing="dynamic">
+        <mat-label>{{ 'workflow.condition.field' | translate }}</mat-label>
+        <mat-select [(ngModel)]="r.field" (ngModelChange)="onFieldChange(r)" [disabled]="readonly">
+          <mat-option *ngFor="let f of fields" [value]="f.name">{{ f.name }}</mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="cb-op" subscriptSizing="dynamic">
+        <mat-label>{{ 'workflow.condition.operator' | translate }}</mat-label>
+        <mat-select [(ngModel)]="r.op" (ngModelChange)="changed()" [disabled]="readonly">
+          <mat-option *ngFor="let o of opsFor(r)" [value]="o.op">{{ 'workflow.condition.ops.' + o.key | translate }}</mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="cb-val" subscriptSizing="dynamic" [ngSwitch]="fieldOf(r.field)?.type">
+        <mat-label>{{ 'workflow.condition.value' | translate }}</mat-label>
+        <mat-select *ngSwitchCase="'bool'" [(ngModel)]="r.value" (ngModelChange)="changed()" [disabled]="readonly">
+          <mat-option value="true">{{ 'shared.true' | translate }}</mat-option>
+          <mat-option value="false">{{ 'shared.false' | translate }}</mat-option>
+        </mat-select>
+        <mat-select *ngSwitchCase="'enum'" [(ngModel)]="r.value" (ngModelChange)="changed()" [disabled]="readonly || isList(r)" [hidden]="isList(r)">
+          <mat-option *ngFor="let o of fieldOf(r.field)?.options" [value]="o">{{ o }}</mat-option>
+        </mat-select>
+        <input matInput *ngSwitchCase="'date'" type="date" [(ngModel)]="r.value" (ngModelChange)="changed()" [readonly]="readonly" />
+        <input matInput *ngSwitchDefault [(ngModel)]="r.value" (ngModelChange)="changed()" [readonly]="readonly"
+          [placeholder]="(isList(r) ? 'workflow.condition.listPlaceholder' : 'workflow.condition.valuePlaceholder') | translate" />
+      </mat-form-field>
+
+      <button mat-icon-button type="button" color="warn" *ngIf="!readonly" (click)="removeRow(i)" [matTooltip]="'actions.delete' | translate">
+        <mat-icon>close</mat-icon>
+      </button>
+    </div>
+
+    <button mat-stroked-button color="primary" type="button" *ngIf="!readonly" (click)="addRow()" [disabled]="!fields.length">
+      <mat-icon>add</mat-icon> {{ 'workflow.condition.addRule' | translate }}
+    </button>
+  </ng-container>
+
+  <!-- advanced mode -->
+  <ng-container *ngIf="advanced">
+    <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+      <mat-label>{{ 'workflow.condition.expression' | translate }}</mat-label>
+      <textarea matInput rows="3" class="cb-code" [(ngModel)]="text" (ngModelChange)="onTextChange()" [readonly]="readonly"
+        [placeholder]="'workflow.condition.expressionPlaceholder' | translate"></textarea>
+    </mat-form-field>
+    <div class="cb-fields" *ngIf="!readonly">
+      <span class="cb-muted">{{ 'workflow.condition.fields' | translate }}:</span>
+      <button type="button" class="ess-chip clickable" *ngFor="let f of fields" (click)="insertField(f.name)" [matTooltip]="f.type">{{ f.name }}</button>
+    </div>
+    <div class="cb-muted cb-small">{{ 'workflow.condition.syntaxHelp' | translate }}</div>
+  </ng-container>
+
+  <div class="cb-preview" *ngIf="!advanced && text" dir="ltr"><code>{{ text }}</code></div>
+
+  <div class="cb-validate" *ngIf="!readonly">
+    <mat-form-field appearance="outline" class="cb-test" subscriptSizing="dynamic">
+      <mat-label>{{ 'workflow.condition.testRequestId' | translate }}</mat-label>
+      <input matInput type="number" min="1" [(ngModel)]="testId" />
+    </mat-form-field>
+    <button mat-stroked-button type="button" [disabled]="validating || !text" (click)="validate()">
+      <mat-icon>fact_check</mat-icon>
+      {{ (testId ? 'workflow.condition.validateAndTest' : 'workflow.condition.validate') | translate }}
+    </button>
+    <span class="text-success f-w-600" *ngIf="result?.isValid && result?.testResult == null">✓ {{ 'workflow.condition.valid' | translate }}</span>
+    <span class="text-success f-w-600" *ngIf="result?.isValid && result?.testResult === true">✓ {{ 'workflow.condition.applies' | translate: { id: testId } }}</span>
+    <span class="text-warning f-w-600" *ngIf="result?.isValid && result?.testResult === false">{{ 'workflow.condition.skipped' | translate: { id: testId } }}</span>
+    <span class="text-error" *ngIf="result && !result.isValid">✕ {{ result.error }}</span>
+    <span class="text-error" *ngIf="errorMessage">{{ errorMessage | translate }}</span>
+  </div>
+  <div class="cb-values" *ngIf="testValues().length" dir="ltr">
+    <span *ngFor="let v of testValues()"><b>{{ v.key }}</b> = {{ v.value ?? 'null' }}</span>
+  </div>
+</div>

@@ -1,0 +1,117 @@
+// Material palettes built from src/brand/brand.config.ts (edit colors there, not here).
+$mat-primary: (
+  100: $brand-primary-light,
+  500: $brand-primary,
+  700: $brand-primary-dark,
+  contrast: (
+    100: $brand-primary-darker,
+    500: $brand-on-primary,
+    700: $brand-on-primary
+  )
+);
+$mat-secondary: (
+  100: $brand-secondary-lighter,
+  500: $brand-secondary,
+  700: $brand-secondary-dark,
+  contrast: (
+    100: $brand-on-secondary,
+    500: $brand-on-secondary,
+    700: $brand-on-secondary
+  )
+);
+
+$mat-warn: (
+  100: $brand-danger-lighter,
+  500: $brand-danger,
+  700: $brand-danger-dark,
+  contrast: (
+    100: $brand-danger-dark,
+    500: $brand-on-danger,
+    700: $brand-on-danger
+  )
+);
+
+$theme-primary: mat.m2-define-palette($mat-primary, 500);
+$theme-accent: mat.m2-define-palette($mat-secondary, 500);
+$theme-warn: mat.m2-define-palette($mat-warn, 500);
+
+$bluetheme: mat.m2-define-light-theme(
+  (
+    color: (
+      primary: $theme-primary,
+      accent: $theme-accent,
+      warn: $theme-warn
+    ),
+    typography:
+      mat.m2-define-typography-config(
+        $font-family: $brand-font-family,
+        $subtitle-2: mat.m2-define-typography-level(14px, 14px, 400),
+        $subtitle-1: mat.m2-define-typography-level(21px, 26px, 500),
+        $headline-6: mat.m2-define-typography-level(18px, 26px, 600),
+        $headline-5: mat.m2-define-typography-level(24px, 30px, 700),
+        $button: mat.m2-define-typography-level(14px, 14px, 400),
+        $body-1: mat.m2-define-typography-level(14px, 20px, 400),
+        $body-2: mat.m2-define-typography-level(16px, 22px, 400)
+      )
+  )
+);
+
+$darkbluetheme: mat.m2-define-dark-theme(
+  (
+    color: (
+      primary: $theme-primary,
+      accent: $theme-accent,
+      warn: $theme-warn
+    ),
+    typography:
+      mat.m2-define-typography-config(
+        $font-family: $brand-font-family,
+        $subtitle-2: mat.m2-define-typography-level(14px, 14px, 400),
+        $subtitle-1: mat.m2-define-typography-level(21px, 26px, 500),
+        $headline-6: mat.m2-define-typography-level(18px, 26px, 600),
+        $headline-5: mat.m2-define-typography-level(24px, 30px, 700),
+        $button: mat.m2-define-typography-level(14px, 14px, 400),
+        $body-1: mat.m2-define-typography-level(14px, 20px, 400),
+        $body-2: mat.m2-define-typography-level(16px, 22px, 400)
+      )
+  )
+);
+
+.mdc-list-item:hover::before {
+  --mdc-list-list-item-hover-state-layer-color: var(--brand-primary);
+  --mdc-list-list-item-focus-state-layer-color: var(--brand-primary);
+}
+
+.bg-primary {
+  background: mat.m2-get-color-from-palette($theme-primary, 500) !important;
+}
+
+.mdc-text-field--outlined:not(.mdc-text-field--disabled).mdc-text-field--focused .mdc-notched-outline__leading,
+.mdc-text-field--outlined:not(.mdc-text-field--disabled).mdc-text-field--focused .mdc-notched-outline__notch,
+.mdc-text-field--outlined:not(.mdc-text-field--disabled).mdc-text-field--focused .mdc-notched-outline__trailing {
+  border-color: mat.m2-get-color-from-palette($theme-primary, 500) !important;
+}
+
+.mat-mdc-mini-fab .mat-mdc-button-persistent-ripple::before {
+  background-color: mat.m2-get-color-from-palette($theme-primary, 500) !important;
+}
+
+.mat-mdc-mini-fab.mat-inherit:hover {
+  color: mat.m2-get-color-from-palette($theme-primary, 500) !important;
+}
+
+.activeMenu {
+  background-color: mat.m2-get-color-from-palette($theme-primary, 500) !important;
+}
+
+.mat-mdc-outlined-button {
+  &.mat-primary {
+    border-color: mat.m2-get-color-from-palette($theme-primary, 500) !important;
+  }
+  &.mat-accent {
+    border-color: mat.m2-get-color-from-palette($theme-accent, 500) !important;
+  }
+  &.mat-warn {
+    border-color: mat.m2-get-color-from-palette($theme-warn, 500) !important;
+  }
+}

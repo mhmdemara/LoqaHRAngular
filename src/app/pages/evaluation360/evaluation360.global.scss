@@ -1,0 +1,109 @@
+// Global styles of the 360 evaluation screens (scoped under .e360-page). No UI library required.
+// Add once to src/styles.scss:   @import 'app/evaluation360/evaluation360.global';
+// Override the variables below to match the ESS theme.
+.e360-page {
+  --e360-primary: var(--app-primary, var(--brand-primary));
+  --e360-primary-soft: color-mix(in srgb, var(--e360-primary) 12%, transparent);
+  --e360-border: var(--brand-border-soft);
+  --e360-muted: var(--brand-text-muted);
+  --e360-bg: #ffffff;
+  --e360-bg-soft: var(--brand-surface-soft);
+  --e360-success: var(--brand-success-dark);
+  --e360-warning: var(--brand-warning-dark);
+  --e360-danger: var(--brand-danger-dark);
+  --e360-radius: 10px;
+
+  display: block;
+  color: var(--brand-text);
+  font-size: 14px;
+  padding: 16px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+.e360-header { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+.e360-header h2 { margin: 0; font-size: 20px; }
+.e360-sub { color: var(--e360-muted); font-size: 13px; margin-top: 2px; }
+
+.e360-card {
+  background: var(--e360-bg);
+  border: 1px solid var(--e360-border);
+  border-radius: var(--e360-radius);
+  padding: 16px;
+  margin-bottom: 16px;
+}
+.e360-card h3 { margin: 0 0 12px; font-size: 16px; }
+
+.e360-grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+.e360-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.e360-spacer { flex: 1; }
+
+.e360-field { display: flex; flex-direction: column; gap: 4px; }
+.e360-field label { font-size: 12px; color: var(--e360-muted); font-weight: 600; }
+.e360-field input, .e360-field select, .e360-field textarea, .e360-input {
+  border: 1px solid var(--e360-border);
+  border-radius: 8px;
+  padding: 8px 10px;
+  font: inherit;
+  background: #fff;
+  min-width: 0;
+}
+.e360-field textarea { min-height: 70px; resize: vertical; }
+.e360-check { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+
+.e360-btn {
+  border: 1px solid var(--e360-border);
+  background: #fff;
+  border-radius: 8px;
+  padding: 7px 14px;
+  font: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.e360-btn:hover:not(:disabled) { background: var(--e360-bg-soft); }
+.e360-btn:disabled { opacity: .5; cursor: not-allowed; }
+.e360-btn.primary { background: var(--e360-primary); border-color: var(--e360-primary); color: #fff; }
+.e360-btn.primary:hover:not(:disabled) { filter: brightness(1.1); background: var(--e360-primary); }
+.e360-btn.danger { color: var(--e360-danger); border-color: color-mix(in srgb, var(--e360-danger) 40%, white); }
+.e360-btn.small { padding: 4px 10px; font-size: 12px; }
+.e360-link { background: none; border: 0; color: var(--e360-primary); cursor: pointer; padding: 0; font: inherit; }
+
+.e360-table-wrap { overflow-x: auto; }
+.e360-table { width: 100%; border-collapse: collapse; }
+.e360-table th, .e360-table td { text-align: start; padding: 9px 10px; border-bottom: 1px solid var(--e360-border); vertical-align: top; }
+.e360-table th { font-size: 12px; color: var(--e360-muted); font-weight: 600; background: var(--e360-bg-soft); }
+.e360-table tr.sub td { background: var(--e360-bg-soft); }
+.e360-num { text-align: end !important; font-variant-numeric: tabular-nums; }
+
+.e360-badge {
+  display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600;
+  background: var(--e360-bg-soft); color: var(--e360-muted); border: 1px solid var(--e360-border);
+}
+.e360-badge.Active, .e360-badge.InProgress, .e360-badge.Draft-assignment { background: var(--brand-primary-lighter); color: var(--brand-primary-dark); border-color: var(--brand-secondary-light); }
+.e360-badge.Published, .e360-badge.Completed, .e360-badge.Submitted { background: var(--brand-success-lighter); color: var(--e360-success); border-color: var(--brand-success-light); }
+.e360-badge.Closed { background: var(--brand-warning-lighter); color: var(--e360-warning); border-color: var(--brand-warning-light); }
+.e360-badge.Cancelled { background: var(--brand-danger-lighter); color: var(--e360-danger); border-color: var(--brand-danger-light); }
+
+.e360-alert { border-radius: 8px; padding: 10px 12px; margin-bottom: 12px; font-size: 13px; }
+.e360-alert.error { background: var(--brand-danger-lighter); color: var(--e360-danger); border: 1px solid var(--brand-danger-light); }
+.e360-alert.success { background: var(--brand-success-lighter); color: var(--e360-success); border: 1px solid var(--brand-success-light); }
+.e360-alert.warn { background: var(--brand-warning-lighter); color: var(--e360-warning); border: 1px solid var(--brand-warning-light); }
+.e360-alert ul { margin: 6px 0 0; padding-inline-start: 18px; }
+
+.e360-stat { background: var(--e360-bg-soft); border-radius: 8px; padding: 12px; }
+.e360-stat .v { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.e360-stat .l { font-size: 12px; color: var(--e360-muted); }
+
+.e360-bar { height: 8px; background: var(--e360-bg-soft); border-radius: 999px; overflow: hidden; min-width: 80px; }
+.e360-bar > span { display: block; height: 100%; background: var(--e360-primary); border-radius: 999px; }
+
+.e360-empty { text-align: center; color: var(--e360-muted); padding: 28px 8px; }
+.e360-muted { color: var(--e360-muted); }
+.e360-chip {
+  display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; margin: 2px;
+  border-radius: 999px; background: var(--e360-primary-soft); color: var(--e360-primary); font-size: 12px;
+}
+
+@media (max-width: 640px) {
+  .e360-page { padding: 12px; }
+  .e360-hide-sm { display: none; }
+}

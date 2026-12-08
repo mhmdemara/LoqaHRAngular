@@ -1,0 +1,136 @@
+// All values come from src/brand/brand.config.ts (via the generated tokens). Edit the brand there.
+@import "brand/generated/brand-tokens";
+
+// font
+$font-family: $brand-font-family;
+
+// light color variable
+$sidebarbg: $brand-surface;
+$background: $brand-surface;
+$cardbg: $brand-surface;
+$toolbar: $brand-surface;
+$cardshadow: 0px 2px 4px -1px rgba(175, 182, 201, 0.2);
+$hoverBgColor: $brand-hover;
+
+// Sidenav
+$sidenav-desktop: 260px !default;
+$header-height: 70px !default;
+
+//BorderColor
+$borderColor: $brand-border;
+$borderformColor: $brand-border;
+$bordertableColor: rgba($brand-ink, 0.05);
+
+// custom
+$primary: $brand-primary;
+$accent: $brand-secondary;
+$warning: $brand-warning;
+$error: $brand-danger;
+$success: $brand-success;
+$white: #ffffff;
+$dark: $brand-text;
+$dark-200: $brand-primary-darker;
+
+$light: $brand-surface-soft;
+$muted: $brand-text-muted;
+
+$gray-100: $brand-text-subtle;
+$gray-200: $brand-surface-soft;
+$bordercheckboxColor: $brand-border;
+
+$light-primary: $brand-primary-light;
+$light-accent: $brand-secondary-light;
+$light-warning: $brand-warning-lighter;
+$light-error: $brand-danger-lighter;
+$light-success: $brand-success-lighter;
+
+// layout
+$boxedWidth: 1500px;
+
+$border-radius: $brand-radius-lg;
+
+// text color
+$textPrimary: $brand-text;
+
+$bodyColor: $brand-text-muted;
+
+$body-bg: $brand-background;
+
+html {
+  --mat-form-field-container-height: 45px !important;
+  --mdc-elevated-card-container-shape: var(--brand-radius-lg) !important;
+  --mdc-elevated-card-container-shape: var(--brand-radius-lg) !important;
+  --mat-sidenav-container-divider-color: var(--brand-border) !important;
+  --mat-standard-button-toggle-selected-state-background-color: var(--brand-surface-soft) !important;
+  --mat-standard-button-toggle-selected-state-text-color: var(--brand-text-muted) !important;
+
+  .mat-mdc-button .mat-mdc-button-persistent-ripple::before {
+    --mat-text-button-state-layer-color: var(--brand-surface-soft) !important;
+  }
+
+  .mat-mdc-standard-chip {
+    --mdc-chip-elevated-container-color: var(--brand-surface-soft) !important;
+    --mdc-chip-elevated-disabled-container-color: var(--brand-surface-soft) !important;
+    --mdc-chip-flat-disabled-selected-container-color: var(--brand-surface-soft) !important;
+  }
+
+  .mat-mdc-form-field-infix {
+    --mat-form-field-container-height: 45px;
+    --mat-form-field-container-vertical-padding: 13px;
+  }
+
+  .mat-mdc-radio-button .mdc-radio .mdc-radio__background::before {
+    --mat-radio-ripple-color: var(--brand-surface-soft) !important;
+  }
+
+  .mdc-list-item:focus::before {
+    --mdc-list-list-item-focus-state-layer-color: var(--brand-surface-soft) !important;
+  }
+}
+
+:root {
+  --mat-divider-color: var(--brand-border);
+}
+
+.mat-mdc-nav-list .mat-mdc-list-item {
+  --mat-list-active-indicator-shape: var(--brand-radius-lg);
+}
+
+.mat-mdc-tooltip {
+  --mdc-plain-tooltip-container-shape: var(--brand-radius-lg);
+}
+
+.mat-mdc-card {
+  --mdc-elevated-card-container-shape: var(--brand-radius-lg);
+}
+
+.mdc-checkbox:hover .mdc-checkbox__ripple {
+  --mdc-checkbox-unselected-hover-state-layer-opacity: 1;
+  --mdc-checkbox-unselected-hover-state-layer-color: var(--brand-surface-soft);
+}
+
+.mdc-button {
+  --mdc-filled-button-container-shape: var(--brand-radius);
+  --mdc-text-button-container-shape: var(--brand-radius);
+  --mdc-protected-button-container-shape: var(--brand-radius);
+  --mdc-outlined-button-container-shape: var(--brand-radius);
+  --mat-standard-button-toggle-shape: var(--brand-radius);
+}
+
+.mdc-text-field {
+  --mdc-outlined-text-field-container-shape: var(--brand-radius);
+  --mdc-outlined-text-field-outline-color: var(--brand-border);
+  --mdc-outlined-text-field-input-text-color: var(--brand-text);
+}
+
+.mat-mdc-menu-panel {
+  --mat-menu-container-shape: var(--brand-radius-lg);
+}
+
+.mdc-list-item:hover::before {
+  --mdc-list-list-item-hover-state-layer-opacity: 0.09;
+}
+
+.mat-mdc-mini-fab {
+  --mat-fab-small-foreground-color: var(--brand-text);
+}

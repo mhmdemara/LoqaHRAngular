@@ -1,0 +1,133 @@
+<a class="ess-back-link" routerLink="/recruitment/requisitions"><mat-icon>arrow_back</mat-icon>{{ 'recruitment.requisitions.back' | translate }}</a>
+<mat-progress-bar mode="indeterminate" *ngIf="loading"></mat-progress-bar>
+
+<ng-container *ngIf="r">
+  <div class="ess-page-header">
+    <div>
+      <h2 class="ess-page-title">{{ r.requisitionNumber }} · {{ r.jobTitle }} <app-status-badge [status]="r.status"></app-status-badge></h2>
+      <div class="ess-page-subtitle">
+        {{ 'recruitment.enums.requisitionType.' + r.requestType | translate }} · {{ r.departmentName }}<ng-container *ngIf="r.branchName"> · {{ r.branchName }}</ng-container>
+        · {{ 'recruitment.common.createdBy' | translate }} {{ r.createdByName }} {{ r.createdAt | localizedDate: 'dd/MM/yyyy' }}
+      </div>
+    </div>
+    <div class="ess-page-actions">
+      <button mat-stroked-button color="warn" *ngIf="canDelete" (click)="remove()"><mat-icon>delete</mat-icon>{{ 'actions.delete' | translate }}</button>
+      <button mat-stroked-button color="warn" *ngIf="r.canCancel" (click)="cancel()"><mat-icon>block</mat-icon>{{ 'recruitment.requisitions.cancel' | translate }}</button>
+      <button mat-stroked-button *ngIf="r.canClose" (click)="close()"><mat-icon>lock</mat-icon>{{ 'recruitment.requisitions.close' | translate }}</button>
+      <a mat-stroked-button color="primary" *ngIf="r.canEdit" [routerLink]="['/recruitment/requisitions', r.id, 'edit']"><mat-icon>edit</mat-icon>{{ 'actions.edit' | translate }}</a>
+      <button mat-flat-button color="primary" *ngIf="r.canSubmit" (click)="submit()"><mat-icon>send</mat-icon>{{ (r.status === 'Rejected' ? 'recruitment.requisitions.resubmit' : 'recruitment.requisitions.submit') | translate }}</button>
+      <a mat-flat-button color="primary" *ngIf="r.canCreateOpening" routerLink="/recruitment/openings/new" [queryParams]="{ requisitionId: r.id }">
+        <mat-icon>campaign</mat-icon>{{ 'recruitment.requisitions.createOpening' | translate }}</a>
+    </div>
+  </div>
+
+  <div class="ess-note error" *ngIf="r.status === 'Rejected'"><mat-icon>undo</mat-icon>{{ 'recruitment.requisitions.rejectedNote' | translate }}</div>
+  <div class="ess-note warning" *ngIf="r.isBudgetException"><mat-icon>warning</mat-icon>
+    <div><strong>{{ 'recruitment.requisitions.exception' | translate }}</strong> — {{ r.exceptionJustification }}</div></div>
+  <div class="ess-note" *ngIf="r.lastDecisionReason && (r.status === 'Cancelled' || r.status === 'Closed')"><mat-icon>info</mat-icon>{{ r.lastDecisionReason }}</div>
+
+  <div class="ess-stats">
+    <div class="ess-stat"><div class="ess-stat-icon bg-light-primary text-primary"><mat-icon>groups</mat-icon></div>
+      <div><div class="ess-stat-value">{{ r.vacancies }}</div><div class="ess-stat-label">{{ 'recruitment.common.vacancies' | translate }}</div></div></div>
+    <div class="ess-stat"><div class="ess-stat-icon bg-light-warning text-warning"><mat-icon>campaign</mat-icon></div>
+      <div><div class="ess-stat-value">{{ r.vacanciesWithoutOpening }}</div><div class="ess-stat-label">{{ 'recruitment.requisitions.notOpened' | translate }}</div></div></div>
+    <div class="ess-stat"><div class="ess-stat-icon bg-light-success text-success"><mat-icon>how_to_reg</mat-icon></div>
+      <div><div class="ess-stat-value">{{ r.filledCount }}</div><div class="ess-stat-label">{{ 'recruitment.requisitions.filled' | translate }}</div></div></div>
+    <div class="ess-stat"><div class="ess-stat-icon bg-light-error text-error"><mat-icon>payments</mat-icon></div>
+      <div><div class="ess-stat-value">{{ r.estimatedCost | number: '1.0-0' }}</div><div class="ess-stat-label">{{ 'recruitment.requisitions.estimatedCost' | translate }}</div></div></div>
+  </div>
+
+  <div class="rec-form-layout">
+    <div class="rec-form-main">
+      <mat-card class="cardWithShadow theme-card ess-card">
+        <mat-card-content>
+          <div class="ess-card-title"><mat-icon>badge</mat-icon>{{ 'recruitment.requisitions.position' | translate }}</div>
+          <dl class="rec-kv two">
+            <dt>{{ 'recruitment.common.employmentType' | translate }}</dt><dd>{{ 'recruitment.enums.employmentType.' + r.employmentType | translate }}</dd>
+            <dt>{{ 'recruitment.common.department' | translate }}</dt><dd>{{ r.departmentName }}<ng-container *ngIf="r.section"> / {{ r.section }}</ng-container></dd>
+            <dt>{{ 'recruitment.common.grade' | translate }}</dt><dd>{{ r.grade || '—' }}</dd>
+            <dt>{{ 'recruitment.common.hiringManager' | translate }}</dt><dd>{{ r.hiringManagerName || '—' }}</dd>
+            <dt>{{ 'recruitment.requisitions.reportingTo' | translate }}</dt><dd>{{ r.reportingToName || '—' }}</dd>
+            <dt>{{ 'recruitment.requisitions.joiningDate' | translate }}</dt><dd>{{ (r.expectedJoiningDate | localizedDate: 'dd/MM/yyyy') || '—' }}</dd>
+            <dt>{{ 'recruitment.common.workLocation' | translate }}</dt><dd>{{ r.workLocation || '—' }}</dd>
+            <dt>{{ 'recruitment.requisitions.workingSchedule' | translate }}</dt><dd>{{ r.workingSchedule || '—' }}</dd>
+            <ng-container *ngIf="r.replacedEmployeeName">
+              <dt>{{ 'recruitment.requisitions.replacedEmployee' | translate }}</dt><dd>{{ r.replacedEmployeeName }} — {{ r.replacementReason }}</dd>
+            </ng-container>
+            <dt>{{ 'recruitment.common.salary' | translate }}</dt><dd>{{ r.salaryFrom | number: '1.0-0' }} – {{ r.salaryTo | number: '1.0-0' }}<ng-container *ngIf="r.allowances"> + {{ r.allowances | number: '1.0-0' }}</ng-container></dd>
+            <dt>{{ 'recruitment.requisitions.costCenter' | translate }}</dt><dd>{{ r.costCenter || '—' }}</dd>
+            <dt>{{ 'recruitment.requisitions.planCheck' | translate }}</dt><dd>{{ 'recruitment.enums.budget.' + r.budgetStatus | translate }}</dd>
+          </dl>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="cardWithShadow theme-card ess-card">
+        <mat-card-content>
+          <div class="ess-card-title"><mat-icon>description</mat-icon>{{ 'recruitment.requisitions.jobDetails' | translate }}</div>
+          <div class="rec-text-block" *ngIf="r.jobDescription"><h5>{{ 'recruitment.requisitions.jobDescription' | translate }}</h5><p>{{ r.jobDescription }}</p></div>
+          <div class="rec-text-block" *ngIf="r.responsibilities"><h5>{{ 'recruitment.requisitions.responsibilities' | translate }}</h5><p>{{ r.responsibilities }}</p></div>
+          <div class="rec-text-block" *ngIf="r.qualifications"><h5>{{ 'recruitment.requisitions.qualifications' | translate }}</h5><p>{{ r.qualifications }}</p></div>
+          <dl class="rec-kv two">
+            <dt>{{ 'recruitment.common.minExperience' | translate }}</dt><dd>{{ r.minExperienceYears ?? '—' }}</dd>
+            <dt>{{ 'recruitment.requisitions.experience' | translate }}</dt><dd>{{ r.experience || '—' }}</dd>
+            <dt>{{ 'recruitment.requisitions.skills' | translate }}</dt><dd>{{ r.skills || '—' }}</dd>
+            <dt>{{ 'recruitment.requisitions.certifications' | translate }}</dt><dd>{{ r.certifications || '—' }}</dd>
+            <dt>{{ 'recruitment.requisitions.languages' | translate }}</dt><dd>{{ r.languages || '—' }}</dd>
+          </dl>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="cardWithShadow theme-card ess-card" *ngIf="r.openings?.length">
+        <mat-card-content>
+          <div class="ess-card-title"><mat-icon>campaign</mat-icon>{{ 'recruitment.openings.title' | translate }}</div>
+          <div class="rec-file" *ngFor="let o of r.openings">
+            <mat-icon class="rec-file-icon">work</mat-icon>
+            <div class="rec-file-body">
+              <a class="f-w-600 text-primary" [routerLink]="['/recruitment/openings', o.id]">{{ o.referenceNumber }} · {{ o.title }}</a>
+              <span class="ess-sub">{{ 'recruitment.common.vacancies' | translate }} {{ o.vacancies }} · {{ o.recruiterName || '—' }}</span>
+            </div>
+            <app-status-badge [status]="o.status"></app-status-badge>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="cardWithShadow theme-card ess-card">
+        <mat-card-content>
+          <div class="ess-card-title"><mat-icon>attach_file</mat-icon>{{ 'recruitment.files.title' | translate }}</div>
+          <app-rec-files entity="Requisition" [entityId]="r.id" [files]="r.files" [canUpload]="!!r.canEdit" [canDelete]="!!r.canEdit"
+            [categories]="['JobDescription', 'NeedJustification', 'FinancialApproval', 'Other']" (changed)="load()"></app-rec-files>
+        </mat-card-content>
+      </mat-card>
+    </div>
+
+    <div class="rec-form-side">
+      <mat-card class="cardWithShadow theme-card ess-card" *ngIf="r.budgetCheck as c">
+        <mat-card-content>
+          <div class="ess-card-title"><mat-icon>fact_check</mat-icon>{{ 'recruitment.requisitions.planCheckNow' | translate }}</div>
+          <div class="ess-note" [ngClass]="c.status === 'WithinPlan' ? 'success' : c.status === 'NoPlan' ? '' : 'error'">
+            <mat-icon>{{ c.status === 'WithinPlan' ? 'check_circle' : 'info' }}</mat-icon>
+            <div><strong>{{ 'recruitment.enums.budget.' + c.status | translate }}</strong><div>{{ 'recruitment.enums.budgetHint.' + c.status | translate }}</div></div>
+          </div>
+          <dl class="rec-kv" *ngIf="c.planLineId">
+            <dt>{{ 'recruitment.plans.available' | translate }}</dt><dd>{{ c.available }}</dd>
+            <dt>{{ 'recruitment.plans.availableBudget' | translate }}</dt><dd>{{ c.availableBudget | number: '1.0-0' }}</dd>
+          </dl>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="cardWithShadow theme-card ess-card">
+        <mat-card-content>
+          <div class="ess-card-title"><mat-icon>approval</mat-icon>{{ 'recruitment.requisitions.approvals' | translate }}</div>
+          <app-rec-workflow-steps [steps]="r.workflowSteps"></app-rec-workflow-steps>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="cardWithShadow theme-card ess-card">
+        <mat-card-content>
+          <div class="ess-card-title"><mat-icon>history</mat-icon>{{ 'recruitment.common.history' | translate }}</div>
+          <app-rec-timeline [items]="r.history"></app-rec-timeline>
+        </mat-card-content>
+      </mat-card>
+    </div>
+  </div>
+</ng-container>

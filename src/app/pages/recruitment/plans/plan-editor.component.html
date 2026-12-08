@@ -1,0 +1,113 @@
+<a class="ess-back-link" routerLink="/recruitment/plans"><mat-icon>arrow_back</mat-icon>{{ 'recruitment.plans.back' | translate }}</a>
+<div class="ess-page-header">
+  <div>
+    <h2 class="ess-page-title">
+      {{ id ? plan.planNumber : ('recruitment.plans.add' | translate) }}
+      <app-status-badge *ngIf="id" [status]="plan.status"></app-status-badge>
+    </h2>
+    <div class="ess-page-subtitle">{{ 'recruitment.plans.editorHint' | translate }}</div>
+  </div>
+  <div class="ess-page-actions">
+    <button mat-stroked-button color="warn" *ngIf="id && plan.status === 'Draft'" (click)="remove()"><mat-icon>delete</mat-icon>{{ 'actions.delete' | translate }}</button>
+    <button mat-stroked-button color="warn" *ngIf="id && plan.status === 'Active'" (click)="close()"><mat-icon>lock</mat-icon>{{ 'recruitment.plans.close' | translate }}</button>
+    <button mat-stroked-button color="primary" *ngIf="id && plan.status === 'Draft'" (click)="activate()"><mat-icon>play_circle</mat-icon>{{ 'recruitment.plans.activate' | translate }}</button>
+    <button mat-flat-button color="primary" *ngIf="!readonly" [disabled]="saving" (click)="save()"><mat-icon>save</mat-icon>{{ 'actions.save' | translate }}</button>
+  </div>
+</div>
+<mat-progress-bar mode="indeterminate" *ngIf="loading || saving"></mat-progress-bar>
+
+<div class="ess-note error" *ngIf="errors.length"><mat-icon>error</mat-icon><ul><li *ngFor="let e of errors">{{ e | translate }}</li></ul></div>
+<div class="ess-note" *ngIf="plan.status === 'Active'"><mat-icon>info</mat-icon>{{ 'recruitment.plans.activeNote' | translate }}</div>
+
+<mat-card class="cardWithShadow theme-card ess-card">
+  <mat-card-content>
+    <div class="ess-form-grid">
+      <mat-form-field appearance="outline">
+        <mat-label>{{ 'recruitment.plans.fiscalYear' | translate }}</mat-label>
+        <input matInput type="number" min="2000" max="2100" [(ngModel)]="plan.fiscalYear" [disabled]="readonly || plan.status === 'Active'" required />
+      </mat-form-field>
+      <mat-form-field appearance="outline" class="ess-span-2">
+        <mat-label>{{ 'recruitment.common.title' | translate }}</mat-label>
+        <input matInput [(ngModel)]="plan.title" maxlength="150" [disabled]="readonly" required />
+      </mat-form-field>
+      <mat-form-field appearance="outline" class="ess-span-all">
+        <mat-label>{{ 'recruitment.plans.justification' | translate }}</mat-label>
+        <textarea matInput rows="2" maxlength="2000" [(ngModel)]="plan.justification" [disabled]="readonly"></textarea>
+      </mat-form-field>
+    </div>
+  </mat-card-content>
+</mat-card>
+
+<mat-card class="cardWithShadow theme-card ess-card">
+  <mat-card-content>
+    <div class="rec-lines-head">
+      <div class="ess-card-title"><mat-icon>table_rows</mat-icon>{{ 'recruitment.plans.lines' | translate }}
+        <span class="ess-chip">{{ 'recruitment.plans.approvedHeadcount' | translate }}: {{ totalHeadcount }}</span>
+        <span class="ess-chip">{{ 'recruitment.plans.budget' | translate }}: {{ totalBudget | number: '1.0-0' }}</span>
+      </div>
+      <button mat-stroked-button color="primary" *ngIf="!readonly" (click)="addLine()"><mat-icon>add</mat-icon>{{ 'recruitment.plans.addLine' | translate }}</button>
+    </div>
+
+    <div class="rec-edit-table-wrap" *ngIf="plan.lines.length; else noLines">
+      <table class="rec-edit-table">
+        <thead>
+          <tr>
+            <th>{{ 'recruitment.common.department' | translate }} *</th>
+            <th>{{ 'recruitment.common.jobTitle' | translate }} *</th>
+            <th>{{ 'recruitment.common.branch' | translate }}</th>
+            <th>{{ 'recruitment.common.grade' | translate }}</th>
+            <th>{{ 'recruitment.plans.needReason' | translate }}</th>
+            <th class="ess-num">{{ 'recruitment.plans.approvedHeadcount' | translate }}</th>
+            <th class="ess-num">{{ 'recruitment.plans.plannedHires' | translate }}</th>
+            <th class="ess-num">{{ 'recruitment.plans.budget' | translate }}</th>
+            <th class="ess-num" *ngIf="id">{{ 'recruitment.plans.current' | translate }}</th>
+            <th class="ess-num" *ngIf="id">{{ 'recruitment.plans.committed' | translate }}</th>
+            <th class="ess-num" *ngIf="id">{{ 'recruitment.plans.available' | translate }}</th>
+            <th class="ess-num" *ngIf="id">{{ 'recruitment.plans.availableBudget' | translate }}</th>
+            <th *ngIf="!readonly"></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let l of plan.lines">
+            <td>
+              <input class="rec-input" [(ngModel)]="l.departmentCode" [disabled]="readonly" list="rec-depts" maxlength="50" [attr.aria-label]="'recruitment.common.department' | translate" />
+            </td>
+            <td><input class="rec-input wide" [(ngModel)]="l.jobTitle" [disabled]="readonly" list="rec-jobs" maxlength="120" [attr.aria-label]="'recruitment.common.jobTitle' | translate" /></td>
+            <td>
+              <select class="rec-input" [(ngModel)]="l.branchId" [disabled]="readonly" [attr.aria-label]="'recruitment.common.branch' | translate">
+                <option [ngValue]="null">{{ 'recruitment.common.allBranches' | translate }}</option>
+                <option *ngFor="let b of lookups.branches" [ngValue]="+b.value">{{ b.name }}</option>
+              </select>
+            </td>
+            <td><input class="rec-input narrow" [(ngModel)]="l.grade" [disabled]="readonly" maxlength="30" [attr.aria-label]="'recruitment.common.grade' | translate" /></td>
+            <td>
+              <select class="rec-input" [(ngModel)]="l.needReason" [disabled]="readonly" [attr.aria-label]="'recruitment.plans.needReason' | translate">
+                <option *ngFor="let r of reasons" [ngValue]="r">{{ 'recruitment.enums.needReason.' + r | translate }}</option>
+              </select>
+            </td>
+            <td class="ess-num"><input class="rec-input num" type="number" min="0" [(ngModel)]="l.approvedHeadcount" [disabled]="readonly" /></td>
+            <td class="ess-num"><input class="rec-input num" type="number" min="0" [(ngModel)]="l.plannedHires" [disabled]="readonly" /></td>
+            <td class="ess-num"><input class="rec-input num wide" type="number" min="0" [(ngModel)]="l.budget" [disabled]="readonly" /></td>
+            <td class="ess-num" *ngIf="id">{{ l.id ? l.currentHeadcount : '—' }}</td>
+            <td class="ess-num" *ngIf="id">{{ l.id ? l.committedVacancies : '—' }}</td>
+            <td class="ess-num" *ngIf="id"><span [class.text-error]="l.id && !l.available" class="f-w-600">{{ l.id ? l.available : '—' }}</span></td>
+            <td class="ess-num" *ngIf="id">{{ l.id ? (l.availableBudget | number: '1.0-0') : '—' }}</td>
+            <td *ngIf="!readonly"><button mat-icon-button color="warn" (click)="removeLine(l)" [matTooltip]="'actions.delete' | translate"><mat-icon>delete</mat-icon></button></td>
+          </tr>
+        </tbody>
+      </table>
+      <datalist id="rec-depts"><option *ngFor="let d of lookups.departments" [value]="d.value"></option></datalist>
+      <datalist id="rec-jobs"><option *ngFor="let j of lookups.jobTitles" [value]="j"></option></datalist>
+    </div>
+    <ng-template #noLines><div class="ess-empty small"><mat-icon>table_rows</mat-icon><p>{{ 'recruitment.plans.noLines' | translate }}</p></div></ng-template>
+    <p class="ess-sub m-t-12" *ngIf="id">{{ 'recruitment.plans.usageHint' | translate }}</p>
+  </mat-card-content>
+</mat-card>
+
+<mat-card class="cardWithShadow theme-card ess-card" *ngIf="id">
+  <mat-card-content>
+    <div class="ess-card-title"><mat-icon>attach_file</mat-icon>{{ 'recruitment.files.title' | translate }}</div>
+    <app-rec-files entity="ManpowerPlan" [entityId]="id" [files]="plan.files" [canUpload]="!readonly" [canDelete]="!readonly"
+      [categories]="['PlanAttachment', 'FinancialApproval', 'Other']" (changed)="load()"></app-rec-files>
+  </mat-card-content>
+</mat-card>

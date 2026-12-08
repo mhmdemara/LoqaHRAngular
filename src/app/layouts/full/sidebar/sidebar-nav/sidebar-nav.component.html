@@ -1,0 +1,45 @@
+<nav class="snav" [class.snav-mini]="mini" [attr.aria-label]="'nav.menu' | translate">
+  <!-- search (long menus only) -->
+  <div class="snav-search" *ngIf="showSearch">
+    <i-tabler name="search" class="snav-search-icon"></i-tabler>
+    <input type="search" [(ngModel)]="query" [placeholder]="'nav.search' | translate" [attr.aria-label]="'nav.search' | translate"
+      (keydown.escape)="clearSearch()" autocomplete="off" />
+    <button type="button" *ngIf="query" class="snav-search-clear" (click)="clearSearch()" [attr.aria-label]="'actions.clear' | translate">
+      <i-tabler name="x"></i-tabler>
+    </button>
+  </div>
+
+  <div class="snav-empty" *ngIf="noResults">{{ 'nav.noResults' | translate }}</div>
+
+  <ng-container *ngFor="let s of sections; trackBy: trackSection">
+    <ng-container *ngIf="visibleItems(s) as items">
+      <section class="snav-section" *ngIf="items.length">
+        <!-- section header -->
+        <ng-container *ngIf="!s.noCaption">
+          <div class="snav-divider" *ngIf="mini"></div>
+          <button *ngIf="!mini" type="button" class="snav-caption" (click)="toggle(s)" [attr.aria-expanded]="isOpen(s)"
+            [attr.aria-controls]="'snav-' + s.id" [disabled]="!!query">
+            <span class="snav-caption-text">{{ 'nav.sections.' + s.id | translate }}</span>
+            <span class="snav-badge" *ngIf="!isOpen(s) && s.badgeTotal">{{ s.badgeTotal }}</span>
+            <i-tabler name="chevron-down" class="snav-chevron" [class.open]="isOpen(s)"></i-tabler>
+          </button>
+        </ng-container>
+
+        <!-- items -->
+        <ul class="snav-items" [id]="'snav-' + s.id" *ngIf="mini || isOpen(s)">
+          <li *ngFor="let item of items; trackBy: trackItem">
+            <a class="snav-item" [routerLink]="item.route" [class.active]="isActive(item)" [attr.aria-current]="isActive(item) ? 'page' : null"
+              (click)="onNavigate()" [matTooltip]="mini ? (('nav.items.' + item.label) | translate) : ''" matTooltipPosition="after">
+              <span class="snav-icon">
+                <i-tabler [name]="item.icon"></i-tabler>
+                <span class="snav-dot" *ngIf="mini && badgeOf(item)"></span>
+              </span>
+              <span class="snav-label">{{ 'nav.items.' + item.label | translate }}</span>
+              <span class="snav-badge" *ngIf="!mini && badgeOf(item)" [class.alert]="item.badge === 'pendingApprovals'">{{ badgeOf(item) > 99 ? '99+' : badgeOf(item) }}</span>
+            </a>
+          </li>
+        </ul>
+      </section>
+    </ng-container>
+  </ng-container>
+</nav>

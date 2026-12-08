@@ -1,0 +1,66 @@
+<a class="ess-back-link" (click)="back()"><mat-icon>arrow_back</mat-icon>{{ 'evaluation.myEvaluations.title' | translate }}</a>
+<mat-progress-bar mode="indeterminate" *ngIf="loading"></mat-progress-bar>
+
+<ng-container *ngIf="form as f">
+  <div class="ess-page-header">
+    <div>
+      <h2 class="ess-page-title">{{ f.raterType === 'Self' ? ('evaluation.myEvaluations.selfEvaluation' | translate) : f.employeeName }}</h2>
+      <div class="ess-page-subtitle">
+        {{ f.cycleName }}
+        <ng-container *ngIf="f.raterType !== 'Self'"> · {{ 'evaluation.form.ratingAs' | translate }}: {{ raterKey(f.raterType) | translate }}</ng-container>
+        · {{ 'evaluation.myEvaluations.due' | translate }} {{ f.endDate | localizedDate: 'dd/MM/yyyy' }}
+      </div>
+    </div>
+    <div class="ess-progress" style="min-width: 200px">
+      <mat-progress-bar mode="determinate" [value]="allQuestions.length ? (answered * 100) / allQuestions.length : 0"></mat-progress-bar>
+      <span class="ess-progress-text">{{ 'evaluation.form.answeredCount' | translate: { answered: answered, total: allQuestions.length } }}</span>
+    </div>
+  </div>
+
+  <div class="ess-note warning" *ngIf="f.isReadOnly">
+    <mat-icon>lock</mat-icon>
+    <span>{{ (f.status === 'Submitted' ? 'evaluation.form.readOnlySubmitted' : 'evaluation.form.readOnlyClosed') | translate }}</span>
+  </div>
+  <div class="ess-note" *ngIf="!f.isReadOnly">
+    <mat-icon>info</mat-icon>
+    <span>{{ 'evaluation.form.scaleHint' | translate: { max: f.ratingScale } }}</span>
+  </div>
+
+  <mat-card class="cardWithShadow theme-card ess-card" *ngFor="let c of f.competencies">
+    <mat-card-content>
+      <div class="ess-card-title"><mat-icon class="text-primary">category</mat-icon>{{ isAr() && c.nameAr ? c.nameAr : c.name }}</div>
+      <p class="ess-card-hint" *ngIf="c.description">{{ c.description }}</p>
+
+      <div class="question" *ngFor="let q of c.questions" [class.missing]="showMissing && q.isRequired && !isAnswered(q)">
+        <div class="q-text">
+          {{ isAr() && q.textAr ? q.textAr : q.text }} <span class="text-error" *ngIf="q.isRequired">*</span>
+        </div>
+
+        <div class="ess-rating" *ngIf="q.questionType === 'Rating'" role="radiogroup">
+          <button type="button" *ngFor="let s of scale" [class.selected]="q.score === s" [disabled]="f.isReadOnly"
+            role="radio" [attr.aria-checked]="q.score === s" (click)="setScore(q, s)">{{ s }}</button>
+        </div>
+
+        <mat-form-field appearance="outline" class="w-100 m-t-8" subscriptSizing="dynamic">
+          <mat-label>{{ (q.questionType === 'Text' ? 'evaluation.form.yourAnswer' : 'evaluation.form.optionalComment') | translate }}</mat-label>
+          <textarea matInput rows="2" maxlength="2000" [(ngModel)]="q.comment" [readonly]="f.isReadOnly"></textarea>
+        </mat-form-field>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  <mat-card class="cardWithShadow theme-card ess-card">
+    <mat-card-content>
+      <div class="ess-card-title"><mat-icon class="text-primary">comment</mat-icon>{{ 'evaluation.form.overallComment' | translate }}</div>
+      <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+        <textarea matInput rows="3" maxlength="2000" [(ngModel)]="f.overallComment" [readonly]="f.isReadOnly"
+          [placeholder]="'evaluation.form.overallPlaceholder' | translate"></textarea>
+      </mat-form-field>
+    </mat-card-content>
+  </mat-card>
+
+  <div class="form-actions" *ngIf="!f.isReadOnly">
+    <button mat-stroked-button color="primary" [disabled]="saving" (click)="save(false)"><mat-icon>save</mat-icon> {{ 'actions.saveDraft' | translate }}</button>
+    <button mat-flat-button color="primary" [disabled]="saving" (click)="save(true)"><mat-icon>send</mat-icon> {{ 'evaluation.form.submit' | translate }}</button>
+  </div>
+</ng-container>

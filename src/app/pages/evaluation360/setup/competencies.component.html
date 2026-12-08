@@ -1,0 +1,97 @@
+<div class="e360-page">
+  <div class="e360-header">
+    <div>
+      <h2>360 Evaluation · Competencies & questions</h2>
+      <div class="e360-sub">Question bank used by the job templates.</div>
+    </div>
+    <div class="e360-row">
+      <a class="e360-btn" routerLink="../templates">Job templates</a>
+      <button class="e360-btn primary" (click)="newCompetency()">+ Competency</button>
+    </div>
+  </div>
+
+  <div class="e360-alert error" *ngIf="error">{{ error.message }}</div>
+  <div class="e360-alert success" *ngIf="info">{{ info }}</div>
+
+  <!-- competency editor -->
+  <div class="e360-card" *ngIf="editingCompetency">
+    <h3>{{ editingCompetency.id ? 'Edit competency' : 'New competency' }}</h3>
+    <div class="e360-grid">
+      <div class="e360-field"><label>Name *</label><input [(ngModel)]="editingCompetency.name" maxlength="150" /></div>
+      <div class="e360-field"><label>Arabic name</label><input [(ngModel)]="editingCompetency.nameAr" dir="rtl" maxlength="150" /></div>
+      <div class="e360-field"><label>Order</label><input type="number" [(ngModel)]="editingCompetency.sortOrder" /></div>
+    </div>
+    <div class="e360-field" style="margin-top:12px"><label>Description</label><textarea [(ngModel)]="editingCompetency.description" maxlength="1000"></textarea></div>
+    <div class="e360-row" style="margin-top:12px">
+      <label class="e360-check"><input type="checkbox" [(ngModel)]="editingCompetency.isActive" /> Active</label>
+      <span class="e360-spacer"></span>
+      <button class="e360-btn" (click)="editingCompetency = null">Cancel</button>
+      <button class="e360-btn primary" [disabled]="!editingCompetency.name?.trim()" (click)="saveCompetency()">Save</button>
+    </div>
+  </div>
+
+  <!-- question editor -->
+  <div class="e360-card" *ngIf="editingQuestion">
+    <h3>{{ editingQuestion.id ? 'Edit question' : 'New question' }}</h3>
+    <div class="e360-field"><label>Question *</label><textarea [(ngModel)]="editingQuestion.text" maxlength="1000"></textarea></div>
+    <div class="e360-field" style="margin-top:12px"><label>Arabic text</label><textarea [(ngModel)]="editingQuestion.textAr" dir="rtl" maxlength="1000"></textarea></div>
+    <div class="e360-grid" style="margin-top:12px">
+      <div class="e360-field">
+        <label>Competency</label>
+        <select [(ngModel)]="editingQuestion.competencyId">
+          <option *ngFor="let c of competencies" [ngValue]="c.id">{{ c.name }}</option>
+        </select>
+      </div>
+      <div class="e360-field">
+        <label>Answer type</label>
+        <select [(ngModel)]="editingQuestion.questionType">
+          <option value="Rating">Rating (scale)</option>
+          <option value="Text">Text comment</option>
+        </select>
+      </div>
+      <div class="e360-field"><label>Order</label><input type="number" [(ngModel)]="editingQuestion.sortOrder" /></div>
+    </div>
+    <div class="e360-row" style="margin-top:12px">
+      <label class="e360-check"><input type="checkbox" [(ngModel)]="editingQuestion.isRequired" /> Required</label>
+      <label class="e360-check"><input type="checkbox" [(ngModel)]="editingQuestion.isActive" /> Active</label>
+      <span class="e360-spacer"></span>
+      <button class="e360-btn" (click)="editingQuestion = null">Cancel</button>
+      <button class="e360-btn primary" [disabled]="!editingQuestion.text?.trim()" (click)="saveQuestion()">Save</button>
+    </div>
+  </div>
+
+  <div class="e360-empty" *ngIf="!loading && competencies.length === 0">
+    No competencies yet. Start with groups like Communication, Teamwork, Leadership.
+  </div>
+
+  <div class="e360-card" *ngFor="let c of competencies">
+    <div class="e360-row">
+      <h3 style="margin:0">{{ c.name }} <span class="e360-muted" *ngIf="c.nameAr">· {{ c.nameAr }}</span></h3>
+      <span class="e360-badge" *ngIf="!c.isActive">Inactive</span>
+      <span class="e360-spacer"></span>
+      <button class="e360-btn small" (click)="newQuestion(c)">+ Question</button>
+      <button class="e360-btn small" (click)="editCompetency(c)">Edit</button>
+      <button class="e360-btn small danger" (click)="deleteCompetency(c)">Delete</button>
+    </div>
+    <div class="e360-sub" *ngIf="c.description">{{ c.description }}</div>
+
+    <div class="e360-table-wrap" style="margin-top:10px" *ngIf="c.questions.length; else noQ">
+      <table class="e360-table">
+        <thead><tr><th>#</th><th>Question</th><th>Type</th><th>Required</th><th></th></tr></thead>
+        <tbody>
+          <tr *ngFor="let q of c.questions" [class.e360-muted]="!q.isActive">
+            <td>{{ q.sortOrder }}</td>
+            <td>{{ q.text }}<div class="e360-muted" dir="rtl" *ngIf="q.textAr">{{ q.textAr }}</div></td>
+            <td><span class="e360-badge">{{ q.questionType }}</span></td>
+            <td>{{ q.isRequired ? 'Yes' : 'No' }}</td>
+            <td class="e360-num">
+              <button class="e360-btn small" (click)="editQuestion(q)">Edit</button>
+              <button class="e360-btn small danger" (click)="deleteQuestion(q)">Delete</button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <ng-template #noQ><div class="e360-muted" style="margin-top:8px">No questions yet.</div></ng-template>
+  </div>
+</div>

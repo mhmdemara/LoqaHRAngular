@@ -1,0 +1,22 @@
+// for radius
+
+mat-label {
+  color: $dark-200;
+}
+
+.mdc-form-field > label {
+  font-size: 14px;
+}
+
+// The theme gives checkbox / toggle / radio labels a very light color (looked disabled): use the text color
+.mat-mdc-checkbox .mdc-form-field,
+.mat-mdc-slide-toggle .mdc-form-field,
+.mat-mdc-radio-button .mdc-form-field {
+  color: inherit;
+}
+
+.hide-hint {
+  .mat-mdc-form-field-subscript-wrapper {
+    display: none;
+  }
+}

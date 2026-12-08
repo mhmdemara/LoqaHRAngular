@@ -1,0 +1,49 @@
+<a class="ess-back-link" routerLink="/recruitment/candidates"><mat-icon>arrow_back</mat-icon>{{ 'recruitment.candidates.back' | translate }}</a>
+<mat-progress-bar mode="indeterminate" *ngIf="loading"></mat-progress-bar>
+<ng-container *ngIf="c">
+  <div class="ess-page-header">
+    <div>
+      <h2 class="ess-page-title">{{ c.fullName || c.email }}</h2>
+      <div class="ess-page-subtitle">{{ c.candidateNumber }} · {{ 'recruitment.common.addedOn' | translate }} {{ c.createdAt | localizedDate: 'dd/MM/yyyy' }}
+        <span class="ess-badge bg-light-error text-error" *ngIf="!c.hasCv">{{ 'recruitment.candidates.noCv' | translate }}</span></div>
+    </div>
+    <div class="ess-page-actions">
+      <a mat-stroked-button [routerLink]="['/recruitment/candidates', c.id, 'edit']"><mat-icon>edit</mat-icon>{{ 'actions.edit' | translate }}</a>
+      <button mat-flat-button color="primary" (click)="addToOpening()"><mat-icon>playlist_add</mat-icon>{{ 'recruitment.candidates.addToOpening' | translate }}</button>
+    </div>
+  </div>
+
+  <div class="ess-note warning" *ngIf="c.possibleDuplicates?.length">
+    <mat-icon>content_copy</mat-icon>
+    <div>{{ 'recruitment.candidates.duplicates' | translate }}
+      <ul><li *ngFor="let d of c.possibleDuplicates"><a [routerLink]="['/recruitment/candidates', d.id]">{{ d.fullName }} ({{ d.candidateNumber }})</a> · <span dir="ltr">{{ d.email }} {{ d.mobile }}</span></li></ul>
+    </div>
+  </div>
+
+  <div class="rec-form-layout">
+    <div class="rec-form-main">
+      <mat-card class="cardWithShadow theme-card ess-card">
+        <mat-card-content>
+          <div class="ess-card-title"><mat-icon>person</mat-icon>{{ 'recruitment.candidates.profile' | translate }}</div>
+          <app-rec-candidate-view [c]="c" [canEdit]="true" (changed)="load()"></app-rec-candidate-view>
+        </mat-card-content>
+      </mat-card>
+    </div>
+    <div class="rec-form-side">
+      <mat-card class="cardWithShadow theme-card ess-card">
+        <mat-card-content>
+          <div class="ess-card-title"><mat-icon>work_history</mat-icon>{{ 'recruitment.applications.title' | translate }}</div>
+          <div class="rec-file" *ngFor="let a of c.applications">
+            <mat-icon class="rec-file-icon">assignment_ind</mat-icon>
+            <div class="rec-file-body">
+              <a class="f-w-600 text-primary" [routerLink]="['/recruitment/applications', a.id]">{{ a.jobReference }} · {{ a.jobTitle }}</a>
+              <span class="ess-sub">{{ a.applicationNumber }} · {{ a.appliedAt | localizedDate: 'dd/MM/yyyy' }}</span>
+            </div>
+            <span class="rec-stage" [attr.data-stage]="a.stage">{{ 'recruitment.stages.' + a.stage | translate }}</span>
+          </div>
+          <div class="text-muted" *ngIf="!c.applications.length">{{ 'recruitment.candidates.noApplications' | translate }}</div>
+        </mat-card-content>
+      </mat-card>
+    </div>
+  </div>
+</ng-container>
