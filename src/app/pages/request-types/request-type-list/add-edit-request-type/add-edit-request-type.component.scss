@@ -1,0 +1,18 @@
+.dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+mat-dialog-content .row {
+  padding-top: 12px;
+  row-gap: 4px;
+}
+
+.check-cell {
+  display: flex;
+  align-items: center;
+  min-height: 56px;
+  margin-bottom: 8px;
+}

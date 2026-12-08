@@ -648,6 +648,48 @@
       "to": "إلى"
     }
   },
+  "requestTypes": {
+    "NO.": "رقم",
+    "addTitle": "إضافة {{type}}",
+    "editTitle": "تعديل {{type}}",
+    "singular": {
+      "leave": "نوع إجازة",
+      "travel": "نوع رحلة عمل",
+      "training": "نوع تدريب",
+      "resignation": "نوع استقالة",
+      "loan": "نوع سلفة",
+      "expense": "نوع مصروف"
+    },
+    "confirmDelete": "حذف \"{{name}}\"؟ لا يمكن حذف نوع مستخدم في طلبات سابقة.",
+    "fields": {
+      "name": "الاسم",
+      "travelTo": "جهة السفر",
+      "travelToERPCode": "كود ERP",
+      "erpCode": "كود ERP",
+      "days": "عدد الأيام",
+      "payEvery": "كل (سنوات)",
+      "takeAfter": "متاحة بعد (أيام)",
+      "gender": "الجنس",
+      "isImgRequired": "المرفق إلزامي",
+      "workingDaysOnly": "أيام العمل فقط",
+      "dependsOnWorkingDays": "تعتمد على أيام العمل"
+    },
+    "hints": {
+      "payEvery": "كل كم سنة يُمنح الرصيد (0 = مرة واحدة).",
+      "takeAfter": "عدد أيام الخدمة قبل أن يحق للموظف طلبها."
+    },
+    "gender": {
+      "All": "الكل",
+      "Male": "ذكر",
+      "Female": "أنثى"
+    },
+    "errors": {
+      "duplicate": "هذا الاسم موجود بالفعل.",
+      "range": "أدخل قيمة من {{min}} إلى {{max}}.",
+      "wholeNumber": "أدخل رقماً صحيحاً.",
+      "deleteFailed": "تعذّر حذف هذا النوع."
+    }
+  },
   "permissionType": {
     "list": {
       "NO.": "رقم",
@@ -1120,6 +1162,12 @@
       "basicSettings": "الإعدادات العامة",
       "shifts": "الورديات",
       "permissionTypes": "أنواع الاستئذان",
+      "leaveTypes": "أنواع الإجازات",
+      "travelTypes": "أنواع رحلات العمل",
+      "trainingTypes": "أنواع التدريب",
+      "resignationTypes": "أنواع الاستقالة",
+      "loanTypes": "أنواع السلف",
+      "expenseTypes": "أنواع المصروفات",
       "branches": "الفروع",
       "dashboardSettings": "لوحة التحكم",
       "mobileAppSettings": "تطبيق الجوال",
