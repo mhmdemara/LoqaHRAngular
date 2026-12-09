@@ -117,6 +117,11 @@ export const routes: Routes = [
           import('./pages/travel/travel.module').then((m) => m.TravelModule),
       },
       {
+        // hub pages: many setup / list pages as cards (sidebar-data.ts items with "hub")
+        path: 'hub/:id',
+        loadComponent: () => import('./pages/hub/hub-page.component').then((m) => m.HubPageComponent),
+      },
+      {
         path: 'settings',
         loadChildren: () =>
           import('./pages/settings/settings.module').then(

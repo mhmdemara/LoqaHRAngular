@@ -1,5 +1,5 @@
 import { BreakpointObserver, MediaMatcher } from '@angular/cdk/layout';
-import { Component, OnInit, ViewChild, ViewEncapsulation } from '@angular/core';
+import { Component, HostListener, OnInit, ViewChild, ViewEncapsulation } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { MatSidenav, MatSidenavContent } from '@angular/material/sidenav';
 import { NavigationEnd, Router } from '@angular/router';
@@ -12,6 +12,8 @@ import { SidebarComponent } from './sidebar/sidebar.component';
 import { NgScrollbarModule } from 'ngx-scrollbar';
 import { TablerIconsModule } from 'angular-tabler-icons';
 import { HeaderComponent } from './header/header.component';
+import { PageTabsComponent } from './page-tabs/page-tabs.component';
+import { CommandPaletteService } from './command-palette/command-palette.component';
 import { DirectionService } from '../../services/layout/direction.service';
 
 const MOBILE_VIEW = 'screen and (max-width: 768px)';
@@ -32,6 +34,7 @@ const BELOWMONITOR = 'screen and (max-width: 1023px)';
     NgScrollbarModule,
     TablerIconsModule,
     HeaderComponent,
+    PageTabsComponent,
   ],
   templateUrl: './full.component.html',
   styleUrls: [],
@@ -59,10 +62,20 @@ export class FullComponent implements OnInit {
     return this.mini && !this.isOver;
   }
 
+  /** Ctrl+K / ⌘K anywhere: quick search of pages, actions and employees. */
+  @HostListener('document:keydown', ['$event'])
+  onShortcut(e: KeyboardEvent): void {
+    if ((e.ctrlKey || e.metaKey) && !e.altKey && (e.key === 'k' || e.key === 'K' || e.code === 'KeyK')) {
+      e.preventDefault();
+      this.palette.open();
+    }
+  }
+
   constructor(
     private breakpointObserver: BreakpointObserver,
     private navService: NavService,
-    public directionService: DirectionService
+    public directionService: DirectionService,
+    private palette: CommandPaletteService
   ) {
     this.htmlElement = document.querySelector('html')!;
     this.htmlElement.classList.add('light-theme');

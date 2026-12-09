@@ -1234,7 +1234,7 @@
   },
   "nav": {
     "menu": "القائمة الرئيسية",
-    "search": "ابحث في القائمة…",
+    "search": "ابحث عن صفحة…",
     "noResults": "لا توجد صفحات مطابقة",
     "toggleMenu": "إظهار / تصغير القائمة",
     "sections": {
@@ -1249,7 +1249,10 @@
       "administration": "الإدارة",
       "settings": "الإعدادات",
       "recruitment": "التوظيف",
-      "organization": "الهيكل التنظيمي"
+      "organization": "الهيكل التنظيمي",
+      "hrHome": "الموارد البشرية",
+      "teamPeople": "شؤون الفريق",
+      "employeeRecords": "سجلات الموظفين"
     },
     "items": {
       "dashboard": "لوحة التحكم",
@@ -1368,7 +1371,74 @@
       "employeeActions": "الترقيات وإنهاء الخدمة",
       "leavers": "الموظفون المغادرون",
       "provisioningHr": "طلبات التجهيز",
-      "companySettings": "إعدادات الشركة"
+      "companySettings": "إعدادات الشركة",
+      "myRequestsAll": "طلباتي",
+      "hrRequestsHub": "طلبات الموظفين",
+      "settingsHub": "الإعدادات"
+    },
+    "groups": {
+      "myEvaluation": "تقييماتي",
+      "approvals": "اعتماداتي",
+      "teamAttendance": "حضور الفريق",
+      "teamShifts": "ورديات الفريق",
+      "teamPeople": "التجربة والإجراءات والمغادرون",
+      "teamHiring": "توظيف للفريق",
+      "hrApprovals": "الاعتمادات المعلقة (الكل)",
+      "hrAttendance": "الحضور",
+      "hrTime": "كشوف الدوام وجدول الورديات",
+      "hrRecords": "سجلات الموظفين",
+      "recPipeline": "طلبات التوظيف والوظائف",
+      "recOffers": "العروض والتعيين والانضمام",
+      "recTalent": "المرشحون وبنك المواهب",
+      "org": "الهيكل التنظيمي",
+      "people": "المستخدمون ومسؤولو الوقت",
+      "workflowAdmin": "مسارات الاعتماد",
+      "system": "التدقيق والنظام"
+    },
+    "workspaces": {
+      "title": "مساحات العمل",
+      "me": "أنا",
+      "team": "فريقي",
+      "hr": "الموارد البشرية",
+      "admin": "الإدارة"
+    },
+    "favorites": "المفضلة",
+    "recent": "آخر الصفحات",
+    "pin": "إضافة للمفضلة",
+    "unpin": "إزالة من المفضلة",
+    "newRequest": "طلب جديد",
+    "hubs": {
+      "settings": "كل ما تضبطه الشركة في مكان واحد. ثبّت الصفحات التي تستخدمها كثيرًا بالنجمة.",
+      "hrRequests": "طلبات جميع الموظفين حسب النوع.",
+      "search": "بحث…"
+    },
+    "hubGroups": {
+      "selfServiceTypes": "طلبات الخدمة الذاتية",
+      "timeOff": "الإجازات والاستئذان",
+      "travel": "السفر",
+      "career": "التدريب والخطابات والنقل",
+      "money": "المالية",
+      "leaving": "إنهاء الخدمة",
+      "company": "الشركة",
+      "requestTypes": "أنواع الطلبات",
+      "attendance": "الحضور والورديات",
+      "employees": "سجلات الموظفين",
+      "evaluation": "التقييمات (360°)",
+      "recruitment": "التوظيف",
+      "platform": "المنصة"
+    },
+    "palette": {
+      "placeholder": "ابحث عن صفحة أو إجراء أو موظف…",
+      "short": "بحث…",
+      "yourPages": "صفحاتك",
+      "actions": "إجراءات",
+      "pages": "الصفحات",
+      "people": "الموظفون",
+      "newRequest": "طلب جديد: {{type}}",
+      "searchingPeople": "جارٍ البحث عن الموظفين…",
+      "move": "للتنقل",
+      "open": "للفتح",
+      "anywhere": "من أي صفحة"
     }
   },
   "tableTools": {
@@ -4130,6 +4200,20 @@
           "Both": "الاثنان"
         }
       }
+    }
+  },
+  "myTasks": {
+    "title": "مهامي",
+    "none": "لا يوجد ما ينتظرك. كل شيء منجز!",
+    "items": {
+      "approvals": "طلبات بانتظار موافقتي",
+      "evaluations": "تقييمات مطلوب تعبئتها",
+      "exitInterview": "مقابلة نهاية خدمة بانتظار إجابتك",
+      "handover": "مهام تسليم",
+      "onboarding": "مهام انضمام",
+      "interviews": "مقابلات بانتظار تقييمك",
+      "provisioning": "أجهزة وحسابات مطلوب تجهيزها",
+      "probation": "تقييمات فترة التجربة"
     }
   }
 }

@@ -42,10 +42,12 @@ export type ChartOptions = {
   colors: string[];
 };
 
+import { MyTasksComponent } from './my-tasks.component';
+
 @Component({
   selector: 'app-starter',
   standalone: true,
-  imports: [MaterialModule, TranslateModule, SharedModule, ChartComponent],
+  imports: [MaterialModule, TranslateModule, SharedModule, ChartComponent, MyTasksComponent],
   templateUrl: './starter.component.html',
   styleUrls: ['./starter.component.scss'],
   encapsulation: ViewEncapsulation.None,

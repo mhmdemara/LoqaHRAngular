@@ -1,45 +1,109 @@
 <nav class="snav" [class.snav-mini]="mini" [attr.aria-label]="'nav.menu' | translate">
-  <!-- search (long menus only) -->
-  <div class="snav-search" *ngIf="showSearch">
+  <!-- search over every page (menu, tabs and hubs) -->
+  <div class="snav-search" *ngIf="!mini">
     <i-tabler name="search" class="snav-search-icon"></i-tabler>
-    <input type="search" [(ngModel)]="query" [placeholder]="'nav.search' | translate" [attr.aria-label]="'nav.search' | translate"
-      (keydown.escape)="clearSearch()" autocomplete="off" />
+    <input type="search" [(ngModel)]="query" (ngModelChange)="onSearch()" [placeholder]="'nav.search' | translate"
+      [attr.aria-label]="'nav.search' | translate" (keydown.escape)="clearSearch()" (keydown.enter)="openFirstResult()" autocomplete="off" />
     <button type="button" *ngIf="query" class="snav-search-clear" (click)="clearSearch()" [attr.aria-label]="'actions.clear' | translate">
       <i-tabler name="x"></i-tabler>
     </button>
   </div>
 
-  <div class="snav-empty" *ngIf="noResults">{{ 'nav.noResults' | translate }}</div>
-
-  <ng-container *ngFor="let s of sections; trackBy: trackSection">
-    <ng-container *ngIf="visibleItems(s) as items">
-      <section class="snav-section" *ngIf="items.length">
-        <!-- section header -->
-        <ng-container *ngIf="!s.noCaption">
-          <div class="snav-divider" *ngIf="mini"></div>
-          <button *ngIf="!mini" type="button" class="snav-caption" (click)="toggle(s)" [attr.aria-expanded]="isOpen(s)"
-            [attr.aria-controls]="'snav-' + s.id" [disabled]="!!query">
-            <span class="snav-caption-text">{{ 'nav.sections.' + s.id | translate }}</span>
-            <span class="snav-badge" *ngIf="!isOpen(s) && s.badgeTotal">{{ s.badgeTotal }}</span>
-            <i-tabler name="chevron-down" class="snav-chevron" [class.open]="isOpen(s)"></i-tabler>
-          </button>
-        </ng-container>
-
-        <!-- items -->
-        <ul class="snav-items" [id]="'snav-' + s.id" *ngIf="mini || isOpen(s)">
-          <li *ngFor="let item of items; trackBy: trackItem">
-            <a class="snav-item" [routerLink]="item.route" [class.active]="isActive(item)" [attr.aria-current]="isActive(item) ? 'page' : null"
-              (click)="onNavigate()" [matTooltip]="mini ? (('nav.items.' + item.label) | translate) : ''" matTooltipPosition="after">
-              <span class="snav-icon">
-                <i-tabler [name]="item.icon"></i-tabler>
-                <span class="snav-dot" *ngIf="mini && badgeOf(item)"></span>
-              </span>
-              <span class="snav-label">{{ 'nav.items.' + item.label | translate }}</span>
-              <span class="snav-badge" *ngIf="!mini && badgeOf(item)" [class.alert]="item.badge === 'pendingApprovals'">{{ badgeOf(item) > 99 ? '99+' : badgeOf(item) }}</span>
-            </a>
-          </li>
-        </ul>
-      </section>
-    </ng-container>
+  <!-- search results -->
+  <ng-container *ngIf="query.trim(); else menu">
+    <div class="snav-empty" *ngIf="!results.length">{{ 'nav.noResults' | translate }}</div>
+    <ul class="snav-items">
+      <li *ngFor="let p of results; trackBy: trackPage">
+        <a class="snav-item snav-result" [routerLink]="p.route" [class.active]="isPageActive(p)" (click)="onNavigate()">
+          <span class="snav-icon"><i-tabler [name]="p.icon"></i-tabler></span>
+          <span class="snav-label">
+            {{ 'nav.items.' + p.label | translate }}
+            <small class="snav-path">{{ pathOf(p) }}</small>
+          </span>
+        </a>
+      </li>
+    </ul>
   </ng-container>
+
+  <ng-template #menu>
+    <!-- workspaces -->
+    <div class="snav-ws" *ngIf="workspaces.length > 1" role="tablist" [attr.aria-label]="'nav.workspaces.title' | translate">
+      <button type="button" *ngFor="let w of workspaces" class="snav-ws-btn" role="tab" [class.on]="w === workspace" [attr.aria-selected]="w === workspace"
+        (click)="selectWorkspace(w)" [matTooltip]="mini ? ('nav.workspaces.' + w | translate) : ''" matTooltipPosition="after">
+        <span class="snav-ws-icon">
+          <i-tabler [name]="wsIcons[w]"></i-tabler>
+          <span class="snav-dot" *ngIf="w !== workspace && workspaceBadge(w)"></span>
+        </span>
+        <span class="snav-ws-label">{{ 'nav.workspaces.' + w | translate }}</span>
+      </button>
+    </div>
+
+    <!-- favorites -->
+    <section class="snav-section" *ngIf="favorites.length && !mini">
+      <div class="snav-caption static"><i-tabler name="star-filled" class="snav-cap-icon"></i-tabler><span class="snav-caption-text">{{ 'nav.favorites' | translate }}</span></div>
+      <ul class="snav-items">
+        <li *ngFor="let p of favorites; trackBy: trackPage">
+          <a class="snav-item" [routerLink]="p.route" [class.active]="isPageActive(p)" (click)="onNavigate()">
+            <span class="snav-icon"><i-tabler [name]="p.icon"></i-tabler></span>
+            <span class="snav-label">{{ 'nav.items.' + p.label | translate }}</span>
+            <span class="snav-badge" *ngIf="pageBadge(p)" [class.alert]="p.badge === 'pendingApprovals'">{{ pageBadge(p) > 99 ? '99+' : pageBadge(p) }}</span>
+            <button type="button" class="snav-star on" (click)="toggleFavorite(p.route, $event)" [attr.aria-label]="'nav.unpin' | translate" [matTooltip]="'nav.unpin' | translate">
+              <i-tabler name="star-filled"></i-tabler>
+            </button>
+          </a>
+        </li>
+      </ul>
+    </section>
+
+    <!-- recent pages -->
+    <section class="snav-section" *ngIf="recent.length && !mini">
+      <button type="button" class="snav-caption" (click)="toggle({ id: 'recent' })" [attr.aria-expanded]="expanded.has('recent')">
+        <i-tabler name="clock" class="snav-cap-icon"></i-tabler>
+        <span class="snav-caption-text">{{ 'nav.recent' | translate }}</span>
+        <i-tabler name="chevron-down" class="snav-chevron" [class.open]="expanded.has('recent')"></i-tabler>
+      </button>
+      <ul class="snav-items" *ngIf="expanded.has('recent')">
+        <li *ngFor="let p of recent; trackBy: trackPage">
+          <a class="snav-item snav-item-sm" [routerLink]="p.route" [class.active]="isPageActive(p)" (click)="onNavigate()">
+            <span class="snav-icon"><i-tabler [name]="p.icon"></i-tabler></span>
+            <span class="snav-label">{{ 'nav.items.' + p.label | translate }}</span>
+            <button type="button" class="snav-star" (click)="toggleFavorite(p.route, $event)" [attr.aria-label]="'nav.pin' | translate" [matTooltip]="'nav.pin' | translate">
+              <i-tabler name="star"></i-tabler>
+            </button>
+          </a>
+        </li>
+      </ul>
+    </section>
+    <div class="snav-divider" *ngIf="(favorites.length || recent.length) && !mini"></div>
+
+    <!-- the workspace's sections -->
+    <section class="snav-section" *ngFor="let s of sections; trackBy: trackSection">
+      <ng-container *ngIf="!s.noCaption">
+        <div class="snav-divider" *ngIf="mini"></div>
+        <button *ngIf="!mini" type="button" class="snav-caption" (click)="toggle(s)" [attr.aria-expanded]="isOpen(s)" [attr.aria-controls]="'snav-' + s.id">
+          <span class="snav-caption-text">{{ 'nav.sections.' + s.id | translate }}</span>
+          <span class="snav-badge" *ngIf="!isOpen(s) && sectionBadge(s)">{{ sectionBadge(s) }}</span>
+          <i-tabler name="chevron-down" class="snav-chevron" [class.open]="isOpen(s)"></i-tabler>
+        </button>
+      </ng-container>
+
+      <ul class="snav-items" [id]="'snav-' + s.id" *ngIf="mini || isOpen(s)">
+        <li *ngFor="let line of s.lines; trackBy: trackLine">
+          <a class="snav-item" [routerLink]="line.route" [class.active]="isActive(line)" [attr.aria-current]="isActive(line) ? 'page' : null"
+            (click)="onNavigate()" [matTooltip]="mini ? (line.label | translate) : ''" matTooltipPosition="after">
+            <span class="snav-icon">
+              <i-tabler [name]="line.icon"></i-tabler>
+              <span class="snav-dot" *ngIf="mini && lineBadge(line)"></span>
+            </span>
+            <span class="snav-label">{{ line.label | translate }}</span>
+            <span class="snav-badge" *ngIf="!mini && lineBadge(line)" [class.alert]="line.pages[0].badge === 'pendingApprovals'">{{ lineBadge(line) > 99 ? '99+' : lineBadge(line) }}</span>
+            <button type="button" *ngIf="!mini" class="snav-star" [class.on]="isFavorite(line.route)" (click)="toggleFavorite(line.route, $event)"
+              [attr.aria-label]="(isFavorite(line.route) ? 'nav.unpin' : 'nav.pin') | translate">
+              <i-tabler [name]="isFavorite(line.route) ? 'star-filled' : 'star'"></i-tabler>
+            </button>
+          </a>
+        </li>
+      </ul>
+    </section>
+  </ng-template>
 </nav>
