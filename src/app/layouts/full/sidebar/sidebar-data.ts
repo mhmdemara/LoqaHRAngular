@@ -184,6 +184,7 @@ export const navSections: NavSection[] = [
     id: 'settings',
     roles: HR,
     items: [
+      { label: 'companySettings', icon: 'adjustments-horizontal', route: '/settings/company', roles: [RolesEnum.Admin, RolesEnum.SuperAdmin] },
       { label: 'basicSettings', icon: 'settings', route: '/settings/basic-settings' },
       { label: 'shifts', icon: 'clock-play', route: '/work-shifts/work-shifts-list' },
       { label: 'shiftRotations', icon: 'repeat', route: '/shifts/setup' },

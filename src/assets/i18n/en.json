@@ -1367,7 +1367,8 @@
       "provisioning": "Provisioning requests",
       "employeeActions": "Promotions & terminations",
       "leavers": "Leaving employees",
-      "provisioningHr": "Provisioning requests"
+      "provisioningHr": "Provisioning requests",
+      "companySettings": "Company settings"
     }
   },
   "tableTools": {
@@ -3908,6 +3909,227 @@
       "item": "Item",
       "handle": "Update",
       "noItems": "No tasks."
+    }
+  },
+  "companySettings": {
+    "title": "Company settings",
+    "subtitle": "How the system works for your company. Each company keeps its own values.",
+    "note": "A setting you have not changed uses the default shown under it. Changes apply within a few minutes.",
+    "default": "Default",
+    "useDefault": "Use default",
+    "custom": "Changed",
+    "on": "On",
+    "off": "Off",
+    "empty": "(empty)",
+    "days": "days",
+    "unsaved": "{{count}} unsaved change(s)",
+    "discard": "Discard",
+    "fixErrors": "Some values are not valid. Check the highlighted settings.",
+    "copied": "Copied",
+    "copy": "Copy",
+    "stageSla": "Target days per stage",
+    "stageSlaHint": "Used by the recruitment SLA report: applications staying longer in a stage are counted as late.",
+    "secret": {
+      "stored": "Stored",
+      "notSet": "Not set",
+      "willClear": "Will be removed on save",
+      "change": "Change",
+      "set": "Set",
+      "generate": "Generate new key",
+      "clear": "Remove",
+      "copyNow": "Copy this key now and give it to the ERP team: it will not be shown again after saving."
+    },
+    "erp": {
+      "test": "Test connection",
+      "connected": "Connected to the ERP",
+      "saveFirst": "Save your changes first, then test the connection."
+    },
+    "hires": {
+      "pullHelp": "Pull mode: the ERP reads the ready hires from GET /api/v1/Integration/erp/hires and confirms each one with POST /api/v1/Integration/erp/hires/{key}/ack, sending the pull API key in the X-Api-Key header."
+    },
+    "groups": {
+      "general": {
+        "t": "General",
+        "d": "Links in the e-mails and the time zone of the company."
+      },
+      "attendance": {
+        "t": "Attendance",
+        "d": "Limits of punch corrections, overtime requests and shift rotations."
+      },
+      "workflow": {
+        "t": "Approvals",
+        "d": "E-mails, reminders, time limits and escalation of approvals."
+      },
+      "employee": {
+        "t": "Employee records",
+        "d": "Probation, alerts before contracts and probation end, and the clearance rule."
+      },
+      "recruitment": {
+        "t": "Recruitment",
+        "d": "Onboarding escalation, talent pool retention and stage targets."
+      },
+      "erp": {
+        "t": "ERP – Dynamics 365",
+        "d": "Connection used to send requests (leaves, letters, bank installations…) to the ERP. Moved here from appsettings.json."
+      },
+      "recruitmentErp": {
+        "t": "ERP – new hires",
+        "d": "How hired candidates are created in the ERP."
+      }
+    },
+    "k": {
+      "General": {
+        "WebUrl": {
+          "label": "Web address of the portal",
+          "hint": "Used for the links in approval, reminder, alert and recruitment e-mails, e.g. https://ess.company.com"
+        },
+        "ApiBaseUrl": {
+          "label": "API address",
+          "hint": "Ends with /api/v1. Used for the calendar links of interviews."
+        },
+        "TimeZone": {
+          "label": "Time zone",
+          "hint": "Times shown in e-mails (e.g. interview dates). Example: Asia/Riyadh"
+        }
+      },
+      "Attendance": {
+        "AllowAdminAttendance": {
+          "label": "Admins can check in and out",
+          "hint": "Lets users with the admin role punch like employees."
+        },
+        "CorrectionMaxDays": {
+          "label": "Punch correction: days back",
+          "hint": "How many days in the past an employee can ask to correct a punch."
+        },
+        "OvertimeMaxPastDays": {
+          "label": "Overtime: days back",
+          "hint": "How many days after the work an overtime / on-call request can be sent."
+        },
+        "OvertimeMaxAheadDays": {
+          "label": "Overtime: days ahead",
+          "hint": "How many days in advance overtime can be requested."
+        },
+        "RotationHorizonDays": {
+          "label": "Rotations: days generated ahead",
+          "hint": "Schedules of employees on a rotation are generated this many days ahead (extended every night)."
+        },
+        "RotationMaxBackDays": {
+          "label": "Rotations: start up to (days back)",
+          "hint": "How far in the past a rotation assignment can start."
+        }
+      },
+      "Workflow": {
+        "EmailNotifications": {
+          "label": "E-mail the approvers",
+          "hint": "Send an e-mail when a request waits for someone's approval."
+        },
+        "ReminderAfterHours": {
+          "label": "Remind after (hours)",
+          "hint": "Approvers are reminded (once a day) about requests waiting longer than this."
+        },
+        "DefaultSlaHours": {
+          "label": "Default time limit (hours)",
+          "hint": "For approval steps without their own limit. 0 = no limit."
+        },
+        "MaxEscalations": {
+          "label": "Maximum escalations",
+          "hint": "How many times a late step can move up to the next manager."
+        }
+      },
+      "Employee": {
+        "MaxProbationDays": {
+          "label": "Maximum probation (days)",
+          "hint": "Longest probation allowed, extensions included."
+        },
+        "ContractAlertDays": {
+          "label": "Alert before a contract ends (days)",
+          "hint": "The manager and HR are alerted this many days before an active contract ends."
+        },
+        "ProbationAlertDays": {
+          "label": "Alert before probation ends (days)",
+          "hint": "The manager is alerted to evaluate the employee this many days before the end."
+        },
+        "ClearanceRequiresHandover": {
+          "label": "Handover before clearance",
+          "hint": "A leaving employee can't request clearance while handover tasks are open."
+        }
+      },
+      "Recruitment": {
+        "OnboardingEscalationDays": {
+          "label": "Escalate late onboarding tasks after (days)",
+          "hint": "HR and the manager are told when a task is late by more than this."
+        },
+        "RetentionMonths": {
+          "label": "Keep candidates without activity (months)",
+          "hint": "After this, inactive candidates can be anonymized (talent pool)."
+        }
+      },
+      "Erp": {
+        "BaseUrl": {
+          "label": "ERP address",
+          "hint": "Dynamics 365 environment, e.g. https://company.operations.dynamics.com"
+        },
+        "SubUrl": {
+          "label": "Services path",
+          "hint": "Path of the custom services under the ERP address."
+        },
+        "DataAreaId": {
+          "label": "Company (DataAreaId)",
+          "hint": "The legal entity of this company in Dynamics 365, e.g. mena."
+        },
+        "ApplicationId": {
+          "label": "Application (client) ID",
+          "hint": "Azure AD app registration that may call the ERP."
+        },
+        "ClientSecret": {
+          "label": "Client secret",
+          "hint": "Secret of the Azure AD application. Write-only: it is never shown again."
+        },
+        "Authority": {
+          "label": "Authority",
+          "hint": "Azure AD sign-in address, e.g. https://login.windows.net/company.com/"
+        }
+      },
+      "RecruitmentErp": {
+        "Mode": {
+          "label": "Integration mode",
+          "hint": "How hired candidates reach the ERP."
+        },
+        "PushUrl": {
+          "label": "Push: ERP address",
+          "hint": "The system sends each hire to this address (POST, JSON)."
+        },
+        "AuthHeaderName": {
+          "label": "Push: authentication header",
+          "hint": "Header name, e.g. Authorization or X-Api-Key."
+        },
+        "AuthHeaderValue": {
+          "label": "Push: authentication value",
+          "hint": "Value of the header, e.g. \"Bearer …\". Write-only."
+        },
+        "MaxAttempts": {
+          "label": "Push: attempts",
+          "hint": "How many times a hire is sent before it is marked as failed."
+        },
+        "TimeoutSeconds": {
+          "label": "Push: timeout (seconds)",
+          "hint": "How long to wait for the ERP to answer."
+        },
+        "PullApiKey": {
+          "label": "Pull: API key",
+          "hint": "The ERP sends this key to read the ready hires of this company. Must be unique."
+        }
+      }
+    },
+    "opt": {
+      "RecruitmentErp": {
+        "Mode": {
+          "None": "None — HR types the employee number",
+          "Pull": "Pull — the ERP reads the hires",
+          "Push": "Push — the system sends the hires",
+          "Both": "Both"
+        }
+      }
     }
   }
 }

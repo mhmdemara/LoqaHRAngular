@@ -1,0 +1,144 @@
+<app-page-header titleKey="companySettings.title" subtitleKey="companySettings.subtitle"></app-page-header>
+
+<mat-card class="cardWithShadow theme-card">
+  <mat-card-content>
+    <div class="ess-note" *ngIf="!loading">
+      <mat-icon>info</mat-icon>
+      <span>{{ 'companySettings.note' | translate }}</span>
+    </div>
+
+    <div *ngIf="loading" class="cs-loading"><mat-spinner diameter="32"></mat-spinner></div>
+
+    <mat-tab-group *ngIf="!loading" [(selectedIndex)]="tab" animationDuration="0ms" mat-stretch-tabs="false">
+      <mat-tab *ngFor="let g of groups">
+        <ng-template mat-tab-label>
+          <span class="cs-tab" [class.has-error]="groupHasError(g)">
+            {{ 'companySettings.groups.' + g.id + '.t' | translate }}
+            <span class="dot" *ngIf="groupDirty(g)"></span>
+          </span>
+        </ng-template>
+
+        <div class="cs-group">
+          <p class="muted-text cs-group-desc">{{ 'companySettings.groups.' + g.id + '.d' | translate }}</p>
+
+          <div class="cs-row" *ngFor="let f of g.fields" [class.changed]="changed(f)" [attr.data-key]="f.key">
+            <div class="cs-text">
+              <div class="cs-label">
+                {{ label(f) | translate }}
+                <span class="cs-badge" *ngIf="f.isCustom && !f.reset && f.kind !== 'Secret'">{{ 'companySettings.custom' | translate }}</span>
+              </div>
+              <div class="cs-hint">{{ hint(f) | translate }}</div>
+              <div class="cs-default" *ngIf="f.kind !== 'Secret'">
+                {{ 'companySettings.default' | translate }}:
+                <span dir="auto">{{ defaultText(f) | translate }}</span>
+                <button type="button" class="link-btn" *ngIf="(f.isCustom && !f.reset) || changed(f)" (click)="resetToDefault(f)">
+                  {{ 'companySettings.useDefault' | translate }}
+                </button>
+              </div>
+            </div>
+
+            <div class="cs-control" [ngSwitch]="f.kind">
+              <mat-slide-toggle *ngSwitchCase="'Bool'" [(ngModel)]="f.edit" (ngModelChange)="onEdit(f)" color="primary">
+                {{ (f.edit ? 'companySettings.on' : 'companySettings.off') | translate }}
+              </mat-slide-toggle>
+
+              <mat-form-field *ngSwitchCase="'Int'" appearance="outline" subscriptSizing="dynamic" class="f-num">
+                <input matInput type="number" [min]="f.min ?? null" [max]="f.max ?? null" step="1" [(ngModel)]="f.edit" (ngModelChange)="onEdit(f)" dir="ltr" />
+                <mat-hint *ngIf="f.min != null && f.max != null" dir="ltr">{{ f.min }} – {{ f.max }}</mat-hint>
+              </mat-form-field>
+
+              <mat-form-field *ngSwitchCase="'Select'" appearance="outline" subscriptSizing="dynamic" class="f-wide">
+                <mat-select [(ngModel)]="f.edit" (ngModelChange)="onEdit(f)">
+                  <mat-option *ngFor="let o of f.options" [value]="o">{{ 'companySettings.opt.' + f.key + '.' + o | translate }}</mat-option>
+                </mat-select>
+              </mat-form-field>
+
+              <ng-container *ngSwitchCase="'TimeZone'">
+                <mat-form-field appearance="outline" subscriptSizing="dynamic" class="f-wide">
+                  <input matInput [(ngModel)]="f.edit" (ngModelChange)="onEdit(f)" [matAutocomplete]="tz" dir="ltr" [maxlength]="f.maxLength" />
+                  <mat-autocomplete #tz="matAutocomplete">
+                    <mat-option *ngFor="let z of zones" [value]="z">{{ z }}</mat-option>
+                  </mat-autocomplete>
+                </mat-form-field>
+              </ng-container>
+
+              <ng-container *ngSwitchCase="'Secret'">
+                <div class="cs-secret" *ngIf="!f.secretOpen">
+                  <span class="st" [ngClass]="f.secretClear ? 's-warn' : f.hasValue ? 's-ok' : ''">
+                    {{ (f.secretClear ? 'companySettings.secret.willClear' : f.hasValue ? 'companySettings.secret.stored' : 'companySettings.secret.notSet') | translate }}
+                  </span>
+                  <button mat-stroked-button type="button" (click)="openSecret(f)">
+                    {{ (f.hasValue ? 'companySettings.secret.change' : 'companySettings.secret.set') | translate }}
+                  </button>
+                  <button mat-stroked-button type="button" *ngIf="f.canGenerate" (click)="generate(f)">
+                    {{ 'companySettings.secret.generate' | translate }}
+                  </button>
+                  <button mat-button type="button" color="warn" *ngIf="f.hasValue && !f.secretClear" (click)="resetToDefault(f)">
+                    {{ 'companySettings.secret.clear' | translate }}
+                  </button>
+                  <button mat-button type="button" *ngIf="f.secretClear" (click)="cancelSecret(f)">{{ 'actions.cancel' | translate }}</button>
+                </div>
+                <div class="cs-secret-edit" *ngIf="f.secretOpen">
+                  <mat-form-field appearance="outline" subscriptSizing="dynamic" class="f-wide">
+                    <input matInput [type]="f.generated ? 'text' : 'password'" autocomplete="new-password" [(ngModel)]="f.secretValue"
+                      (ngModelChange)="f.error = undefined" [maxlength]="f.maxLength" dir="ltr" [readonly]="f.generated" />
+                    <button mat-icon-button matSuffix type="button" *ngIf="f.generated" (click)="copy(f.secretValue)" [attr.aria-label]="'companySettings.copy' | translate">
+                      <mat-icon>content_copy</mat-icon>
+                    </button>
+                  </mat-form-field>
+                  <button mat-button type="button" (click)="cancelSecret(f)">{{ 'actions.cancel' | translate }}</button>
+                  <div class="cs-hint warn-text w-100" *ngIf="f.generated">{{ 'companySettings.secret.copyNow' | translate }}</div>
+                </div>
+              </ng-container>
+
+              <mat-form-field *ngSwitchDefault appearance="outline" subscriptSizing="dynamic" class="f-wide">
+                <input matInput [type]="f.kind === 'Url' ? 'url' : 'text'" [(ngModel)]="f.edit" (ngModelChange)="onEdit(f)"
+                  [maxlength]="f.maxLength" dir="ltr" [placeholder]="f.kind === 'Url' ? 'https://' : ''" />
+              </mat-form-field>
+
+              <div class="cs-error" *ngIf="f.error">{{ f.error }}</div>
+            </div>
+          </div>
+
+          <!-- recruitment: target days per stage -->
+          <ng-container *ngIf="g.stageFields.length">
+            <div class="section-label m-t-16">{{ 'companySettings.stageSla' | translate }}</div>
+            <p class="cs-hint">{{ 'companySettings.stageSlaHint' | translate }}</p>
+            <div class="cs-stages">
+              <mat-form-field *ngFor="let f of g.stageFields" appearance="outline" subscriptSizing="dynamic" [class.changed]="changed(f)">
+                <mat-label>{{ label(f) | translate }}</mat-label>
+                <input matInput type="number" [min]="f.min ?? null" [max]="f.max ?? null" [(ngModel)]="f.edit" (ngModelChange)="onEdit(f)" dir="ltr" />
+                <span matTextSuffix>{{ 'companySettings.days' | translate }}</span>
+                <mat-hint [class.cs-error]="!!f.error">{{ f.error || (('companySettings.default' | translate) + ': ' + f.default) }}</mat-hint>
+              </mat-form-field>
+            </div>
+          </ng-container>
+
+          <!-- Dynamics 365: test the connection -->
+          <div class="cs-test" *ngIf="g.id === 'erp'">
+            <button mat-stroked-button color="primary" type="button" (click)="testErp(g)" [disabled]="testing">
+              <mat-icon>wifi_tethering</mat-icon>{{ 'companySettings.erp.test' | translate }}
+            </button>
+            <mat-spinner *ngIf="testing" diameter="20"></mat-spinner>
+            <span *ngIf="erpResult" class="st" [ngClass]="erpResult.ok ? 's-ok' : 's-err'">{{ erpResult.message | translate }}</span>
+          </div>
+
+          <!-- pull mode: where the ERP calls -->
+          <div class="ess-note m-t-16" *ngIf="g.id === 'recruitmentErp'">
+            <mat-icon>integration_instructions</mat-icon>
+            <span>{{ 'companySettings.hires.pullHelp' | translate }}</span>
+          </div>
+        </div>
+      </mat-tab>
+    </mat-tab-group>
+  </mat-card-content>
+</mat-card>
+
+<div class="cs-bar" *ngIf="!loading && dirtyCount > 0">
+  <span>{{ 'companySettings.unsaved' | translate: { count: dirtyCount } }}</span>
+  <span class="spacer"></span>
+  <button mat-button type="button" (click)="discard()" [disabled]="saving">{{ 'companySettings.discard' | translate }}</button>
+  <button mat-flat-button color="primary" type="button" (click)="save()" [disabled]="saving">
+    {{ 'actions.save' | translate }}
+  </button>
+</div>
