@@ -3,26 +3,27 @@ import { Component, DestroyRef, EventEmitter, Input, OnInit, Output, inject } fr
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { IsActiveMatchOptions, NavigationEnd, Router, RouterModule } from '@angular/router';
+import { NavigationEnd, Router, RouterModule } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { TablerIconsModule } from 'angular-tabler-icons';
 import { combineLatest, filter } from 'rxjs';
-import { AuthService } from 'src/app/services/business/auth.service';
 import { NavBadgeService, NavCounters } from 'src/app/services/layout/nav-badge.service';
-import { NavItem, NavSection } from '../nav-item/nav-item';
+import { MenuLine, MenuSection, NavCatalogService, NavPage, normalizeSearch } from 'src/app/services/layout/nav-catalog.service';
+import { NavPrefsService } from 'src/app/services/layout/nav-prefs.service';
+import { NavWorkspace, WORKSPACE_ICONS } from '../nav-item/nav-item';
 import { navSections } from '../sidebar-data';
 
-const STORAGE_KEY = 'ess.navExpanded';
-const SEARCH_FROM = 15; // show the search box when the menu has more items than this
-const MATCH: IsActiveMatchOptions = { paths: 'subset', queryParams: 'ignored', fragment: 'ignored', matrixParams: 'ignored' };
-
-interface VisibleSection extends NavSection {
-  badgeTotal: number;
-}
+const STORAGE_KEY = 'ess.navExpanded.v2';
+const MAX_RESULTS = 20;
 
 /**
- * Side menu: collapsible sections (choice remembered), search, counters, mini (icons only) mode.
- * Sections / items come from sidebar-data.ts and are filtered by role and by "has a team".
+ * Side menu:
+ *  - workspaces (me / my team / HR / administration): one part of the system listed at a time,
+ *    switched automatically to the workspace of the page being opened
+ *  - favorites (pinned with the star) and the last pages opened
+ *  - collapsible sections (choice remembered); a tab group is one line
+ *  - search over every page the user can open (also pages inside hubs and tabs)
+ *  - counters, mini (icons only) mode
  */
 @Component({
   selector: 'app-sidebar-nav',
@@ -37,107 +38,172 @@ export class SidebarNavComponent implements OnInit {
   /** Emitted after a link is chosen (closes the drawer on mobile). */
   @Output() navigated = new EventEmitter<void>();
 
-  sections: VisibleSection[] = [];
+  readonly wsIcons = WORKSPACE_ICONS;
+  workspaces: NavWorkspace[] = [];
+  workspace: NavWorkspace = 'me';
+  sections: MenuSection[] = [];
+  favorites: NavPage[] = [];
+  recent: NavPage[] = [];
   counters: NavCounters = { pendingApprovals: 0, myEvaluations: 0 };
   expanded = new Set<string>();
   query = '';
-  itemsCount = 0;
-
-  private hasTeam = false;
+  results: NavPage[] = [];
+  private currentPage?: NavPage;
   private destroyRef = inject(DestroyRef);
 
   constructor(
     private router: Router,
-    private auth: AuthService,
     private badges: NavBadgeService,
+    private catalog: NavCatalogService,
+    private prefs: NavPrefsService,
     private translate: TranslateService
   ) {}
-
-  get showSearch(): boolean {
-    return !this.mini && this.itemsCount > SEARCH_FROM;
-  }
 
   ngOnInit(): void {
     this.expanded = this.loadExpanded();
 
-    combineLatest([this.badges.counters$, this.badges.hasTeam$])
+    combineLatest([this.badges.counters$, this.catalog.pages$, this.prefs.prefs$])
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(([counters, hasTeam]) => {
+      .subscribe(([counters]) => {
         this.counters = counters;
-        this.hasTeam = hasTeam;
         this.build();
       });
 
     this.router.events
       .pipe(filter((e) => e instanceof NavigationEnd), takeUntilDestroyed(this.destroyRef))
-      .subscribe(() => this.openActiveSection());
+      .subscribe(() => this.followPage());
 
     this.badges.refresh();
-    this.openActiveSection();
+    this.followPage();
   }
 
   // ------------------------------------------------------------------ template helpers
-  isOpen(s: NavSection): boolean {
-    return !!s.noCaption || !!this.query.trim() || this.expanded.has(s.id);
+  isOpen(s: MenuSection): boolean {
+    return !!s.noCaption || this.expanded.has(s.id);
   }
 
-  toggle(s: NavSection): void {
+  toggle(s: { id: string }): void {
     this.expanded.has(s.id) ? this.expanded.delete(s.id) : this.expanded.add(s.id);
     this.saveExpanded();
   }
 
-  isActive(item: NavItem): boolean {
-    return this.router.isActive(item.route, MATCH);
+  isActive(line: MenuLine): boolean {
+    if (line.routes.some((r) => this.catalog.isActive(r))) return true;
+    return !!this.currentPage?.hub && line.route === '/hub/' + this.currentPage.hub;
   }
 
-  badgeOf(item: NavItem): number {
-    return item.badge ? this.counters[item.badge] ?? 0 : 0;
+  isPageActive(p: NavPage): boolean {
+    return this.currentPage?.route === p.route;
   }
 
-  visibleItems(s: VisibleSection): NavItem[] {
-    const q = normalize(this.query);
-    if (!q) return s.items;
-    return s.items.filter((i) => normalize(this.translate.instant('nav.items.' + i.label)).includes(q));
+  lineBadge(line: MenuLine): number {
+    return line.pages.reduce((n, p) => n + (p.badge ? this.counters[p.badge] ?? 0 : 0), 0);
   }
 
-  get noResults(): boolean {
-    return !!this.query.trim() && this.sections.every((s) => !this.visibleItems(s).length);
+  pageBadge(p: NavPage): number {
+    return p.badge ? this.counters[p.badge] ?? 0 : 0;
+  }
+
+  sectionBadge(s: MenuSection): number {
+    return s.lines.reduce((n, l) => n + this.lineBadge(l), 0);
+  }
+
+  workspaceBadge(w: NavWorkspace): number {
+    return this.catalog.menu(w).reduce((n, s) => n + this.sectionBadge(s), 0);
+  }
+
+  isFavorite(route: string): boolean {
+    return this.prefs.isFavorite(route);
+  }
+
+  toggleFavorite(route: string, ev: Event): void {
+    ev.preventDefault();
+    ev.stopPropagation();
+    this.prefs.toggleFavorite(route);
+  }
+
+  selectWorkspace(w: NavWorkspace): void {
+    this.workspace = w;
+    this.prefs.setWorkspace(w);
+    this.sections = this.catalog.menu(w);
+  }
+
+  /** Where a page lives, shown under search results: "HR · Settings". */
+  pathOf(p: NavPage): string {
+    const parts = [this.translate.instant('nav.workspaces.' + p.workspace)];
+    if (p.hub) parts.push(this.translate.instant('nav.items.' + (p.hub === 'settings' ? 'settingsHub' : 'hrRequestsHub')));
+    else if (p.sectionKey) parts.push(this.translate.instant(p.sectionKey));
+    return parts.join(' · ');
+  }
+
+  onSearch(): void {
+    const q = normalizeSearch(this.query);
+    if (!q) {
+      this.results = [];
+      return;
+    }
+    const seen = new Set<string>();
+    this.results = this.catalog.pages
+      .filter((p) => {
+        const text = normalizeSearch(this.translate.instant('nav.items.' + p.label) + ' ' + (p.keywords ?? ''));
+        if (!text.includes(q) || seen.has(p.route)) return false;
+        seen.add(p.route);
+        return true;
+      })
+      .slice(0, MAX_RESULTS);
   }
 
   onNavigate(): void {
     this.query = '';
+    this.results = [];
     this.navigated.emit();
   }
 
   clearSearch(): void {
     this.query = '';
+    this.results = [];
   }
 
-  trackSection = (_: number, s: NavSection) => s.id;
-  trackItem = (_: number, i: NavItem) => i.route;
+  openFirstResult(): void {
+    const first = this.results[0];
+    if (!first) return;
+    this.router.navigateByUrl(first.route);
+    this.onNavigate();
+  }
+
+  trackLine = (_: number, l: MenuLine) => l.key;
+  trackSection = (_: number, s: MenuSection) => s.id;
+  trackPage = (_: number, p: NavPage) => p.route;
 
   // ------------------------------------------------------------------ internals
   private build(): void {
-    const can = (roles?: string[]) => !roles?.length || this.auth.checkIfRoleExists(roles);
-    this.sections = navSections
-      .filter((s) => can(s.roles) && (!s.requiresTeam || this.hasTeam))
-      .map((s) => {
-        const items = s.items.filter((i) => can(i.roles));
-        return {
-          ...s,
-          items,
-          badgeTotal: items.reduce((n, i) => n + (i.badge ? this.counters[i.badge] ?? 0 : 0), 0),
-        };
-      })
-      .filter((s) => s.items.length);
-    this.itemsCount = this.sections.reduce((n, s) => n + s.items.length, 0);
+    this.workspaces = this.catalog.workspaces();
+    const byRoute = (r: string) => this.catalog.pages.find((p) => p.route === r);
+    this.favorites = this.prefs.prefs.favorites.map(byRoute).filter((p): p is NavPage => !!p);
+    this.recent = this.prefs.prefs.recent
+      .filter((r) => !this.prefs.isFavorite(r))
+      .map(byRoute)
+      .filter((p): p is NavPage => !!p);
+    const saved = this.prefs.prefs.workspace;
+    if (!this.workspaces.includes(this.workspace)) this.workspace = saved && this.workspaces.includes(saved) ? saved : this.workspaces[0] ?? 'me';
+    this.sections = this.catalog.menu(this.workspace);
+    this.followPage();
   }
 
-  /** The section of the current page is always open. */
-  private openActiveSection(): void {
-    const active = this.sections.find((s) => s.items.some((i) => this.isActive(i)));
-    if (active && !this.expanded.has(active.id)) {
-      this.expanded.add(active.id);
+  /** Switch to the workspace of the page being shown (when it is not in the current one) and open its section. */
+  private followPage(): void {
+    this.currentPage = this.catalog.current();
+    const page = this.currentPage;
+    if (!page) return;
+    const inCurrent = this.sections.some((s) => s.lines.some((l) => this.isActive(l)));
+    if (!inCurrent && page.workspace !== this.workspace && this.workspaces.includes(page.workspace)) {
+      this.workspace = page.workspace;
+      this.prefs.setWorkspace(page.workspace);
+      this.sections = this.catalog.menu(page.workspace);
+    }
+    const section = this.sections.find((s) => s.lines.some((l) => this.isActive(l)));
+    if (section && !this.expanded.has(section.id)) {
+      this.expanded.add(section.id);
       this.saveExpanded();
     }
   }
@@ -147,7 +213,7 @@ export class SidebarNavComponent implements OnInit {
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved) return new Set(JSON.parse(saved));
     } catch {}
-    return new Set(navSections.filter((s) => s.expandedByDefault).map((s) => s.id));
+    return new Set<string>(['recent', ...navSections.filter((s) => s.expandedByDefault).map((s) => s.id)]);
   }
 
   private saveExpanded(): void {
@@ -155,15 +221,4 @@ export class SidebarNavComponent implements OnInit {
       localStorage.setItem(STORAGE_KEY, JSON.stringify([...this.expanded]));
     } catch {}
   }
-}
-
-/** Case / Arabic-letter-form insensitive search text. */
-function normalize(v: string): string {
-  return (v ?? '')
-    .toLowerCase()
-    .trim()
-    .replace(/[أإآ]/g, 'ا')
-    .replace(/ة/g, 'ه')
-    .replace(/ى/g, 'ي')
-    .replace(/[ً-ْ]/g, '');
 }

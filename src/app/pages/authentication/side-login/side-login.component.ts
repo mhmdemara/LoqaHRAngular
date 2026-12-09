@@ -15,6 +15,9 @@ export function MSALInstanceFactory(): PublicClientApplication {
   return new PublicClientApplication(msalConfig);
 }
 
+import { NavCatalogService } from 'src/app/services/layout/nav-catalog.service';
+import { NavPrefsService } from 'src/app/services/layout/nav-prefs.service';
+
 @Component({
   selector: 'app-side-login',
   templateUrl: './side-login.component.html',
@@ -29,7 +32,9 @@ export class AppSideLoginComponent implements OnInit {
     private router: Router,
     private msalService: MsalService,
     private alert: AlertService,
-    private navBadges: NavBadgeService
+    private navBadges: NavBadgeService,
+    private navCatalog: NavCatalogService,
+    private navPrefs: NavPrefsService
   ) {
     this.directionService.CheckLanguage();
   }
@@ -80,6 +85,8 @@ export class AppSideLoginComponent implements OnInit {
       if (res.isSuccess) {
         this.authService.storeUserDateAndToken(res.data);
         this.navBadges.reset(); // new user: re-check team + counters
+        this.navCatalog.rebuild(); // menu of the new user's roles
+        this.navPrefs.reload(); // his favorites / recent pages
         this.router.navigate(['/dashboard']);
       } else {
         this.alert.error(res.message || 'login.failed');
