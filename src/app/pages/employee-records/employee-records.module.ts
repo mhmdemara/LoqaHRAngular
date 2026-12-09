@@ -15,6 +15,9 @@ import { MyRecordsComponent } from './my-records.component';
 import { ProbationComponent } from './probation.component';
 import { ProbationDetailsDialogComponent, ProbationEvaluateDialogComponent, ProbationStartDialogComponent } from './probation-dialogs.component';
 import { EmployeePickerComponent } from './records.utils';
+import { ActionDialogComponent, ActionsComponent } from './actions.component';
+import { ExitInterviewViewComponent, HandoverDialogComponent, HandoverListComponent, LeaversComponent, MyExitComponent } from './exit.component';
+import { ProvisioningComponent, ProvisioningDialogComponent, ProvisioningItemDialogComponent } from './provisioning.component';
 
 const HR = [RolesEnum.Admin, RolesEnum.HR, RolesEnum.SuperAdmin];
 
@@ -24,12 +27,20 @@ const HR = [RolesEnum.Admin, RolesEnum.HR, RolesEnum.SuperAdmin];
  *   /employee-records/contracts   contracts, renewals, endings (HR)
  *   /employee-records/probation   probation periods and evaluations (manager: team, HR: everyone)
  *   /employee-records/mine        my documents, contracts and probation
+ *   /employee-records/actions     promotions, terminations, rehires (HR; manager: promotions of his team)
+ *   /employee-records/leavers     leaving employees: handover, exit interview, clearance (manager: team, HR: everyone)
+ *   /employee-records/exit        my exit interview and handover tasks
+ *   /employee-records/provisioning devices / accounts / access requests and the items my team handles
  */
 const routes: Routes = [
   { path: 'documents', component: DocumentsComponent, canActivate: [roleGuard], data: { roles: HR } },
   { path: 'contracts', component: ContractsComponent, canActivate: [roleGuard], data: { roles: HR } },
   { path: 'probation', component: ProbationComponent },
   { path: 'mine', component: MyRecordsComponent },
+  { path: 'actions', component: ActionsComponent },
+  { path: 'leavers', component: LeaversComponent },
+  { path: 'exit', component: MyExitComponent },
+  { path: 'provisioning', component: ProvisioningComponent },
   { path: '', redirectTo: 'mine', pathMatch: 'full' },
 ];
 
@@ -45,6 +56,16 @@ const routes: Routes = [
     ProbationDetailsDialogComponent,
     ProbationStartDialogComponent,
     MyRecordsComponent,
+    ActionsComponent,
+    ActionDialogComponent,
+    LeaversComponent,
+    HandoverDialogComponent,
+    HandoverListComponent,
+    ExitInterviewViewComponent,
+    MyExitComponent,
+    ProvisioningComponent,
+    ProvisioningDialogComponent,
+    ProvisioningItemDialogComponent,
   ],
   imports: [CommonModule, FormsModule, TranslateModule, MaterialModule, SharedModule, RouterModule.forChild(routes)],
 })

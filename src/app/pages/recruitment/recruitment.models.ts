@@ -318,12 +318,12 @@ export interface HiringListItem {
 }
 
 export interface OnboardingTaskTemplate {
-  id: number; name: string; nameAr?: string; description?: string; party: string; priority: string; dueDaysFromJoining: number; isMandatory: boolean;
+  id: number; name: string; nameAr?: string; description?: string; party: string; category?: string; priority: string; dueDaysFromJoining: number; isMandatory: boolean;
   branchId?: number | null; departmentCode?: string | null; jobTitle?: string | null; isActive: boolean; sortOrder: number;
 }
 export interface PartyAssignee { id: number; party: string; userId: number; userName?: string; branchId?: number | null; branchName?: string; }
 export interface OnboardingTask {
-  id: number; planId: number; name: string; nameAr?: string; description?: string; party: string; assigneeId?: number; assigneeName?: string; dueDate: string;
+  id: number; planId: number; name: string; nameAr?: string; description?: string; party: string; category?: string; assigneeId?: number; assigneeName?: string; dueDate: string;
   priority: string; isMandatory: boolean; status: string; comment?: string; completedAt?: string; completedByName?: string; isOverdue: boolean; canUpdate: boolean;
   employeeName?: string; jobTitle?: string; joiningDate?: string; files: RecFile[];
 }
@@ -367,3 +367,6 @@ export interface RecruitmentDashboard {
   byDepartment: GroupStats[]; byBranch: GroupStats[]; sources: SourceStats[]; sla: SlaStats[]; nextInterviews: InterviewListItem[];
 }
 export interface ReportRows { kind: string; columns: string[]; rows: Record<string, any>[]; }
+
+/** Kind of onboarding task (orientation / provisioning can be followed apart). */
+export const OnboardingCategories = ['General', 'Orientation', 'Provisioning'];

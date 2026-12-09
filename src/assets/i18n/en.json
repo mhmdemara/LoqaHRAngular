@@ -589,7 +589,9 @@
       "RelativesRequests": "Relatives Requests",
       "AttendanceCorrections": "Punch correction",
       "OvertimeRequests": "Overtime",
-      "ProbationEvaluations": "Probation evaluation"
+      "ProbationEvaluations": "Probation evaluation",
+      "EmployeeActions": "Promotion / termination / rehire",
+      "ProvisioningRequests": "Provisioning request"
     },
     "delegation": {
       "title": "My Delegations",
@@ -1358,7 +1360,14 @@
       "employeeContracts": "Employee contracts",
       "probations": "Probation periods",
       "documentTypes": "Document types",
-      "probationCriteria": "Probation criteria"
+      "probationCriteria": "Probation criteria",
+      "myExit": "Handover & exit interview",
+      "teamActions": "Team promotions",
+      "teamLeavers": "Team leavers",
+      "provisioning": "Provisioning requests",
+      "employeeActions": "Promotions & terminations",
+      "leavers": "Leaving employees",
+      "provisioningHr": "Provisioning requests"
     }
   },
   "tableTools": {
@@ -1615,6 +1624,11 @@
         "WhatsApp": "WhatsApp",
         "Meeting": "Meeting",
         "Other": "Other"
+      },
+      "taskCategory": {
+        "General": "General",
+        "Orientation": "Orientation",
+        "Provisioning": "Provisioning"
       }
     },
     "audit": {
@@ -2369,7 +2383,8 @@
       "task": "Task",
       "dueDays": "Due (days from joining)",
       "dueDaysHint": "Negative = before joining",
-      "appliesTo": "Applies to"
+      "appliesTo": "Applies to",
+      "category": "Category"
     },
     "talent": {
       "subtitle": "Past and current candidates: search, tags, contacts and new applications without duplicate profiles.",
@@ -3720,6 +3735,179 @@
       "noDocuments": "No documents recorded.",
       "noContracts": "No contracts recorded.",
       "docsNote": "To update a document, contact HR."
+    },
+    "actions": {
+      "type": "Type",
+      "kind": {
+        "Promotion": "Promotion / job change",
+        "Termination": "Termination",
+        "Rehire": "Rehire"
+      },
+      "new": {
+        "Promotion": "Promotion / job change",
+        "Termination": "Termination",
+        "Rehire": "Rehire"
+      },
+      "jobTitle": "Current title",
+      "department": "Department",
+      "manager": "Manager",
+      "active": "Active",
+      "inactive": "Inactive",
+      "notActive": "The employee is not active.",
+      "alreadyActive": "The employee is already active.",
+      "effective": "Effective date",
+      "lastDay": "Last working day",
+      "terminationReason": "Termination reason",
+      "changes": "Changes",
+      "newJobTitle": "New job title",
+      "newDepartment": "New department",
+      "noChange": "No change",
+      "newManager": "New manager",
+      "newSalary": "New basic salary",
+      "reason": "Reason / notes",
+      "detailsRequired": "Termination details (required)",
+      "dateRequired": "The effective date is required",
+      "reasonRequired": "Choose the termination reason",
+      "detailsMissing": "Write the termination details",
+      "changeSomething": "Change at least one field",
+      "note": {
+        "Promotion": "Once approved, the employee's data is updated on the effective date.",
+        "Termination": "Once approved the exit interview opens; on the last day the account is deactivated and the contract, probation and shift rotation end.",
+        "Rehire": "Once approved the account is active again on the effective date, with a new joining date. Record a new contract in Contracts."
+      },
+      "treason": {
+        "EndOfContract": "End of contract",
+        "ByEmployer": "By the employer",
+        "MutualAgreement": "Mutual agreement",
+        "ProbationNotPassed": "Probation not passed",
+        "Resignation": "Resignation",
+        "Retirement": "Retirement",
+        "Death": "Death",
+        "Other": "Other"
+      },
+      "applied": "Applied",
+      "scheduled": "Approved · waiting for its date",
+      "cancel": "Cancel",
+      "confirmCancel": "Cancel {{name}}'s request?",
+      "empty": "No requests."
+    },
+    "exit": {
+      "tabLeavers": "Leavers",
+      "tabInterviews": "Exit interviews",
+      "includePast": "Show the last 6 months",
+      "source": {
+        "Resignation": "Resignation",
+        "Termination": "Termination"
+      },
+      "lastDay": "Last day",
+      "istatus": {
+        "Pending": "Interview pending",
+        "Completed": "Interview done",
+        "Skipped": "No interview"
+      },
+      "clearance": {
+        "none": "No clearance",
+        "PendingApproval": "Clearance pending",
+        "Approved": "Cleared",
+        "Completed": "Cleared",
+        "Rejected": "Clearance rejected",
+        "Submitted": "Clearance sent",
+        "Canceled": "Clearance cancelled",
+        "NotSubmitted": "No clearance",
+        "Skipped": "—"
+      },
+      "noLeavers": "No leaving employees.",
+      "pickLeaver": "Pick an employee to see the handover tasks.",
+      "addTask": "Handover task",
+      "editTask": "Edit handover task",
+      "taskTitle": "Task",
+      "taskDescription": "Details",
+      "receiver": "Receiver",
+      "dueDate": "Due date",
+      "due": "Due",
+      "noReceiver": "No receiver",
+      "cancelled": "Cancelled",
+      "cancelTask": "Cancel task",
+      "confirmCancelTask": "Cancel the task \"{{name}}\"?",
+      "noTasks": "No handover tasks.",
+      "titleRequired": "Write the task",
+      "handoverNote": "The clearance can be requested once every handover task is done.",
+      "total": "Interviews",
+      "topReasons": "Top reasons for leaving",
+      "mainReason": "Main reason for leaving",
+      "skip": "Skip the interview",
+      "confirmSkip": "Skip {{name}}'s exit interview?",
+      "noInterviews": "No exit interviews.",
+      "reason": {
+        "BetterOffer": "A better offer",
+        "Compensation": "Pay and benefits",
+        "Management": "Direct management",
+        "CareerGrowth": "Career growth",
+        "WorkEnvironment": "Work environment",
+        "WorkLifeBalance": "Work-life balance",
+        "Relocation": "Relocation",
+        "Personal": "Personal reasons",
+        "Retirement": "Retirement",
+        "Other": "Other"
+      },
+      "rate": {
+        "management": "Management",
+        "environment": "Work environment",
+        "compensation": "Pay and benefits",
+        "growth": "Growth opportunities"
+      },
+      "wouldRecommend": "Would you recommend working here?",
+      "wouldReturn": "Would you work with us again?",
+      "yes": "Yes",
+      "no": "No",
+      "myInterview": "Exit interview",
+      "interviewIntro": "Your last working day is {{date}}. Your feedback helps us improve; only HR sees the answers.",
+      "comments": "Other comments",
+      "submit": "Send",
+      "fillAll": "Choose the reason and rate every item",
+      "thanks": "Thank you, your interview was sent",
+      "myHandover": "Handover tasks"
+    },
+    "prov": {
+      "new": "Provisioning request",
+      "neededBy": "Needed by",
+      "items": "Items",
+      "details": "Details",
+      "party": "Handled by",
+      "pickItems": "Pick the items above",
+      "describeOther": "Describe the \"Other\" item",
+      "note": "The request goes for approval; then each item goes to its team (IT, administration, security...).",
+      "kind": {
+        "Laptop": "Laptop",
+        "Phone": "Phone",
+        "EmailAccount": "E-mail account",
+        "SystemAccess": "System access",
+        "AccessCard": "Access card",
+        "Desk": "Desk",
+        "Vehicle": "Vehicle",
+        "Other": "Other"
+      },
+      "status": {
+        "Waiting": "Waiting for approval",
+        "Open": "In progress",
+        "Done": "Done",
+        "NotPossible": "Not possible",
+        "Cancelled": "Cancelled"
+      },
+      "reference": "Reference",
+      "referenceHint": "Device serial, e-mail address, card number...",
+      "whyNot": "Why not (required)",
+      "whyNotRequired": "Write why it is not possible",
+      "tabRequests": "Requests",
+      "tabItems": "My team tasks",
+      "intro": "Devices, accounts and access for a new, transferred or rehired employee.",
+      "confirmCancel": "Cancel {{name}}'s request?",
+      "empty": "No requests.",
+      "openOnly": "Open only",
+      "itemsNote": "Items of your team (onboarding party assignees in the recruitment setup).",
+      "item": "Item",
+      "handle": "Update",
+      "noItems": "No tasks."
     }
   }
 }
