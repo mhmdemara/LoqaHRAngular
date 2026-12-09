@@ -3930,14 +3930,14 @@
     "stageSla": "Target days per stage",
     "stageSlaHint": "Used by the recruitment SLA report: applications staying longer in a stage are counted as late.",
     "secret": {
-      "stored": "Stored",
+      "stored": "Stored (encrypted)",
       "notSet": "Not set",
       "willClear": "Will be removed on save",
       "change": "Change",
       "set": "Set",
       "generate": "Generate new key",
       "clear": "Remove",
-      "copyNow": "Copy this key now and give it to the ERP team: it will not be shown again after saving."
+      "copyNow": "Copy this key now (copy button) and give it to the ERP team: after saving it can only be replaced, never read."
     },
     "erp": {
       "test": "Test connection",
