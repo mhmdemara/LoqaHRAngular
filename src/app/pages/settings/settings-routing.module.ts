@@ -5,8 +5,18 @@ import { DashboardSettingsComponent } from './dashboard-settings/dashboard-setti
 import { SmsSettingsComponent } from './sms-settings/sms-settings.component';
 import { MobileAppSettingsComponent } from './mobile-app-settings/mobile-app-settings.component';
 import { PaypalSettingsComponent } from './paypal-settings/paypal-settings.component';
+import { roleGuard } from 'src/base/guards/role.guard';
+import { RolesEnum } from 'src/base/enums/RolesEnum.enum';
 
 const routes: Routes = [
+  {
+    // per-company settings: attendance, approvals, records, recruitment, ERP connections
+    path: 'company',
+    canActivate: [roleGuard],
+    data: { roles: [RolesEnum.Admin, RolesEnum.SuperAdmin] },
+    loadComponent: () =>
+      import('./company-settings/company-settings.component').then((m) => m.CompanySettingsComponent),
+  },
   {
     path: 'basic-settings',
     component: BasicSettingsComponent,
