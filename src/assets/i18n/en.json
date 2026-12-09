@@ -1234,7 +1234,7 @@
   },
   "nav": {
     "menu": "Main menu",
-    "search": "Search the menu…",
+    "search": "Search pages…",
     "noResults": "No matching pages",
     "toggleMenu": "Show / hide menu",
     "sections": {
@@ -1249,7 +1249,10 @@
       "administration": "Administration",
       "settings": "Settings",
       "recruitment": "Recruitment",
-      "organization": "Organization"
+      "organization": "Organization",
+      "hrHome": "HR",
+      "teamPeople": "Team affairs",
+      "employeeRecords": "Employee records"
     },
     "items": {
       "dashboard": "Dashboard",
@@ -1368,7 +1371,74 @@
       "employeeActions": "Promotions & terminations",
       "leavers": "Leaving employees",
       "provisioningHr": "Provisioning requests",
-      "companySettings": "Company settings"
+      "companySettings": "Company settings",
+      "myRequestsAll": "My requests",
+      "hrRequestsHub": "Employee requests",
+      "settingsHub": "Settings"
+    },
+    "groups": {
+      "myEvaluation": "My evaluations",
+      "approvals": "My approvals",
+      "teamAttendance": "Team attendance",
+      "teamShifts": "Team shifts",
+      "teamPeople": "Probation, actions & leavers",
+      "teamHiring": "Team hiring",
+      "hrApprovals": "Pending approvals (all)",
+      "hrAttendance": "Attendance",
+      "hrTime": "Timesheets & roster",
+      "hrRecords": "Employee records",
+      "recPipeline": "Requisitions & openings",
+      "recOffers": "Offers, hiring & onboarding",
+      "recTalent": "Candidates & talent pool",
+      "org": "Organization",
+      "people": "Users & time keepers",
+      "workflowAdmin": "Approval workflows",
+      "system": "Audit & system"
+    },
+    "workspaces": {
+      "title": "Workspaces",
+      "me": "Me",
+      "team": "My team",
+      "hr": "HR",
+      "admin": "Admin"
+    },
+    "favorites": "Favorites",
+    "recent": "Recent",
+    "pin": "Add to favorites",
+    "unpin": "Remove from favorites",
+    "newRequest": "New request",
+    "hubs": {
+      "settings": "Everything the company sets up, in one place. Pin the pages you use often with the star.",
+      "hrRequests": "Requests of every employee, by type.",
+      "search": "Search…"
+    },
+    "hubGroups": {
+      "selfServiceTypes": "Self-service requests",
+      "timeOff": "Leaves & permissions",
+      "travel": "Travel",
+      "career": "Training, letters & transfers",
+      "money": "Money",
+      "leaving": "Leaving",
+      "company": "Company",
+      "requestTypes": "Request types",
+      "attendance": "Attendance & shifts",
+      "employees": "Employee records",
+      "evaluation": "Evaluations (360°)",
+      "recruitment": "Recruitment",
+      "platform": "Platform"
+    },
+    "palette": {
+      "placeholder": "Search pages, actions or employees…",
+      "short": "Search…",
+      "yourPages": "Your pages",
+      "actions": "Actions",
+      "pages": "Pages",
+      "people": "Employees",
+      "newRequest": "New request: {{type}}",
+      "searchingPeople": "Searching employees…",
+      "move": "move",
+      "open": "open",
+      "anywhere": "from any page"
     }
   },
   "tableTools": {
@@ -4130,6 +4200,20 @@
           "Both": "Both"
         }
       }
+    }
+  },
+  "myTasks": {
+    "title": "My tasks",
+    "none": "Nothing is waiting for you. All caught up!",
+    "items": {
+      "approvals": "Requests waiting for my approval",
+      "evaluations": "Evaluations to fill",
+      "exitInterview": "Exit interview to answer",
+      "handover": "Handover tasks",
+      "onboarding": "Onboarding tasks",
+      "interviews": "Interviews to score",
+      "provisioning": "Devices / accounts to prepare",
+      "probation": "Probation evaluations"
     }
   }
 }

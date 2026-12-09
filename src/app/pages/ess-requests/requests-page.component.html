@@ -5,18 +5,22 @@
   </button>
 </app-page-header>
 
-<!-- HR: one tab per request type -->
-<nav mat-tab-nav-bar [tabPanel]="panel" class="req-tabs" *ngIf="mode === 'hr'">
+<!-- one tab per request type (my requests, or HR: every employee's) -->
+<nav mat-tab-nav-bar [tabPanel]="panel" class="req-tabs">
   <a
     mat-tab-link
     *ngFor="let t of types"
-    [routerLink]="['/requests/hr', t.key]"
+    [routerLink]="mode === 'hr' ? ['/requests/hr', t.key] : ['/requests', t.key]"
     routerLinkActive
     #rla="routerLinkActive"
     [active]="rla.isActive"
   >
     <i-tabler [name]="t.icon" class="req-tabs__icon"></i-tabler>
     {{ t.title | translate }}
+  </a>
+  <a mat-tab-link *ngIf="mode === 'self'" routerLink="/training/requests-list" [active]="false">
+    <i-tabler name="school" class="req-tabs__icon"></i-tabler>
+    {{ 'nav.items.myTraining' | translate }}
   </a>
 </nav>
 <mat-tab-nav-panel #panel></mat-tab-nav-panel>

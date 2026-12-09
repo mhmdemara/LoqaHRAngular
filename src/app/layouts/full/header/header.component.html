@@ -15,7 +15,30 @@
     </span>
   </button> -->
 
+  <!-- quick search (Ctrl+K) -->
+  <button type="button" class="hdr-search" (click)="openSearch()" [attr.aria-label]="'nav.palette.placeholder' | translate">
+    <i-tabler name="search" class="icon-18 d-flex"></i-tabler>
+    <span class="hdr-search-text">{{ 'nav.palette.short' | translate }}</span>
+    <kbd class="hdr-kbd">Ctrl K</kbd>
+  </button>
+
   <span class="flex-1-auto"></span>
+
+  <!-- new request: one click from any page -->
+  <button mat-flat-button color="primary" class="hdr-new" [matMenuTriggerFor]="newRequestMenu" *ngIf="canRequest">
+    <i-tabler name="plus" class="icon-18 d-flex"></i-tabler>
+    <span class="hdr-new-text">{{ 'nav.newRequest' | translate }}</span>
+  </button>
+  <mat-menu #newRequestMenu="matMenu" class="cardWithShadow">
+    <button mat-menu-item *ngFor="let r of requestTypes" (click)="newRequest(r.key)">
+      <i-tabler [name]="r.icon" class="icon-18 m-r-8 d-inline-flex align-middle"></i-tabler>
+      <span>{{ r.title | translate }}</span>
+    </button>
+    <button mat-menu-item routerLink="/training/requests-list">
+      <i-tabler name="school" class="icon-18 m-r-8 d-inline-flex align-middle"></i-tabler>
+      <span>{{ 'nav.items.myTraining' | translate }}</span>
+    </button>
+  </mat-menu>
 
   <!-- <a href="#" target="_blank" mat-flat-button color="primary">Download Free</a> -->
 

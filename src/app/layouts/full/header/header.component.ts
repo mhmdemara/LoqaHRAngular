@@ -16,6 +16,9 @@ import { AuthService } from 'src/app/services/business/auth.service';
 import { TranslateModule } from '@ngx-translate/core';
 import { TablerIconsModule } from 'angular-tabler-icons';
 import { LocalStorageEnum } from 'src/base/enums/LocalStorageEnum';
+import { RolesEnum } from 'src/base/enums/RolesEnum.enum';
+import { REQUEST_TYPES } from 'src/app/pages/ess-requests/ess-requests.config';
+import { CommandPaletteService } from '../command-palette/command-palette.component';
 
 @Component({
   selector: 'app-header',
@@ -43,11 +46,17 @@ export class HeaderComponent {
   dir: string = '';
   username: string = '';
 
+  readonly requestTypes = REQUEST_TYPES;
+  /** Employees (and HR / admins, for themselves) can file self-service requests. */
+  readonly canRequest: boolean;
+
   constructor(
     private directionService: DirectionService,
     private authService: AuthService,
-    private router:Router
+    private router:Router,
+    private palette: CommandPaletteService
   ) {
+    this.canRequest = this.authService.checkIfRoleExists([RolesEnum.Admin, RolesEnum.HR, RolesEnum.User]);
     this.directionService.CheckLanguage();
     this.acceptedLangauge = this.Languages.find(
       (x) => x.dir == this.directionService.dir
@@ -55,6 +64,15 @@ export class HeaderComponent {
     this.CheckLanguage();
     this.ChangeDirection();
     this.username = this.getUsername();
+  }
+
+  openSearch(): void {
+    this.palette.open();
+  }
+
+  /** Opens the request page with its form already open (?add=1). */
+  newRequest(type: string): void {
+    this.router.navigate(['/requests', type], { queryParams: { add: '1' } });
   }
 
   setLanguage(lang: any) {
