@@ -1,5 +1,11 @@
 <app-page-header></app-page-header>
 
+<div class="ess-note m-b-16 rotation-note">
+  <mat-icon class="f-s-18" style="width:18px;height:18px;vertical-align:middle">repeat</mat-icon>
+  {{ 'shifts.list.rotationNote' | translate }}
+  <a routerLink="/shifts/setup">{{ 'shifts.list.rotationLink' | translate }}</a>
+</div>
+
 <mat-card class="cardWithShadow theme-card ess-filter-card" [formGroup]="form">
   <mat-card-content>
     <div>

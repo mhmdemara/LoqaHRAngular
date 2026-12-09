@@ -1,0 +1,115 @@
+<app-page-header *ngIf="isMine"></app-page-header>
+<app-page-header *ngIf="!isMine" titleKey="timesheet.employeeTitle"></app-page-header>
+
+<mat-card class="cardWithShadow theme-card">
+  <mat-card-content>
+    <div class="ts-toolbar">
+      <button mat-stroked-button type="button" *ngIf="!isMine" (click)="back()">
+        <mat-icon>arrow_back</mat-icon>{{ 'timesheet.backToTeam' | translate }}
+      </button>
+      <div class="month-nav">
+        <button mat-icon-button type="button" (click)="move(-1)" [matTooltip]="'timesheet.prevMonth' | translate">
+          <mat-icon class="flip-rtl">chevron_left</mat-icon>
+        </button>
+        <mat-form-field appearance="outline" subscriptSizing="dynamic" class="month-field">
+          <mat-label>{{ 'timesheet.month' | translate }}</mat-label>
+          <input matInput type="month" [value]="monthValue" (change)="pick($any($event.target).value)" />
+        </mat-form-field>
+        <button mat-icon-button type="button" (click)="move(1)" [matTooltip]="'timesheet.nextMonth' | translate">
+          <mat-icon class="flip-rtl">chevron_right</mat-icon>
+        </button>
+      </div>
+      <span class="spacer"></span>
+      <ng-container *ngIf="data">
+        <span class="who" *ngIf="!isMine">{{ data.workerName }} <small *ngIf="data.workerCode">({{ data.workerCode }})</small></span>
+        <span class="period-chip" [ngClass]="'p-' + data.periodStatus">{{ ('timesheet.period.' + data.periodStatus) | translate }}</span>
+      </ng-container>
+    </div>
+
+    <mat-progress-bar mode="indeterminate" *ngIf="loading"></mat-progress-bar>
+
+    <ng-container *ngIf="data">
+      <div class="note" *ngIf="data.periodStatus !== 'Open'">
+        <mat-icon>{{ locked ? 'lock' : 'info' }}</mat-icon>
+        <span>
+          {{ (locked ? 'timesheet.approvedBy' : 'timesheet.rejectedBy') | translate: { name: data.approvedByName || '—' } }}
+          <ng-container *ngIf="data.approvedOn"> · <span dir="ltr">{{ data.approvedOn | date: 'yyyy-MM-dd' }}</span></ng-container>
+          <ng-container *ngIf="data.comment"> — {{ data.comment }}</ng-container>
+        </span>
+      </div>
+
+      <div class="tiles">
+        <div class="tile"><span class="v">{{ data.presentDays }}<small> / {{ data.scheduledDays }}</small></span><span class="l">{{ 'timesheet.sum.present' | translate }}</span></div>
+        <div class="tile t-danger"><span class="v">{{ data.absentDays }}</span><span class="l">{{ 'timesheet.sum.absent' | translate }}</span></div>
+        <div class="tile t-warning"><span class="v">{{ data.missingPunchDays }}</span><span class="l">{{ 'timesheet.sum.missingPunch' | translate }}</span></div>
+        <div class="tile t-info"><span class="v">{{ data.leaveDays }}</span><span class="l">{{ 'timesheet.sum.leave' | translate }}</span></div>
+        <div class="tile"><span class="v" dir="ltr">{{ hm(data.workedMinutes) }}</span><span class="l">{{ 'timesheet.sum.worked' | translate }}</span></div>
+        <div class="tile t-warning"><span class="v" dir="ltr">{{ hm(data.lateMinutes) }}</span><span class="l">{{ 'timesheet.sum.late' | translate }}</span></div>
+        <div class="tile t-success"><span class="v" dir="ltr">{{ hm(data.overtimeMinutes) }}</span><span class="l">{{ 'timesheet.sum.overtime' | translate }}</span></div>
+        <div class="tile t-success"><span class="v" dir="ltr">{{ hm(data.onCallMinutes) }}</span><span class="l">{{ 'timesheet.sum.onCall' | translate }}</span></div>
+      </div>
+
+      <div class="table-responsive">
+        <table mat-table [dataSource]="data.days" class="w-100 days">
+          <ng-container matColumnDef="date">
+            <th mat-header-cell *matHeaderCellDef>{{ 'timesheet.col.date' | translate }}</th>
+            <td mat-cell *matCellDef="let d" class="nowrap">
+              <span class="dow">{{ d.date | date: 'EEE' }}</span>
+              <span dir="ltr">{{ d.date | date: 'dd/MM' }}</span>
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="status">
+            <th mat-header-cell *matHeaderCellDef>{{ 'timesheet.col.status' | translate }}</th>
+            <td mat-cell *matCellDef="let d">
+              <span class="day-chip" [ngClass]="'d-' + d.status">{{ ('timesheet.day.' + d.status) | translate }}</span>
+              <span class="holiday" *ngIf="d.holiday">{{ d.holiday }}</span>
+              <mat-icon class="flag" *ngIf="d.hasPendingCorrection" [matTooltip]="'timesheet.pendingCorrection' | translate">fingerprint</mat-icon>
+              <mat-icon class="flag" *ngIf="d.hasPendingOvertime" [matTooltip]="'timesheet.pendingOvertime' | translate">more_time</mat-icon>
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="scheduled">
+            <th mat-header-cell *matHeaderCellDef>{{ 'timesheet.col.scheduled' | translate }}</th>
+            <td mat-cell *matCellDef="let d" dir="ltr" class="nowrap num">{{ d.scheduled || '—' }}</td>
+          </ng-container>
+          <ng-container matColumnDef="in">
+            <th mat-header-cell *matHeaderCellDef>{{ 'timesheet.col.in' | translate }}</th>
+            <td mat-cell *matCellDef="let d" class="num">{{ d.firstIn || '—' }}</td>
+          </ng-container>
+          <ng-container matColumnDef="out">
+            <th mat-header-cell *matHeaderCellDef>{{ 'timesheet.col.out' | translate }}</th>
+            <td mat-cell *matCellDef="let d" class="num">{{ d.lastOut || '—' }}</td>
+          </ng-container>
+          <ng-container matColumnDef="worked">
+            <th mat-header-cell *matHeaderCellDef>{{ 'timesheet.col.worked' | translate }}</th>
+            <td mat-cell *matCellDef="let d" class="num" dir="ltr">{{ hm(d.workedMinutes) }}</td>
+          </ng-container>
+          <ng-container matColumnDef="late">
+            <th mat-header-cell *matHeaderCellDef>{{ 'timesheet.col.late' | translate }}</th>
+            <td mat-cell *matCellDef="let d" class="num" dir="ltr" [class.warn]="d.lateMinutes">{{ hm(d.lateMinutes) }}</td>
+          </ng-container>
+          <ng-container matColumnDef="early">
+            <th mat-header-cell *matHeaderCellDef>{{ 'timesheet.col.early' | translate }}</th>
+            <td mat-cell *matCellDef="let d" class="num" dir="ltr" [class.warn]="d.earlyLeaveMinutes">{{ hm(d.earlyLeaveMinutes) }}</td>
+          </ng-container>
+          <ng-container matColumnDef="overtime">
+            <th mat-header-cell *matHeaderCellDef>{{ 'timesheet.col.overtime' | translate }}</th>
+            <td mat-cell *matCellDef="let d" class="num" dir="ltr">{{ hm(d.overtimeMinutes + d.onCallMinutes) }}</td>
+          </ng-container>
+          <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef></th>
+            <td mat-cell *matCellDef="let d" class="nowrap actions">
+              <button mat-icon-button type="button" *ngIf="canCorrect(d)" (click)="requestCorrection(d)" [matTooltip]="'timesheet.askCorrection' | translate">
+                <mat-icon>edit_calendar</mat-icon>
+              </button>
+              <button mat-icon-button type="button" *ngIf="canAskOvertime(d)" (click)="requestOvertime(d)" [matTooltip]="'timesheet.askOvertime' | translate">
+                <mat-icon>more_time</mat-icon>
+              </button>
+            </td>
+          </ng-container>
+          <tr mat-header-row *matHeaderRowDef="columns"></tr>
+          <tr mat-row *matRowDef="let d; columns: columns" [class.muted]="isWeekend(d)" [class.alert-row]="d.status === 'Absent' || d.status === 'MissingPunch'"></tr>
+        </table>
+      </div>
+    </ng-container>
+  </mat-card-content>
+</mat-card>

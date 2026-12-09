@@ -66,7 +66,11 @@
     "noPendingStep": "This request has no step waiting for approval.",
     "delegatedFrom": "Delegated from {{name}}",
     "actionBy": "By {{name}}",
-    "onBehalfOf": "on behalf of {{name}}"
+    "onBehalfOf": "on behalf of {{name}}",
+    "overdue": "Overdue",
+    "dueAt": "Due",
+    "escalated": "Escalated",
+    "escalatedFrom": "Escalated from {{name}} (no action in time)"
   },
   "leaveRequest": {
     "title": "Leave Requests",
@@ -582,7 +586,12 @@
       "TransferRequest": "Transfer Requests",
       "ExpenseRequests": "Expense Requests",
       "TrainingRequests": "Training Requests",
-      "RelativesRequests": "Relatives Requests"
+      "RelativesRequests": "Relatives Requests",
+      "AttendanceCorrections": "Punch correction",
+      "OvertimeRequests": "Overtime",
+      "ProbationEvaluations": "Probation evaluation",
+      "EmployeeActions": "Promotion / termination / rehire",
+      "ProvisioningRequests": "Provisioning request"
     },
     "delegation": {
       "title": "My Delegations",
@@ -612,6 +621,12 @@
       "reasonPlaceholder": "e.g. Annual leave",
       "includeRoleTasks": "Also include tasks assigned to my role (e.g. HR)",
       "dialogHint": "The delegate is notified now and with every new request. You can still approve your requests during the period."
+    },
+    "sla": {
+      "hours": "Time to act (hours)",
+      "hoursHint": "Empty = company default",
+      "hoursRange": "1 to 720 hours",
+      "escalate": "When time is up, move the request to the approver's manager"
     }
   },
   "WorkflowAssignedLevels": {
@@ -628,7 +643,9 @@
       "NO.": "NO.",
       "title": "Title",
       "description": "Description",
-      "multiAttend": "Multi Attend"
+      "multiAttend": "Multi Attend",
+      "rotationNote": "These are the fixed schedules. Employees on shift rotations are scheduled from",
+      "rotationLink": "Shift rotations"
     },
     "addShift": {
       "mainTitle": "Add Shift",
@@ -647,6 +664,95 @@
     "addLine": {
       "from": "From",
       "to": "To"
+    },
+    "active": "Active",
+    "inactive": "Inactive",
+    "ended": "Ended",
+    "status": "Status",
+    "off": "Off",
+    "tabs": {
+      "shifts": "Shifts",
+      "rotations": "Rotations"
+    },
+    "template": {
+      "add": "New shift",
+      "edit": "Edit shift",
+      "name": "Shift name",
+      "code": "Code",
+      "codeHint": "One or two letters shown in the roster, e.g. M or N",
+      "start": "Start",
+      "end": "End",
+      "nextDay": "Ends the next day",
+      "grace": "Late grace (minutes)",
+      "flex": "Flexible start (minutes)",
+      "flexHint": "May start up to this much later, then works the full shift",
+      "autoCheckOut": "Auto check-out",
+      "duration": "Duration",
+      "color": "Colour",
+      "time": "Time",
+      "rules": "Rules",
+      "usedIn": "In rotations",
+      "graceShort": "Grace {{m}}m",
+      "flexShort": "Flexible {{m}}m",
+      "autoShort": "Auto check-out",
+      "intro": "Define shifts once, then use them in rotations.",
+      "empty": "No shifts yet.",
+      "confirmDelete": "Delete the shift \"{{name}}\"?"
+    },
+    "rotation": {
+      "add": "New rotation",
+      "edit": "Edit rotation",
+      "name": "Rotation name",
+      "cycleDays": "Cycle length (days)",
+      "description": "Description",
+      "cycleLocked": "Employees are on it: the cycle length is locked",
+      "quick": "Quick pattern (work / off):",
+      "brush": "Pick a shift, then click days:",
+      "summary": "{{work}} working days, {{off}} off",
+      "pattern": "Pattern",
+      "employees": "Employees",
+      "intro": "The pattern repeats after its last day, e.g. 4 days on then 4 off.",
+      "needShift": "Add at least one active shift first.",
+      "empty": "No rotations yet.",
+      "nameRequired": "Rotation name is required",
+      "needWorkDay": "The rotation needs at least one working day",
+      "confirmDelete": "Delete the rotation \"{{name}}\"?"
+    },
+    "assign": {
+      "add": "Assign employees",
+      "edit": "Edit assignment",
+      "employees": "Employees (search and add)",
+      "noneSelected": "Select at least one employee",
+      "rotation": "Rotation",
+      "startDay": "Start date is",
+      "startDayHint": "To stagger crews on different days of the cycle",
+      "dayN": "Day {{n}}",
+      "from": "From",
+      "to": "To",
+      "toHint": "Empty = open-ended",
+      "openEnded": "Open-ended",
+      "preview": "First two weeks:",
+      "generatedUntil": "Scheduled until",
+      "activeOnly": "Current only",
+      "end": "End today",
+      "empty": "No employees on rotations.",
+      "needRotation": "Add an active rotation first in shift setup.",
+      "rotationRequired": "Choose a rotation",
+      "fromRequired": "Start date is required",
+      "endBeforeStart": "The end date is before the start",
+      "editNote": "Changes apply from today; past days stay as they were.",
+      "confirmEnd": "End {{name}}'s rotation today?",
+      "confirmDelete": "Delete {{name}}'s rotation? Past days stay in the history."
+    },
+    "roster": {
+      "from": "From",
+      "prev": "Previous",
+      "next": "Next",
+      "week": "Week",
+      "twoWeeks": "2 weeks",
+      "fourWeeks": "4 weeks",
+      "empty": "No employees.",
+      "legend": "Coloured codes come from rotations; plain times from the employee's fixed schedule."
     }
   },
   "requestTypes": {
@@ -663,7 +769,9 @@
       "department": "department",
       "businessUnit": "business unit",
       "position": "job position",
-      "holiday": "holiday"
+      "holiday": "holiday",
+      "documentType": "document type",
+      "probationCriterion": "evaluation criterion"
     },
     "confirmDelete": "Delete \"{{name}}\"? Items already in use can't be deleted.",
     "fields": {
@@ -693,13 +801,21 @@
       "headcount": "Approved seats",
       "filled": "Filled",
       "vacant": "Vacant",
-      "date": "Date"
+      "date": "Date",
+      "requiresExpiry": "Has an expiry date",
+      "alertDaysBefore": "Alert before (days)",
+      "isMandatory": "Mandatory for everyone",
+      "weight": "Weight",
+      "sortOrder": "Order"
     },
     "hints": {
       "payEvery": "How often the balance is granted, in years (0 = once).",
       "takeAfter": "Days of service before the employee can request it.",
       "code": "As in the ERP.",
-      "headcount": "Filled seats are counted from employees with the same job title."
+      "headcount": "Filled seats are counted from employees with the same job title.",
+      "alertDaysBefore": "The employee and HR are alerted this many days before the document expires.",
+      "isMandatory": "Listed under \"Missing documents\" for every employee without one.",
+      "weight": "How much the criterion counts in the final score (1 to 100)."
     },
     "gender": {
       "All": "All",
@@ -1225,7 +1341,33 @@
       "jobPositions": "Job positions",
       "holidays": "Official holidays",
       "auditLog": "Audit log",
-      "backgroundJobs": "Background jobs"
+      "backgroundJobs": "Background jobs",
+      "myAttendanceCorrections": "Punch corrections",
+      "myOvertime": "Overtime",
+      "myTimesheet": "Monthly timesheet",
+      "teamTimesheets": "Timesheet approval",
+      "timesheetsHr": "Monthly timesheets",
+      "allAttendanceCorrections": "Punch corrections",
+      "allOvertime": "Overtime requests",
+      "shiftRotations": "Shift rotations",
+      "shiftAssignments": "Shift assignments",
+      "teamRoster": "Team roster",
+      "shiftRoster": "Shift roster",
+      "workflowAnalytics": "Approval performance",
+      "myRecords": "My records",
+      "teamProbation": "Probation",
+      "employeeDocuments": "Employee documents",
+      "employeeContracts": "Employee contracts",
+      "probations": "Probation periods",
+      "documentTypes": "Document types",
+      "probationCriteria": "Probation criteria",
+      "myExit": "Handover & exit interview",
+      "teamActions": "Team promotions",
+      "teamLeavers": "Team leavers",
+      "provisioning": "Provisioning requests",
+      "employeeActions": "Promotions & terminations",
+      "leavers": "Leaving employees",
+      "provisioningHr": "Provisioning requests"
     }
   },
   "tableTools": {
@@ -1482,6 +1624,11 @@
         "WhatsApp": "WhatsApp",
         "Meeting": "Meeting",
         "Other": "Other"
+      },
+      "taskCategory": {
+        "General": "General",
+        "Orientation": "Orientation",
+        "Provisioning": "Provisioning"
       }
     },
     "audit": {
@@ -2236,7 +2383,8 @@
       "task": "Task",
       "dueDays": "Due (days from joining)",
       "dueDaysHint": "Negative = before joining",
-      "appliesTo": "Applies to"
+      "appliesTo": "Applies to",
+      "category": "Category"
     },
     "talent": {
       "subtitle": "Past and current candidates: search, tags, contacts and new applications without duplicate profiles.",
@@ -3171,7 +3319,9 @@
     "err": {
       "endBeforeStart": "The end date must be on or after the start date.",
       "timeOrder": "The end time must be after the start time.",
-      "attachmentRequired": "The selected leave type requires an attachment."
+      "attachmentRequired": "The selected leave type requires an attachment.",
+      "inOrOut": "Enter the check-in, the check-out or both.",
+      "timeOrderNextDay": "The end must be after the start, or mark it as the next day."
     },
     "types": {
       "leave": "Leaves",
@@ -3180,7 +3330,9 @@
       "resignation": "Resignation",
       "clearance": "Clearance",
       "permission": "Permissions",
-      "letter": "Introduction letters"
+      "letter": "Introduction letters",
+      "attendanceCorrection": "Punch correction",
+      "overtime": "Overtime & on-call"
     },
     "hrTypes": {
       "leave": "Leave for employee",
@@ -3189,7 +3341,9 @@
       "resignation": "Resignation for employee",
       "clearance": "Clearance for employee",
       "permission": "Permission for employee",
-      "letter": "Introduction letter for employee"
+      "letter": "Introduction letter for employee",
+      "attendanceCorrection": "Punch correction for an employee",
+      "overtime": "Overtime for an employee"
     },
     "visa": {
       "ReentryVisa": "Exit & re-entry",
@@ -3202,7 +3356,9 @@
       "workerCode": "Employee no.",
       "workerName": "Employee",
       "days": "Days",
-      "duration": "Duration"
+      "duration": "Duration",
+      "recordedIn": "Recorded in",
+      "recordedOut": "Recorded out"
     },
     "f": {
       "employee": "Employee",
@@ -3229,7 +3385,17 @@
       "toTime": "To",
       "letterType": "Letter type",
       "toWhom": "Addressed to",
-      "withSalary": "Show salary in the letter"
+      "withSalary": "Show salary in the letter",
+      "checkIn": "Check-in",
+      "checkOut": "Check-out",
+      "checkOutNextDay": "Check-out on the next day",
+      "reason": "Reason",
+      "overtimeKind": "Type",
+      "endsNextDay": "Ends on the next day"
+    },
+    "otKind": {
+      "Overtime": "Overtime",
+      "OnCall": "On-call"
     }
   },
   "audit": {
@@ -3309,5 +3475,439 @@
     "noManager": "{{count}} employees without a manager or a team",
     "noManagerHint": "Set their manager in the employee form to place them in the chart.",
     "teamSize": "{{count}} people in this team"
+  },
+  "timesheet": {
+    "employeeTitle": "Employee timesheet",
+    "backToTeam": "Back to the list",
+    "month": "Month",
+    "prevMonth": "Previous month",
+    "nextMonth": "Next month",
+    "all": "All",
+    "search": "Search by name or code",
+    "empty": "No employees for this month.",
+    "period": {
+      "Open": "Open",
+      "Approved": "Approved",
+      "Rejected": "Rejected"
+    },
+    "approvedBy": "Approved by {{name}}; the month is locked",
+    "rejectedBy": "Rejected by {{name}}",
+    "notEnded": "The month has not ended yet: it can be approved after its last day.",
+    "sum": {
+      "present": "Present days",
+      "absent": "Absent",
+      "missingPunch": "Missing punch",
+      "leave": "Leave days",
+      "worked": "Worked hours",
+      "late": "Late",
+      "overtime": "Overtime",
+      "onCall": "On-call",
+      "employees": "Employees",
+      "pendingRequests": "Pending requests"
+    },
+    "col": {
+      "date": "Day",
+      "status": "Status",
+      "scheduled": "Shift",
+      "in": "In",
+      "out": "Out",
+      "worked": "Worked",
+      "late": "Late",
+      "early": "Early out",
+      "overtime": "Extra",
+      "employee": "Employee",
+      "pending": "Pending"
+    },
+    "day": {
+      "Present": "Present",
+      "Absent": "Absent",
+      "MissingPunch": "Missing punch",
+      "Leave": "Leave",
+      "Holiday": "Holiday",
+      "OffDay": "Day off",
+      "Upcoming": "Upcoming"
+    },
+    "pendingCorrection": "A punch correction is pending",
+    "pendingOvertime": "An overtime request is pending",
+    "askCorrection": "Request a punch correction",
+    "askOvertime": "Request overtime",
+    "selected": "{{count}} selected",
+    "comment": "Comment (required to reject)",
+    "approve": "Approve",
+    "reject": "Reject",
+    "reopen": "Reopen",
+    "confirmApprove": "Approve the timesheets of {{count}} employees? The month will be locked against new corrections and overtime.",
+    "confirmReject": "Reject the timesheets of {{count}} employees?",
+    "confirmReopen": "Reopen the timesheets of {{count}} employees?",
+    "msg": {
+      "approved": "Timesheets approved",
+      "rejected": "Timesheets rejected",
+      "reopened": "Timesheets reopened",
+      "commentRequired": "Write the reason of the rejection in the comment",
+      "hasPending": "Decide the pending requests of these employees first:"
+    }
+  },
+  "workflowAnalytics": {
+    "from": "From",
+    "to": "To",
+    "type": "Request type",
+    "requests": "Requests",
+    "approved": "Approved",
+    "rejected": "Rejected",
+    "pending": "Pending",
+    "approvedN": "{{n}} approved",
+    "rejectedN": "{{n}} rejected",
+    "pendingN": "{{n}} pending",
+    "avgToDecision": "Average time to decision",
+    "avgPerStep": "Per step",
+    "onTime": "On time",
+    "noSla": "No time limits set on steps",
+    "overdueNow": "Overdue now",
+    "escalationsN": "{{n}} escalations",
+    "overdueTitle": "Requests past their time limit now",
+    "requester": "Requester",
+    "waitingFor": "Waiting for",
+    "since": "Since",
+    "lateBy": "Late by",
+    "escalated": "Escalation",
+    "noOverdue": "No overdue requests.",
+    "byType": "By request type",
+    "avg": "Average",
+    "median": "Median",
+    "overdueShort": "Overdue",
+    "escalations": "Escalations",
+    "approvers": "Approvers",
+    "approver": "Approver",
+    "decided": "Decided",
+    "avgResponse": "Avg response",
+    "pendingNow": "Pending now",
+    "noData": "No data in this period.",
+    "howTo": "Set the time to act and escalation per step in the workflow screen. Overdue requests are escalated every 30 minutes."
+  },
+  "records": {
+    "employee": "Employee",
+    "status": "Status",
+    "file": "File",
+    "notes": "Notes",
+    "download": "Download",
+    "chooseFile": "Choose file",
+    "replaceFile": "Replace file",
+    "pickEmployee": "Choose the employee",
+    "fileTooLarge": "The file is larger than 5 MB",
+    "fileNotAvailable": "The file is not available",
+    "daysLeft": "{{n}} days left",
+    "daysAgo": "{{n}} days ago",
+    "searchHint": "Search by name, code or number",
+    "state": {
+      "NoExpiry": "No expiry",
+      "Valid": "Valid",
+      "ExpiringSoon": "Expiring soon",
+      "Expired": "Expired"
+    },
+    "kind": {
+      "Limited": "Fixed term",
+      "Unlimited": "Open-ended"
+    },
+    "cstatus": {
+      "Active": "Active",
+      "Renewed": "Renewed",
+      "Ended": "Ended"
+    },
+    "pstatus": {
+      "InProgress": "In progress",
+      "UnderReview": "Under approval",
+      "Confirmed": "Confirmed",
+      "Terminated": "Not confirmed"
+    },
+    "rstatus": {
+      "Pending": "Pending approval",
+      "Approved": "Approved",
+      "Rejected": "Rejected",
+      "Cancelled": "Cancelled"
+    },
+    "reco": {
+      "Confirm": "Confirm the employee",
+      "Extend": "Extend the probation",
+      "Terminate": "Do not confirm (end)"
+    },
+    "docs": {
+      "add": "Add document",
+      "edit": "Edit document",
+      "type": "Document type",
+      "number": "Number",
+      "issueDate": "Issue date",
+      "expiryDate": "Expiry date",
+      "issuePlace": "Issue place",
+      "expiryRequired": "Expiry date is required for this type",
+      "typeRequired": "Choose the document type",
+      "expiryAfterIssue": "The expiry date must be after the issue date",
+      "total": "All documents",
+      "missingTile": "Employees missing documents",
+      "tabAll": "Documents",
+      "tabMissing": "Missing documents",
+      "missingNote": "Active employees without a document of a mandatory type.",
+      "missingDocs": "Missing",
+      "noMissing": "No mandatory documents are missing.",
+      "empty": "No documents.",
+      "noTypes": "Add document types first in settings.",
+      "confirmDelete": "Delete the document \"{{name}}\"?"
+    },
+    "contracts": {
+      "addTitle": "New contract",
+      "editTitle": "Edit contract",
+      "renewTitle": "Renew contract",
+      "endTitle": "End contract",
+      "number": "Contract number",
+      "kind": "Contract type",
+      "start": "Start date",
+      "end": "End date",
+      "year": "year",
+      "probationDays": "Probation (days)",
+      "probationHint": "The first contract with a probation starts its follow-up",
+      "jobTitle": "Job title",
+      "salary": "Salary",
+      "basic": "Basic",
+      "housing": "Housing",
+      "transport": "Transport",
+      "other": "Other allowances",
+      "total": "Total",
+      "signedCopy": "Signed copy",
+      "period": "Period",
+      "renewal": "Renewal",
+      "expired": "Expired (not renewed)",
+      "endingSoon": "Ending within 60 days",
+      "searchHint": "Search by name, code or contract number",
+      "renewAction": "Renew",
+      "endAction": "End contract",
+      "lastDay": "Last day of the contract",
+      "renewNote": "The current contract ends the day before the renewal starts and stays in the history.",
+      "endNote": "Ending a contract records the last day only. Termination and final settlement come in the next batch.",
+      "numberRequired": "Contract number is required",
+      "startRequired": "Start date is required",
+      "endRequired": "End date is required",
+      "endAfterStart": "The end date must be after the start",
+      "empty": "No contracts.",
+      "confirmDelete": "Delete contract {{name}}?"
+    },
+    "probation": {
+      "evaluateTitle": "Probation evaluation",
+      "evaluate": "Evaluate",
+      "details": "Details",
+      "totalDays": "{{n}} days",
+      "weight": "Weight",
+      "overall": "Overall score",
+      "recommendation": "Recommendation",
+      "extendDays": "Extension (days)",
+      "extendRoom": "{{n}} days available (180 days maximum)",
+      "commentOptional": "Comments (optional)",
+      "commentRequired": "Reason (required)",
+      "approvalNote": "The evaluation goes through the approval workflow; the decision applies once approved.",
+      "send": "Send for approval",
+      "sent": "Evaluation sent for approval",
+      "scoreAll": "Score every criterion",
+      "extendInvalid": "The extension is not valid",
+      "reasonRequired": "Write the reason of the recommendation",
+      "noCriteria": "No evaluation criteria yet: add them in Settings → Probation criteria.",
+      "scale": {
+        "1": "Poor",
+        "2": "Below expectations",
+        "3": "Meets expectations",
+        "4": "Very good",
+        "5": "Excellent"
+      },
+      "period": "Period",
+      "extended": "Extended",
+      "byDays": "{{n}} days",
+      "manager": "Manager",
+      "noEvaluations": "Not evaluated yet.",
+      "cancelEvaluation": "Cancel evaluation",
+      "confirmCancel": "Cancel the evaluation sent?",
+      "startTitle": "Start probation",
+      "startNote": "For an employee without a recorded contract. The first contract with a probation starts it automatically.",
+      "overdue": "Ended {{n}} days ago without a decision",
+      "lastScore": "Last score",
+      "empty": "No probation periods."
+    },
+    "my": {
+      "documents": "My documents",
+      "contracts": "My contracts",
+      "probation": "Probation",
+      "noDocuments": "No documents recorded.",
+      "noContracts": "No contracts recorded.",
+      "docsNote": "To update a document, contact HR."
+    },
+    "actions": {
+      "type": "Type",
+      "kind": {
+        "Promotion": "Promotion / job change",
+        "Termination": "Termination",
+        "Rehire": "Rehire"
+      },
+      "new": {
+        "Promotion": "Promotion / job change",
+        "Termination": "Termination",
+        "Rehire": "Rehire"
+      },
+      "jobTitle": "Current title",
+      "department": "Department",
+      "manager": "Manager",
+      "active": "Active",
+      "inactive": "Inactive",
+      "notActive": "The employee is not active.",
+      "alreadyActive": "The employee is already active.",
+      "effective": "Effective date",
+      "lastDay": "Last working day",
+      "terminationReason": "Termination reason",
+      "changes": "Changes",
+      "newJobTitle": "New job title",
+      "newDepartment": "New department",
+      "noChange": "No change",
+      "newManager": "New manager",
+      "newSalary": "New basic salary",
+      "reason": "Reason / notes",
+      "detailsRequired": "Termination details (required)",
+      "dateRequired": "The effective date is required",
+      "reasonRequired": "Choose the termination reason",
+      "detailsMissing": "Write the termination details",
+      "changeSomething": "Change at least one field",
+      "note": {
+        "Promotion": "Once approved, the employee's data is updated on the effective date.",
+        "Termination": "Once approved the exit interview opens; on the last day the account is deactivated and the contract, probation and shift rotation end.",
+        "Rehire": "Once approved the account is active again on the effective date, with a new joining date. Record a new contract in Contracts."
+      },
+      "treason": {
+        "EndOfContract": "End of contract",
+        "ByEmployer": "By the employer",
+        "MutualAgreement": "Mutual agreement",
+        "ProbationNotPassed": "Probation not passed",
+        "Resignation": "Resignation",
+        "Retirement": "Retirement",
+        "Death": "Death",
+        "Other": "Other"
+      },
+      "applied": "Applied",
+      "scheduled": "Approved · waiting for its date",
+      "cancel": "Cancel",
+      "confirmCancel": "Cancel {{name}}'s request?",
+      "empty": "No requests."
+    },
+    "exit": {
+      "tabLeavers": "Leavers",
+      "tabInterviews": "Exit interviews",
+      "includePast": "Show the last 6 months",
+      "source": {
+        "Resignation": "Resignation",
+        "Termination": "Termination"
+      },
+      "lastDay": "Last day",
+      "istatus": {
+        "Pending": "Interview pending",
+        "Completed": "Interview done",
+        "Skipped": "No interview"
+      },
+      "clearance": {
+        "none": "No clearance",
+        "PendingApproval": "Clearance pending",
+        "Approved": "Cleared",
+        "Completed": "Cleared",
+        "Rejected": "Clearance rejected",
+        "Submitted": "Clearance sent",
+        "Canceled": "Clearance cancelled",
+        "NotSubmitted": "No clearance",
+        "Skipped": "—"
+      },
+      "noLeavers": "No leaving employees.",
+      "pickLeaver": "Pick an employee to see the handover tasks.",
+      "addTask": "Handover task",
+      "editTask": "Edit handover task",
+      "taskTitle": "Task",
+      "taskDescription": "Details",
+      "receiver": "Receiver",
+      "dueDate": "Due date",
+      "due": "Due",
+      "noReceiver": "No receiver",
+      "cancelled": "Cancelled",
+      "cancelTask": "Cancel task",
+      "confirmCancelTask": "Cancel the task \"{{name}}\"?",
+      "noTasks": "No handover tasks.",
+      "titleRequired": "Write the task",
+      "handoverNote": "The clearance can be requested once every handover task is done.",
+      "total": "Interviews",
+      "topReasons": "Top reasons for leaving",
+      "mainReason": "Main reason for leaving",
+      "skip": "Skip the interview",
+      "confirmSkip": "Skip {{name}}'s exit interview?",
+      "noInterviews": "No exit interviews.",
+      "reason": {
+        "BetterOffer": "A better offer",
+        "Compensation": "Pay and benefits",
+        "Management": "Direct management",
+        "CareerGrowth": "Career growth",
+        "WorkEnvironment": "Work environment",
+        "WorkLifeBalance": "Work-life balance",
+        "Relocation": "Relocation",
+        "Personal": "Personal reasons",
+        "Retirement": "Retirement",
+        "Other": "Other"
+      },
+      "rate": {
+        "management": "Management",
+        "environment": "Work environment",
+        "compensation": "Pay and benefits",
+        "growth": "Growth opportunities"
+      },
+      "wouldRecommend": "Would you recommend working here?",
+      "wouldReturn": "Would you work with us again?",
+      "yes": "Yes",
+      "no": "No",
+      "myInterview": "Exit interview",
+      "interviewIntro": "Your last working day is {{date}}. Your feedback helps us improve; only HR sees the answers.",
+      "comments": "Other comments",
+      "submit": "Send",
+      "fillAll": "Choose the reason and rate every item",
+      "thanks": "Thank you, your interview was sent",
+      "myHandover": "Handover tasks"
+    },
+    "prov": {
+      "new": "Provisioning request",
+      "neededBy": "Needed by",
+      "items": "Items",
+      "details": "Details",
+      "party": "Handled by",
+      "pickItems": "Pick the items above",
+      "describeOther": "Describe the \"Other\" item",
+      "note": "The request goes for approval; then each item goes to its team (IT, administration, security...).",
+      "kind": {
+        "Laptop": "Laptop",
+        "Phone": "Phone",
+        "EmailAccount": "E-mail account",
+        "SystemAccess": "System access",
+        "AccessCard": "Access card",
+        "Desk": "Desk",
+        "Vehicle": "Vehicle",
+        "Other": "Other"
+      },
+      "status": {
+        "Waiting": "Waiting for approval",
+        "Open": "In progress",
+        "Done": "Done",
+        "NotPossible": "Not possible",
+        "Cancelled": "Cancelled"
+      },
+      "reference": "Reference",
+      "referenceHint": "Device serial, e-mail address, card number...",
+      "whyNot": "Why not (required)",
+      "whyNotRequired": "Write why it is not possible",
+      "tabRequests": "Requests",
+      "tabItems": "My team tasks",
+      "intro": "Devices, accounts and access for a new, transferred or rehired employee.",
+      "confirmCancel": "Cancel {{name}}'s request?",
+      "empty": "No requests.",
+      "openOnly": "Open only",
+      "itemsNote": "Items of your team (onboarding party assignees in the recruitment setup).",
+      "item": "Item",
+      "handle": "Update",
+      "noItems": "No tasks."
+    }
   }
 }

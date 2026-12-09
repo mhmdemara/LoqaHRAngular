@@ -153,6 +153,8 @@
   white-space: nowrap;
 
   &.muted { background: $light; color: $muted; }
+  &.danger { background: $light-error; color: $error; }
+  &.warning { background: $light-warning; color: $warning; }
   &.clickable { cursor: pointer; border: 0; }
 }
 

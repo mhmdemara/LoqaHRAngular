@@ -1,0 +1,78 @@
+.wa-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+  mat-form-field { width: 170px; }
+  .type-field { width: 220px; }
+  .presets { height: 40px; align-items: center; }
+}
+
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+  margin-bottom: 20px;
+
+  .kpi {
+    border: 1px solid var(--brand-border, rgba(0, 0, 0, 0.08));
+    border-inline-start: 4px solid var(--brand-primary);
+    border-radius: 10px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    .v { font-size: 24px; font-weight: 700; }
+    .l { font-size: 13px; color: var(--brand-text-muted); }
+    .sub { font-size: 12px; color: var(--brand-text-muted); }
+    &.good { border-inline-start-color: var(--brand-success); }
+    &.mid { border-inline-start-color: var(--brand-warning); }
+    &.bad { border-inline-start-color: var(--brand-danger); .v { color: var(--brand-danger); } }
+  }
+
+  .stack {
+    display: flex;
+    height: 6px;
+    border-radius: 3px;
+    overflow: hidden;
+    background: color-mix(in srgb, var(--brand-text-muted) 12%, transparent);
+    .s.ok { background: var(--brand-success); }
+    .s.bad { background: var(--brand-danger); }
+    .s.wait { background: var(--brand-warning); }
+  }
+}
+
+h4.section {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 22px 0 8px;
+  font-size: 15px;
+  mat-icon { font-size: 20px; width: 20px; height: 20px; color: var(--brand-primary); }
+  .count {
+    background: var(--brand-danger);
+    color: #fff;
+    border-radius: 10px;
+    padding: 0 8px;
+    font-size: 12px;
+  }
+}
+
+.num { font-variant-numeric: tabular-nums; }
+.bad-text { color: var(--brand-danger); font-weight: 600; }
+.muted-text { color: var(--brand-text-muted); }
+
+.pct {
+  font-weight: 600;
+  &.good { color: var(--brand-success); }
+  &.mid { color: var(--brand-warning); }
+  &.bad { color: var(--brand-danger); }
+}
+
+.empty {
+  padding: 24px;
+  text-align: center;
+  color: var(--brand-text-muted);
+  &.small { padding: 12px; }
+}

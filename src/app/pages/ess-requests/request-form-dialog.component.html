@@ -105,7 +105,7 @@
     <mat-icon>event</mat-icon>
     <span>{{ 'essRequests.travelDays' | translate: { days: travelDays } }}</span>
   </div>
-  <div class="ess-note error m-t-12" *ngIf="formError">{{ formError | translate }}</div>
+  <div class="ess-note error m-t-12" *ngIf="formError && (form.dirty || form.touched)">{{ formError | translate }}</div>
 </mat-dialog-content>
 
 <mat-dialog-actions align="end">

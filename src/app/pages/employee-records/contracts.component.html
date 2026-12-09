@@ -1,0 +1,81 @@
+<app-page-header></app-page-header>
+
+<mat-card class="cardWithShadow theme-card">
+  <mat-card-content>
+    <div class="rec-toolbar">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic" class="f-md">
+        <mat-label>{{ 'records.status' | translate }}</mat-label>
+        <mat-select [(ngModel)]="status" (selectionChange)="load()">
+          <mat-option value="">{{ 'timesheet.all' | translate }}</mat-option>
+          <mat-option *ngFor="let s of statuses" [value]="s">{{ ('records.cstatus.' + s) | translate }}</mat-option>
+        </mat-select>
+      </mat-form-field>
+      <mat-slide-toggle [(ngModel)]="endingSoon" (change)="load()" color="primary">{{ 'records.contracts.endingSoon' | translate }}</mat-slide-toggle>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic" class="f-lg">
+        <mat-label>{{ 'records.contracts.searchHint' | translate }}</mat-label>
+        <mat-icon matPrefix>search</mat-icon>
+        <input matInput [(ngModel)]="search" (keyup.enter)="load()" />
+      </mat-form-field>
+      <span class="spacer"></span>
+      <button mat-flat-button color="primary" type="button" (click)="open('add')"><mat-icon>add</mat-icon>{{ 'records.contracts.addTitle' | translate }}</button>
+    </div>
+    <mat-progress-bar mode="indeterminate" *ngIf="loading"></mat-progress-bar>
+
+    <div class="table-responsive">
+      <table mat-table [dataSource]="rows" class="w-100" [hidden]="!rows.length">
+        <ng-container matColumnDef="worker">
+          <th mat-header-cell *matHeaderCellDef>{{ 'records.employee' | translate }}</th>
+          <td mat-cell *matCellDef="let c"><div class="worker">{{ c.workerName }}</div><small class="muted-text">{{ c.workerCode }}<ng-container *ngIf="c.jobTitle"> · {{ c.jobTitle }}</ng-container></small></td>
+        </ng-container>
+        <ng-container matColumnDef="number">
+          <th mat-header-cell *matHeaderCellDef>{{ 'records.contracts.number' | translate }}</th>
+          <td mat-cell *matCellDef="let c" dir="ltr" class="num">{{ c.contractNumber }}</td>
+        </ng-container>
+        <ng-container matColumnDef="kind">
+          <th mat-header-cell *matHeaderCellDef>{{ 'records.contracts.kind' | translate }}</th>
+          <td mat-cell *matCellDef="let c">{{ ('records.kind.' + c.kind) | translate }}<small class="muted-text d-block" *ngIf="c.renewedFromId">{{ 'records.contracts.renewal' | translate }}</small></td>
+        </ng-container>
+        <ng-container matColumnDef="period">
+          <th mat-header-cell *matHeaderCellDef>{{ 'records.contracts.period' | translate }}</th>
+          <td mat-cell *matCellDef="let c" class="num">
+            <span dir="ltr">{{ c.startDate | date: 'dd/MM/yyyy' }} → {{ c.endDate ? (c.endDate | date: 'dd/MM/yyyy') : '∞' }}</span>
+            <small class="d-block" *ngIf="c.daysLeft != null" [class.danger-text]="c.daysLeft < 0" [class.warn-text]="c.daysLeft >= 0 && c.daysLeft <= 60" [class.muted-text]="c.daysLeft > 60">
+              {{ (c.daysLeft < 0 ? 'records.daysAgo' : 'records.daysLeft') | translate: { n: c.daysLeft < 0 ? -c.daysLeft : c.daysLeft } }}
+            </small>
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="salary">
+          <th mat-header-cell *matHeaderCellDef>{{ 'records.contracts.total' | translate }}</th>
+          <td mat-cell *matCellDef="let c" class="num" dir="ltr">{{ c.totalSalary != null ? (c.totalSalary | number: '1.0-2') : '—' }}</td>
+        </ng-container>
+        <ng-container matColumnDef="status">
+          <th mat-header-cell *matHeaderCellDef>{{ 'records.status' | translate }}</th>
+          <td mat-cell *matCellDef="let c">
+            <span class="st" [ngClass]="c.isExpired ? 's-Expired' : 's-c' + c.status">{{ (c.isExpired ? 'records.contracts.expired' : 'records.cstatus.' + c.status) | translate }}</span>
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="file">
+          <th mat-header-cell *matHeaderCellDef>{{ 'records.file' | translate }}</th>
+          <td mat-cell *matCellDef="let c">
+            <button mat-icon-button type="button" *ngIf="c.fileId" (click)="download(c)" [matTooltip]="c.fileName"><mat-icon>download</mat-icon></button>
+            <span class="muted-text" *ngIf="!c.fileId">—</span>
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef></th>
+          <td mat-cell *matCellDef="let c" class="nowrap">
+            <ng-container *ngIf="c.status === 'Active'">
+              <button mat-icon-button type="button" (click)="open('edit', c)" [matTooltip]="'actions.edit' | translate"><mat-icon>edit</mat-icon></button>
+              <button mat-icon-button type="button" (click)="open('renew', c)" [matTooltip]="'records.contracts.renewAction' | translate"><mat-icon>autorenew</mat-icon></button>
+              <button mat-icon-button type="button" (click)="open('end', c)" [matTooltip]="'records.contracts.endAction' | translate"><mat-icon>event_busy</mat-icon></button>
+            </ng-container>
+            <button mat-icon-button type="button" (click)="remove(c)" [matTooltip]="'actions.delete' | translate"><mat-icon>delete</mat-icon></button>
+          </td>
+        </ng-container>
+        <tr mat-header-row *matHeaderRowDef="cols"></tr>
+        <tr mat-row *matRowDef="let r; columns: cols" [class.row-danger]="r.isExpired"></tr>
+      </table>
+    </div>
+    <div class="empty" *ngIf="!loading && !rows.length">{{ 'records.contracts.empty' | translate }}</div>
+  </mat-card-content>
+</mat-card>

@@ -8,7 +8,7 @@ import { BaseService } from 'src/base/services/base.service';
 import { HttpService } from 'src/base/services/http.service';
 import { RecReasonDialogComponent, RecruitmentAccessService } from '../common/recruitment-common';
 import { errorsOf } from '../hiring/hiring.component';
-import { OnboardingParties, OnboardingPlan, OnboardingPlanListItem, OnboardingTask, OnboardingTaskStatuses, RecAccess, TaskPriorities, apiDate } from '../recruitment.models';
+import { OnboardingCategories, OnboardingParties, OnboardingPlan, OnboardingPlanListItem, OnboardingTask, OnboardingTaskStatuses, RecAccess, TaskPriorities, apiDate } from '../recruitment.models';
 
 const partyIcon: Record<string, string> = {
   Hr: 'badge', It: 'computer', Administration: 'chair', Finance: 'payments', Security: 'shield', HiringManager: 'supervisor_account', Employee: 'person',
@@ -138,6 +138,7 @@ export class OnboardingPlansComponent implements OnInit {
                     <span class="f-w-600">{{ ar && t.nameAr ? t.nameAr : t.name }}</span>
                     <span class="ess-chip" *ngIf="!t.isMandatory">{{ 'recruitment.onboarding.optional' | translate }}</span>
                     <span class="ess-chip" *ngIf="t.priority === 'High'">{{ 'recruitment.enums.priority.High' | translate }}</span>
+                    <span class="ess-chip muted" *ngIf="t.category && t.category !== 'General'">{{ 'recruitment.enums.taskCategory.' + t.category | translate }}</span>
                     <div class="ess-sub">{{ t.assigneeName || ('recruitment.onboarding.unassigned' | translate) }} · {{ 'recruitment.onboarding.due' | translate }} {{ t.dueDate | localizedDate: 'dd/MM/yyyy' }}
                       <span class="text-error f-w-600" *ngIf="t.isOverdue"> · {{ 'recruitment.onboarding.late' | translate }}</span>
                       <ng-container *ngIf="t.completedAt"> · {{ t.completedByName }} {{ t.completedAt | localizedDate: 'dd/MM/yyyy' }}</ng-container></div>
@@ -381,6 +382,8 @@ export class ReassignDialogComponent {
         <mat-form-field appearance="outline"><mat-label>{{ 'recruitment.setup.nameAr' | translate }}</mat-label><input matInput [(ngModel)]="m.nameAr" maxlength="200" dir="rtl" /></mat-form-field>
         <mat-form-field appearance="outline"><mat-label>{{ 'recruitment.onboarding.party' | translate }}</mat-label>
           <mat-select [(ngModel)]="m.party"><mat-option *ngFor="let p of parties" [value]="p">{{ 'recruitment.enums.party.' + p | translate }}</mat-option></mat-select></mat-form-field>
+        <mat-form-field appearance="outline"><mat-label>{{ 'recruitment.onboarding.category' | translate }}</mat-label>
+          <mat-select [(ngModel)]="m.category"><mat-option *ngFor="let c of categories" [value]="c">{{ 'recruitment.enums.taskCategory.' + c | translate }}</mat-option></mat-select></mat-form-field>
         <mat-form-field appearance="outline"><mat-label>{{ 'recruitment.onboarding.priority' | translate }}</mat-label>
           <mat-select [(ngModel)]="m.priority"><mat-option *ngFor="let p of priorities" [value]="p">{{ 'recruitment.enums.priority.' + p | translate }}</mat-option></mat-select></mat-form-field>
         <app-rec-user-picker [(ngModel)]="m.assigneeId" label="recruitment.onboarding.assignee"></app-rec-user-picker>
@@ -398,10 +401,11 @@ export class ReassignDialogComponent {
 })
 export class AddTaskDialogComponent {
   parties = OnboardingParties;
+  categories = OnboardingCategories;
   priorities = TaskPriorities;
   due: Date | null = null;
   errors: string[] = [];
-  m: any = { name: '', party: 'Hr', priority: 'Normal', isMandatory: true, assigneeId: null };
+  m: any = { name: '', party: 'Hr', category: 'General', priority: 'Normal', isMandatory: true, assigneeId: null };
 
   constructor(@Inject(MAT_DIALOG_DATA) public data: { planId: number }, private ref: MatDialogRef<AddTaskDialogComponent>, private http: HttpService, private alert: AlertService) {}
 

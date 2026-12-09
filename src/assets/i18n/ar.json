@@ -65,7 +65,11 @@
     "noPendingStep": "لا توجد خطوة بانتظار الاعتماد في هذا الطلب.",
     "delegatedFrom": "مفوَّض من {{name}}",
     "actionBy": "بواسطة {{name}}",
-    "onBehalfOf": "نيابةً عن {{name}}"
+    "onBehalfOf": "نيابةً عن {{name}}",
+    "overdue": "متأخر",
+    "dueAt": "المطلوب قبل",
+    "escalated": "مُصعّد",
+    "escalatedFrom": "صُعّد من {{name}} لعدم الرد في الوقت"
   },
   "leaveRequest": {
     "title": "طلبات الإجازات",
@@ -581,7 +585,12 @@
       "TransferRequest": "طلبات النقل",
       "ExpenseRequests": "طلبات المصروفات",
       "TrainingRequests": "طلبات التدريب",
-      "RelativesRequests": "طلبات الأقارب"
+      "RelativesRequests": "طلبات الأقارب",
+      "AttendanceCorrections": "تصحيح البصمة",
+      "OvertimeRequests": "العمل الإضافي",
+      "ProbationEvaluations": "تقييم فترة التجربة",
+      "EmployeeActions": "ترقية / إنهاء خدمة / إعادة تعيين",
+      "ProvisioningRequests": "طلب تجهيز"
     },
     "delegation": {
       "title": "تفويضاتي",
@@ -611,6 +620,12 @@
       "reasonPlaceholder": "مثال: إجازة سنوية",
       "includeRoleTasks": "يشمل كمان المهام المسندة لدوري (مثل HR)",
       "dialogHint": "المفوَّض إليه هيوصله إشعار دلوقتي ومع كل طلب جديد، وتقدر أنت كمان تعتمد طلباتك خلال الفترة."
+    },
+    "sla": {
+      "hours": "مهلة الرد (ساعات)",
+      "hoursHint": "فارغ = المهلة الافتراضية للشركة",
+      "hoursRange": "من 1 إلى 720 ساعة",
+      "escalate": "عند انتهاء المهلة يُحوَّل الطلب لمدير المعتمِد"
     }
   },
   "WorkflowAssignedLevels": {
@@ -627,7 +642,9 @@
       "NO.": "رقم",
       "title": "عنوان",
       "description": "وصف",
-      "multiAttend": "متعدد الحضور"
+      "multiAttend": "متعدد الحضور",
+      "rotationNote": "هذه الجداول الثابتة للموظفين. الموظفون على ورديات دوارة تُدار جداولهم من شاشة",
+      "rotationLink": "الورديات الدوارة"
     },
     "addShift": {
       "mainTitle": "إضافة وردية",
@@ -646,6 +663,95 @@
     "addLine": {
       "from": "من",
       "to": "إلى"
+    },
+    "active": "نشط",
+    "inactive": "غير نشط",
+    "ended": "منتهٍ",
+    "status": "الحالة",
+    "off": "راحة",
+    "tabs": {
+      "shifts": "الورديات",
+      "rotations": "أنماط الدوران"
+    },
+    "template": {
+      "add": "وردية جديدة",
+      "edit": "تعديل الوردية",
+      "name": "اسم الوردية",
+      "code": "الرمز",
+      "codeHint": "حرف أو حرفان يظهران في الجدول، مثل M أو N",
+      "start": "البداية",
+      "end": "النهاية",
+      "nextDay": "تنتهي في اليوم التالي",
+      "grace": "سماحية التأخير (دقائق)",
+      "flex": "بداية مرنة (دقائق)",
+      "flexHint": "يبدأ حتى هذه المدة بعد البداية ثم يكمل ساعات الوردية",
+      "autoCheckOut": "انصراف تلقائي",
+      "duration": "المدة",
+      "color": "اللون",
+      "time": "الوقت",
+      "rules": "القواعد",
+      "usedIn": "في أنماط",
+      "graceShort": "سماحية {{m}} د",
+      "flexShort": "مرنة {{m}} د",
+      "autoShort": "انصراف تلقائي",
+      "intro": "عرّف الورديات مرة واحدة، ثم استخدمها في أنماط الدوران.",
+      "empty": "لا توجد ورديات بعد.",
+      "confirmDelete": "حذف الوردية \"{{name}}\"؟"
+    },
+    "rotation": {
+      "add": "نمط جديد",
+      "edit": "تعديل النمط",
+      "name": "اسم النمط",
+      "cycleDays": "طول الدورة (أيام)",
+      "description": "الوصف",
+      "cycleLocked": "عليه موظفون: لا يمكن تغيير طول الدورة",
+      "quick": "نمط سريع (عمل / راحة):",
+      "brush": "اختر وردية ثم اضغط على الأيام:",
+      "summary": "{{work}} يوم عمل و{{off}} راحة",
+      "pattern": "النمط",
+      "employees": "الموظفون",
+      "intro": "النمط يتكرر بعد آخر يوم في الدورة، مثل 4 أيام عمل ثم 4 راحة.",
+      "needShift": "أضف وردية واحدة نشطة على الأقل أولاً.",
+      "empty": "لا توجد أنماط بعد.",
+      "nameRequired": "اسم النمط مطلوب",
+      "needWorkDay": "النمط يحتاج يوم عمل واحداً على الأقل",
+      "confirmDelete": "حذف النمط \"{{name}}\"؟"
+    },
+    "assign": {
+      "add": "توزيع موظفين",
+      "edit": "تعديل التوزيع",
+      "employees": "الموظفون (ابحث وأضف)",
+      "noneSelected": "اختر موظفاً واحداً على الأقل",
+      "rotation": "النمط",
+      "startDay": "تاريخ البداية يوافق",
+      "startDayHint": "لتوزيع الفرق على أيام مختلفة من الدورة",
+      "dayN": "اليوم {{n}}",
+      "from": "من تاريخ",
+      "to": "إلى تاريخ",
+      "toHint": "فارغ = مستمر",
+      "openEnded": "مستمر",
+      "preview": "أول أسبوعين:",
+      "generatedUntil": "الجدول جاهز حتى",
+      "activeOnly": "الحالي فقط",
+      "end": "إنهاء اليوم",
+      "empty": "لا يوجد موظفون على أنماط دوران.",
+      "needRotation": "أضف نمط دوران نشطاً أولاً من إعداد الورديات.",
+      "rotationRequired": "اختر النمط",
+      "fromRequired": "تاريخ البداية مطلوب",
+      "endBeforeStart": "تاريخ النهاية قبل البداية",
+      "editNote": "التعديل يسري من اليوم، والأيام الماضية تبقى كما هي.",
+      "confirmEnd": "إنهاء دوران {{name}} اليوم؟",
+      "confirmDelete": "حذف دوران {{name}}؟ الأيام الماضية تبقى في السجل."
+    },
+    "roster": {
+      "from": "من",
+      "prev": "السابق",
+      "next": "التالي",
+      "week": "أسبوع",
+      "twoWeeks": "أسبوعان",
+      "fourWeeks": "4 أسابيع",
+      "empty": "لا يوجد موظفون.",
+      "legend": "الرمز الملون من نمط دوران، والوقت وحده من جدول الموظف الثابت."
     }
   },
   "requestTypes": {
@@ -662,7 +768,9 @@
       "department": "قسم",
       "businessUnit": "وحدة أعمال",
       "position": "وظيفة",
-      "holiday": "عطلة رسمية"
+      "holiday": "عطلة رسمية",
+      "documentType": "نوع وثيقة",
+      "probationCriterion": "معيار تقييم"
     },
     "confirmDelete": "حذف \"{{name}}\"؟ لا يمكن حذف عنصر مستخدم.",
     "fields": {
@@ -692,13 +800,21 @@
       "headcount": "المقاعد المعتمدة",
       "filled": "المشغول",
       "vacant": "الشاغر",
-      "date": "التاريخ"
+      "date": "التاريخ",
+      "requiresExpiry": "لها تاريخ انتهاء",
+      "alertDaysBefore": "التنبيه قبل (أيام)",
+      "isMandatory": "إلزامية لكل موظف",
+      "weight": "الوزن",
+      "sortOrder": "الترتيب"
     },
     "hints": {
       "payEvery": "كل كم سنة يُمنح الرصيد (0 = مرة واحدة).",
       "takeAfter": "عدد أيام الخدمة قبل أن يحق للموظف طلبها.",
       "code": "كما هو في نظام ERP.",
-      "headcount": "المشغول يُحسب من الموظفين بنفس المسمى الوظيفي."
+      "headcount": "المشغول يُحسب من الموظفين بنفس المسمى الوظيفي.",
+      "alertDaysBefore": "يُرسل تنبيه للموظف وللموارد البشرية قبل انتهاء الوثيقة بهذه المدة.",
+      "isMandatory": "تظهر في قائمة \"وثائق ناقصة\" لكل موظف لا يملكها.",
+      "weight": "أهمية المعيار في الدرجة النهائية (1 إلى 100)."
     },
     "gender": {
       "All": "الكل",
@@ -1225,7 +1341,33 @@
       "jobPositions": "الوظائف",
       "holidays": "العطل الرسمية",
       "auditLog": "سجل التدقيق",
-      "backgroundJobs": "المهام الخلفية"
+      "backgroundJobs": "المهام الخلفية",
+      "myAttendanceCorrections": "تصحيح البصمة",
+      "myOvertime": "العمل الإضافي",
+      "myTimesheet": "كشف الدوام الشهري",
+      "teamTimesheets": "اعتماد كشوف الدوام",
+      "timesheetsHr": "كشوف الدوام الشهرية",
+      "allAttendanceCorrections": "طلبات تصحيح البصمة",
+      "allOvertime": "طلبات العمل الإضافي",
+      "shiftRotations": "الورديات الدوارة",
+      "shiftAssignments": "توزيع الورديات",
+      "teamRoster": "جدول ورديات الفريق",
+      "shiftRoster": "جدول الورديات",
+      "workflowAnalytics": "أداء الموافقات",
+      "myRecords": "ملفي الوظيفي",
+      "teamProbation": "فترات التجربة",
+      "employeeDocuments": "وثائق الموظفين",
+      "employeeContracts": "عقود الموظفين",
+      "probations": "فترات التجربة",
+      "documentTypes": "أنواع الوثائق",
+      "probationCriteria": "معايير تقييم التجربة",
+      "myExit": "التسليم ومقابلة الخروج",
+      "teamActions": "ترقيات الفريق",
+      "teamLeavers": "المغادرون من الفريق",
+      "provisioning": "طلبات التجهيز",
+      "employeeActions": "الترقيات وإنهاء الخدمة",
+      "leavers": "الموظفون المغادرون",
+      "provisioningHr": "طلبات التجهيز"
     }
   },
   "tableTools": {
@@ -1482,6 +1624,11 @@
         "WhatsApp": "واتساب",
         "Meeting": "اجتماع",
         "Other": "أخرى"
+      },
+      "taskCategory": {
+        "General": "عام",
+        "Orientation": "توجيه وتعريف",
+        "Provisioning": "تجهيز"
       }
     },
     "audit": {
@@ -2236,7 +2383,8 @@
       "task": "المهمة",
       "dueDays": "الموعد (أيام من المباشرة)",
       "dueDaysHint": "بالسالب = قبل المباشرة",
-      "appliesTo": "تنطبق على"
+      "appliesTo": "تنطبق على",
+      "category": "التصنيف"
     },
     "talent": {
       "subtitle": "المرشحون السابقون والحاليون: بحث ووسوم وتواصل وترشيح لوظائف جديدة دون تكرار الملف.",
@@ -3171,7 +3319,9 @@
     "err": {
       "endBeforeStart": "تاريخ النهاية يجب أن يكون بعد تاريخ البداية أو يساويه.",
       "timeOrder": "وقت النهاية يجب أن يكون بعد وقت البداية.",
-      "attachmentRequired": "نوع الإجازة المختار يتطلب إرفاق مستند."
+      "attachmentRequired": "نوع الإجازة المختار يتطلب إرفاق مستند.",
+      "inOrOut": "أدخل وقت الحضور أو الانصراف أو كليهما.",
+      "timeOrderNextDay": "وقت النهاية يجب أن يكون بعد وقت البداية، أو حدد أنه في اليوم التالي."
     },
     "types": {
       "leave": "الإجازات",
@@ -3180,7 +3330,9 @@
       "resignation": "الاستقالة",
       "clearance": "إخلاء الطرف",
       "permission": "الاستئذان",
-      "letter": "خطابات التعريف"
+      "letter": "خطابات التعريف",
+      "attendanceCorrection": "تصحيح البصمة",
+      "overtime": "العمل الإضافي والاستدعاء"
     },
     "hrTypes": {
       "leave": "إجازة لموظف",
@@ -3189,7 +3341,9 @@
       "resignation": "استقالة لموظف",
       "clearance": "إخلاء طرف لموظف",
       "permission": "استئذان لموظف",
-      "letter": "خطاب تعريف لموظف"
+      "letter": "خطاب تعريف لموظف",
+      "attendanceCorrection": "تصحيح بصمة لموظف",
+      "overtime": "عمل إضافي لموظف"
     },
     "visa": {
       "ReentryVisa": "خروج وعودة",
@@ -3202,7 +3356,9 @@
       "workerCode": "الرقم الوظيفي",
       "workerName": "اسم الموظف",
       "days": "عدد الأيام",
-      "duration": "المدة"
+      "duration": "المدة",
+      "recordedIn": "الحضور المسجل",
+      "recordedOut": "الانصراف المسجل"
     },
     "f": {
       "employee": "الموظف",
@@ -3229,7 +3385,17 @@
       "toTime": "إلى الساعة",
       "letterType": "نوع الخطاب",
       "toWhom": "موجه إلى",
-      "withSalary": "إظهار الراتب في الخطاب"
+      "withSalary": "إظهار الراتب في الخطاب",
+      "checkIn": "وقت الحضور",
+      "checkOut": "وقت الانصراف",
+      "checkOutNextDay": "الانصراف في اليوم التالي",
+      "reason": "السبب",
+      "overtimeKind": "النوع",
+      "endsNextDay": "ينتهي في اليوم التالي"
+    },
+    "otKind": {
+      "Overtime": "عمل إضافي",
+      "OnCall": "استدعاء (On-call)"
     }
   },
   "audit": {
@@ -3309,5 +3475,439 @@
     "noManager": "{{count}} موظف بلا مدير وبلا فريق",
     "noManagerHint": "حدد المدير في بيانات الموظف ليظهر في المخطط.",
     "teamSize": "{{count}} شخص في هذا الفريق"
+  },
+  "timesheet": {
+    "employeeTitle": "كشف دوام موظف",
+    "backToTeam": "رجوع للقائمة",
+    "month": "الشهر",
+    "prevMonth": "الشهر السابق",
+    "nextMonth": "الشهر التالي",
+    "all": "الكل",
+    "search": "بحث بالاسم أو الكود",
+    "empty": "لا يوجد موظفون لهذا الشهر.",
+    "period": {
+      "Open": "مفتوح",
+      "Approved": "معتمد",
+      "Rejected": "مرفوض"
+    },
+    "approvedBy": "اعتمده {{name}} والشهر مقفل",
+    "rejectedBy": "رفضه {{name}}",
+    "notEnded": "الشهر لم ينتهِ بعد: يمكن اعتماده بعد آخر يوم فيه.",
+    "sum": {
+      "present": "أيام الحضور",
+      "absent": "الغياب",
+      "missingPunch": "بصمة ناقصة",
+      "leave": "أيام الإجازة",
+      "worked": "ساعات العمل",
+      "late": "التأخير",
+      "overtime": "العمل الإضافي",
+      "onCall": "الاستدعاء",
+      "employees": "الموظفون",
+      "pendingRequests": "طلبات معلقة"
+    },
+    "col": {
+      "date": "اليوم",
+      "status": "الحالة",
+      "scheduled": "الوردية",
+      "in": "الحضور",
+      "out": "الانصراف",
+      "worked": "العمل",
+      "late": "تأخير",
+      "early": "خروج مبكر",
+      "overtime": "إضافي",
+      "employee": "الموظف",
+      "pending": "معلق"
+    },
+    "day": {
+      "Present": "حاضر",
+      "Absent": "غائب",
+      "MissingPunch": "بصمة ناقصة",
+      "Leave": "إجازة",
+      "Holiday": "عطلة رسمية",
+      "OffDay": "راحة",
+      "Upcoming": "قادم"
+    },
+    "pendingCorrection": "يوجد طلب تصحيح بصمة معلق",
+    "pendingOvertime": "يوجد طلب عمل إضافي معلق",
+    "askCorrection": "طلب تصحيح البصمة",
+    "askOvertime": "طلب عمل إضافي",
+    "selected": "تم اختيار {{count}}",
+    "comment": "ملاحظة (مطلوبة عند الرفض)",
+    "approve": "اعتماد",
+    "reject": "رفض",
+    "reopen": "إعادة فتح",
+    "confirmApprove": "اعتماد كشوف {{count}} موظف؟ سيُقفل الشهر أمام أي تصحيح أو عمل إضافي جديد.",
+    "confirmReject": "رفض كشوف {{count}} موظف؟",
+    "confirmReopen": "إعادة فتح كشوف {{count}} موظف؟",
+    "msg": {
+      "approved": "تم اعتماد الكشوف",
+      "rejected": "تم رفض الكشوف",
+      "reopened": "تمت إعادة فتح الكشوف",
+      "commentRequired": "اكتب سبب الرفض في الملاحظة",
+      "hasPending": "لا يمكن الاعتماد قبل البت في الطلبات المعلقة لهؤلاء الموظفين:"
+    }
+  },
+  "workflowAnalytics": {
+    "from": "من",
+    "to": "إلى",
+    "type": "نوع الطلب",
+    "requests": "الطلبات",
+    "approved": "مقبول",
+    "rejected": "مرفوض",
+    "pending": "معلق",
+    "approvedN": "{{n}} مقبول",
+    "rejectedN": "{{n}} مرفوض",
+    "pendingN": "{{n}} معلق",
+    "avgToDecision": "متوسط مدة البت في الطلب",
+    "avgPerStep": "متوسط كل خطوة",
+    "onTime": "في المهلة",
+    "noSla": "لا توجد مهلات محددة على الخطوات",
+    "overdueNow": "متأخرة الآن",
+    "escalationsN": "{{n}} تصعيد",
+    "overdueTitle": "طلبات تجاوزت مهلتها الآن",
+    "requester": "مقدم الطلب",
+    "waitingFor": "بانتظار",
+    "since": "منذ",
+    "lateBy": "متأخر بـ",
+    "escalated": "التصعيد",
+    "noOverdue": "لا توجد طلبات متأخرة.",
+    "byType": "حسب نوع الطلب",
+    "avg": "المتوسط",
+    "median": "الوسيط",
+    "overdueShort": "متأخرة",
+    "escalations": "تصعيدات",
+    "approvers": "المعتمِدون",
+    "approver": "المعتمِد",
+    "decided": "تم البت",
+    "avgResponse": "متوسط الرد",
+    "pendingNow": "معلق الآن",
+    "noData": "لا توجد بيانات في هذه الفترة.",
+    "howTo": "تُحدَّد مهلة الرد والتصعيد لكل خطوة من شاشة مسارات الموافقة. الطلبات المتأخرة تُصعّد كل 30 دقيقة."
+  },
+  "records": {
+    "employee": "الموظف",
+    "status": "الحالة",
+    "file": "الملف",
+    "notes": "ملاحظات",
+    "download": "تنزيل",
+    "chooseFile": "اختيار ملف",
+    "replaceFile": "استبدال الملف",
+    "pickEmployee": "اختر الموظف",
+    "fileTooLarge": "حجم الملف أكبر من 5 ميجابايت",
+    "fileNotAvailable": "الملف غير متاح",
+    "daysLeft": "باقي {{n}} يوم",
+    "daysAgo": "منذ {{n}} يوم",
+    "searchHint": "بحث بالاسم أو الكود أو رقم الوثيقة",
+    "state": {
+      "NoExpiry": "بلا انتهاء",
+      "Valid": "سارية",
+      "ExpiringSoon": "تنتهي قريباً",
+      "Expired": "منتهية"
+    },
+    "kind": {
+      "Limited": "محدد المدة",
+      "Unlimited": "غير محدد المدة"
+    },
+    "cstatus": {
+      "Active": "ساري",
+      "Renewed": "مُجدَّد",
+      "Ended": "منتهٍ"
+    },
+    "pstatus": {
+      "InProgress": "جارية",
+      "UnderReview": "تحت الاعتماد",
+      "Confirmed": "تم التثبيت",
+      "Terminated": "إنهاء الخدمة"
+    },
+    "rstatus": {
+      "Pending": "بانتظار الاعتماد",
+      "Approved": "معتمد",
+      "Rejected": "مرفوض",
+      "Cancelled": "ملغى"
+    },
+    "reco": {
+      "Confirm": "تثبيت الموظف",
+      "Extend": "تمديد فترة التجربة",
+      "Terminate": "عدم التثبيت (إنهاء)"
+    },
+    "docs": {
+      "add": "إضافة وثيقة",
+      "edit": "تعديل الوثيقة",
+      "type": "نوع الوثيقة",
+      "number": "الرقم",
+      "issueDate": "تاريخ الإصدار",
+      "expiryDate": "تاريخ الانتهاء",
+      "issuePlace": "مكان الإصدار",
+      "expiryRequired": "تاريخ الانتهاء مطلوب لهذا النوع",
+      "typeRequired": "اختر نوع الوثيقة",
+      "expiryAfterIssue": "تاريخ الانتهاء يجب أن يكون بعد الإصدار",
+      "total": "كل الوثائق",
+      "missingTile": "موظفون بوثائق ناقصة",
+      "tabAll": "الوثائق",
+      "tabMissing": "وثائق ناقصة",
+      "missingNote": "الموظفون النشطون الذين لا يملكون وثيقة من الأنواع الإلزامية.",
+      "missingDocs": "الوثائق الناقصة",
+      "noMissing": "لا توجد وثائق إلزامية ناقصة.",
+      "empty": "لا توجد وثائق.",
+      "noTypes": "أضف أنواع الوثائق أولاً من الإعدادات.",
+      "confirmDelete": "حذف الوثيقة \"{{name}}\"؟"
+    },
+    "contracts": {
+      "addTitle": "عقد جديد",
+      "editTitle": "تعديل العقد",
+      "renewTitle": "تجديد العقد",
+      "endTitle": "إنهاء العقد",
+      "number": "رقم العقد",
+      "kind": "نوع العقد",
+      "start": "تاريخ البداية",
+      "end": "تاريخ النهاية",
+      "year": "سنة",
+      "probationDays": "فترة التجربة (أيام)",
+      "probationHint": "أول عقد بفترة تجربة يبدأ متابعة التجربة تلقائياً",
+      "jobTitle": "المسمى الوظيفي",
+      "salary": "الراتب",
+      "basic": "الأساسي",
+      "housing": "بدل السكن",
+      "transport": "بدل النقل",
+      "other": "بدلات أخرى",
+      "total": "الإجمالي",
+      "signedCopy": "نسخة العقد الموقعة",
+      "period": "المدة",
+      "renewal": "تجديد",
+      "expired": "منتهي (لم يُجدد)",
+      "endingSoon": "تنتهي خلال 60 يوماً",
+      "searchHint": "بحث بالاسم أو الكود أو رقم العقد",
+      "renewAction": "تجديد",
+      "endAction": "إنهاء العقد",
+      "lastDay": "آخر يوم في العقد",
+      "renewNote": "العقد الحالي ينتهي في اليوم السابق لبداية التجديد، ويبقى في السجل.",
+      "endNote": "إنهاء العقد يسجّل آخر يوم فقط. إجراءات إنهاء الخدمة والمخالصة تأتي في الدفعة القادمة.",
+      "numberRequired": "رقم العقد مطلوب",
+      "startRequired": "تاريخ البداية مطلوب",
+      "endRequired": "تاريخ النهاية مطلوب",
+      "endAfterStart": "تاريخ النهاية يجب أن يكون بعد البداية",
+      "empty": "لا توجد عقود.",
+      "confirmDelete": "حذف العقد {{name}}؟"
+    },
+    "probation": {
+      "evaluateTitle": "تقييم فترة التجربة",
+      "evaluate": "تقييم",
+      "details": "التفاصيل",
+      "totalDays": "{{n}} يوم",
+      "weight": "الوزن",
+      "overall": "الدرجة الإجمالية",
+      "recommendation": "التوصية",
+      "extendDays": "مدة التمديد (أيام)",
+      "extendRoom": "المتاح {{n}} يوم (الحد الأقصى 180 يوماً)",
+      "commentOptional": "ملاحظات (اختياري)",
+      "commentRequired": "سبب التوصية (مطلوب)",
+      "approvalNote": "يُرسل التقييم للاعتماد حسب مسار الموافقة، وبعد اعتماده يُطبَّق القرار.",
+      "send": "إرسال للاعتماد",
+      "sent": "تم إرسال التقييم للاعتماد",
+      "scoreAll": "قيّم كل المعايير",
+      "extendInvalid": "مدة التمديد غير صحيحة",
+      "reasonRequired": "اكتب سبب التوصية",
+      "noCriteria": "لا توجد معايير تقييم بعد: أضفها من الإعدادات ← معايير تقييم التجربة.",
+      "scale": {
+        "1": "ضعيف",
+        "2": "أقل من المتوقع",
+        "3": "كما هو متوقع",
+        "4": "جيد جداً",
+        "5": "ممتاز"
+      },
+      "period": "الفترة",
+      "extended": "مُمدَّدة",
+      "byDays": "{{n}} يوم",
+      "manager": "المدير",
+      "noEvaluations": "لم يُقيَّم بعد.",
+      "cancelEvaluation": "إلغاء التقييم",
+      "confirmCancel": "إلغاء التقييم المرسل؟",
+      "startTitle": "بدء فترة تجربة",
+      "startNote": "لموظف ليس له عقد مسجل. العقد الأول بفترة تجربة يبدأها تلقائياً.",
+      "overdue": "انتهت منذ {{n}} يوم دون قرار",
+      "lastScore": "آخر تقييم",
+      "empty": "لا توجد فترات تجربة."
+    },
+    "my": {
+      "documents": "وثائقي",
+      "contracts": "عقودي",
+      "probation": "فترة التجربة",
+      "noDocuments": "لا توجد وثائق مسجلة.",
+      "noContracts": "لا توجد عقود مسجلة.",
+      "docsNote": "لتحديث وثيقة تواصل مع الموارد البشرية."
+    },
+    "actions": {
+      "type": "النوع",
+      "kind": {
+        "Promotion": "ترقية / تغيير وظيفي",
+        "Termination": "إنهاء خدمة",
+        "Rehire": "إعادة تعيين"
+      },
+      "new": {
+        "Promotion": "ترقية / تغيير وظيفي",
+        "Termination": "إنهاء خدمة",
+        "Rehire": "إعادة تعيين"
+      },
+      "jobTitle": "المسمى الحالي",
+      "department": "القسم",
+      "manager": "المدير",
+      "active": "على رأس العمل",
+      "inactive": "غير نشط",
+      "notActive": "الموظف غير نشط.",
+      "alreadyActive": "الموظف نشط بالفعل.",
+      "effective": "تاريخ السريان",
+      "lastDay": "آخر يوم عمل",
+      "terminationReason": "سبب الإنهاء",
+      "changes": "التغييرات",
+      "newJobTitle": "المسمى الجديد",
+      "newDepartment": "القسم الجديد",
+      "noChange": "بدون تغيير",
+      "newManager": "المدير الجديد",
+      "newSalary": "الراتب الأساسي الجديد",
+      "reason": "السبب / ملاحظات",
+      "detailsRequired": "تفاصيل الإنهاء (مطلوب)",
+      "dateRequired": "تاريخ السريان مطلوب",
+      "reasonRequired": "اختر سبب الإنهاء",
+      "detailsMissing": "اكتب تفاصيل الإنهاء",
+      "changeSomething": "غيّر حقلاً واحداً على الأقل",
+      "note": {
+        "Promotion": "بعد الاعتماد تُحدَّث بيانات الموظف في تاريخ السريان.",
+        "Termination": "بعد الاعتماد تُفتح مقابلة الخروج، وفي آخر يوم يُعطَّل حساب الموظف وينتهي عقده وفترة تجربته وورديته الدوارة.",
+        "Rehire": "بعد الاعتماد يعود حساب الموظف نشطاً في تاريخ السريان بتاريخ التحاق جديد. سجّل عقداً جديداً من شاشة العقود."
+      },
+      "treason": {
+        "EndOfContract": "انتهاء العقد",
+        "ByEmployer": "إنهاء من صاحب العمل",
+        "MutualAgreement": "اتفاق الطرفين",
+        "ProbationNotPassed": "عدم اجتياز فترة التجربة",
+        "Resignation": "استقالة",
+        "Retirement": "تقاعد",
+        "Death": "وفاة",
+        "Other": "أخرى"
+      },
+      "applied": "تم التطبيق",
+      "scheduled": "معتمد · بانتظار السريان",
+      "cancel": "إلغاء",
+      "confirmCancel": "إلغاء طلب {{name}}؟",
+      "empty": "لا توجد طلبات."
+    },
+    "exit": {
+      "tabLeavers": "المغادرون",
+      "tabInterviews": "مقابلات الخروج",
+      "includePast": "إظهار آخر 6 أشهر",
+      "source": {
+        "Resignation": "استقالة",
+        "Termination": "إنهاء خدمة"
+      },
+      "lastDay": "آخر يوم",
+      "istatus": {
+        "Pending": "المقابلة معلقة",
+        "Completed": "تمت المقابلة",
+        "Skipped": "بدون مقابلة"
+      },
+      "clearance": {
+        "none": "لا إخلاء طرف",
+        "PendingApproval": "إخلاء طرف معلق",
+        "Approved": "تم إخلاء الطرف",
+        "Completed": "تم إخلاء الطرف",
+        "Rejected": "إخلاء طرف مرفوض",
+        "Submitted": "إخلاء طرف مرسل",
+        "Canceled": "إخلاء طرف ملغى",
+        "NotSubmitted": "لا إخلاء طرف",
+        "Skipped": "—"
+      },
+      "noLeavers": "لا يوجد موظفون مغادرون.",
+      "pickLeaver": "اختر موظفاً لعرض مهام التسليم.",
+      "addTask": "مهمة تسليم",
+      "editTask": "تعديل مهمة التسليم",
+      "taskTitle": "المهمة",
+      "taskDescription": "التفاصيل",
+      "receiver": "المستلم",
+      "dueDate": "قبل تاريخ",
+      "due": "قبل",
+      "noReceiver": "بدون مستلم",
+      "cancelled": "ملغاة",
+      "cancelTask": "إلغاء المهمة",
+      "confirmCancelTask": "إلغاء المهمة \"{{name}}\"؟",
+      "noTasks": "لا توجد مهام تسليم.",
+      "titleRequired": "اكتب المهمة",
+      "handoverNote": "لا يمكن طلب إخلاء الطرف قبل إنجاز كل مهام التسليم.",
+      "total": "المقابلات",
+      "topReasons": "أكثر أسباب المغادرة",
+      "mainReason": "السبب الرئيسي للمغادرة",
+      "skip": "تخطي المقابلة",
+      "confirmSkip": "تخطي مقابلة خروج {{name}}؟",
+      "noInterviews": "لا توجد مقابلات خروج.",
+      "reason": {
+        "BetterOffer": "عرض أفضل",
+        "Compensation": "الراتب والمزايا",
+        "Management": "الإدارة المباشرة",
+        "CareerGrowth": "التطور الوظيفي",
+        "WorkEnvironment": "بيئة العمل",
+        "WorkLifeBalance": "التوازن بين العمل والحياة",
+        "Relocation": "الانتقال لمدينة أخرى",
+        "Personal": "أسباب شخصية",
+        "Retirement": "التقاعد",
+        "Other": "أخرى"
+      },
+      "rate": {
+        "management": "الإدارة",
+        "environment": "بيئة العمل",
+        "compensation": "الراتب والمزايا",
+        "growth": "فرص التطور"
+      },
+      "wouldRecommend": "هل تنصح غيرك بالعمل لدينا؟",
+      "wouldReturn": "هل تعود للعمل معنا مستقبلاً؟",
+      "yes": "نعم",
+      "no": "لا",
+      "myInterview": "مقابلة الخروج",
+      "interviewIntro": "آخر يوم عمل لك {{date}}. رأيك يساعدنا على التحسن، والإجابات تصل للموارد البشرية فقط.",
+      "comments": "ملاحظات إضافية",
+      "submit": "إرسال",
+      "fillAll": "اختر السبب وقيّم كل البنود",
+      "thanks": "شكراً لك، تم إرسال المقابلة",
+      "myHandover": "مهام التسليم"
+    },
+    "prov": {
+      "new": "طلب تجهيز",
+      "neededBy": "مطلوب قبل",
+      "items": "المطلوب",
+      "details": "التفاصيل",
+      "party": "الجهة المنفذة",
+      "pickItems": "اختر ما يلزم من الأعلى",
+      "describeOther": "اكتب تفاصيل البند \"أخرى\"",
+      "note": "يُرسل الطلب للاعتماد، وبعده يُحال كل بند لجهته (تقنية المعلومات، الشؤون الإدارية، الأمن...).",
+      "kind": {
+        "Laptop": "جهاز محمول",
+        "Phone": "هاتف",
+        "EmailAccount": "بريد إلكتروني",
+        "SystemAccess": "صلاحيات أنظمة",
+        "AccessCard": "بطاقة دخول",
+        "Desk": "مكتب",
+        "Vehicle": "سيارة",
+        "Other": "أخرى"
+      },
+      "status": {
+        "Waiting": "بانتظار الاعتماد",
+        "Open": "قيد التنفيذ",
+        "Done": "تم",
+        "NotPossible": "تعذّر",
+        "Cancelled": "ملغى"
+      },
+      "reference": "المرجع",
+      "referenceHint": "الرقم التسلسلي للجهاز، أو البريد، أو رقم البطاقة...",
+      "whyNot": "سبب التعذر (مطلوب)",
+      "whyNotRequired": "اكتب سبب التعذر",
+      "tabRequests": "الطلبات",
+      "tabItems": "مهام فريقي",
+      "intro": "أجهزة وحسابات وصلاحيات لموظف جديد أو منقول أو معاد تعيينه.",
+      "confirmCancel": "إلغاء طلب {{name}}؟",
+      "empty": "لا توجد طلبات.",
+      "openOnly": "المفتوحة فقط",
+      "itemsNote": "البنود المسندة لجهتك (حسب مسؤولي التهيئة في إعدادات التوظيف).",
+      "item": "البند",
+      "handle": "تحديث",
+      "noItems": "لا توجد مهام."
+    }
   }
 }
