@@ -19,6 +19,7 @@ import { BaseService } from 'src/base/services/base.service';
 import { HttpService } from 'src/base/services/http.service';
 import { BaseImageURL } from 'src/base/config/BaseURL';
 import { LeaveRequestDetailsComponent } from '../../leave-management/leave-requests-list/leave-request-details/leave-request-details.component';
+import { ExportService } from 'src/app/services/business/export.service';
 
 @Component({
   selector: 'app-team-leave-requests-list',
@@ -32,6 +33,7 @@ export class TeamLeaveRequestsListComponent
   form: FormGroup = null;
   MatPaginatorSize: any = MatPaginatorSize;
   dataSource: any[] = [];
+  leaveTypes: any[] = [];
   totalCount: number = 0;
   
   initialPageSize: number = this.MatPaginatorSize.pageSizeOptions[0];
@@ -59,6 +61,7 @@ export class TeamLeaveRequestsListComponent
     public dialog: MatDialog,
     private httpService: HttpService,
     private fb: FormBuilder,
+    private exportService: ExportService,
     private datePipe: DatePipe
   ) {
     super(injector);
@@ -69,6 +72,7 @@ export class TeamLeaveRequestsListComponent
     this.imageBaseUrl = BaseImageURL;
     
     this.initForm();
+    this.getAllLeaveTypes();
     this.GetAll();
   }
 
@@ -79,6 +83,7 @@ export class TeamLeaveRequestsListComponent
       name: new FormControl<string>(''),
       isPublic: new FormControl<number[]>([]),
       fromDate: new FormControl<Date>(null),
+      leaveTypeId: new FormControl<number>(null),
       toDate: new FormControl<Date>(null),
       pageIndex: new FormControl<number>(1),
       pageSize: new FormControl<number>(this.initialPageSize),
@@ -90,25 +95,6 @@ export class TeamLeaveRequestsListComponent
   }
 
   GetAll() {
-    // var data = {
-    //   sort: {
-    //     sortKey: this.sort && this.sort.active ? this.sort.active : '',
-    //     sortDirection:
-    //       this.sort && this.sort.direction ? this.sort.direction : '',
-    //   },
-    //   paging: {
-    //     pageIndex: this.paginator.pageIndex ?? 0,
-    //     pageSize: this.paginator.pageSize ?? 10,
-    //   },
-    //   searchKey: this.form?.value['searchKey'] ?? '',
-    //   fromDate: this.form?.value['fromDate']
-    //     ? this.datePipe.transform(this.form?.value['fromDate'], 'yyyy-MM-dd')
-    //     : null,
-    //   toDate: this.form?.value['toDate']
-    //     ? this.datePipe.transform(this.form?.value['toDate'], 'yyyy-MM-dd')
-    //     : null,
-    //   isPublic: this.form?.value['isPublic'] ?? [],
-    // };
     // this.spinnerService.show();
     var queryParams: QueryParamDTO[] = this.getQueryParams();
 
@@ -141,6 +127,31 @@ export class TeamLeaveRequestsListComponent
       };
       queryParams.push(name);
     }
+    if (this.form.value['leaveTypeId']) {
+      var leaveTypeId: QueryParamDTO = {
+        key: 'leaveTypeId',
+        value: this.form.value['leaveTypeId'],
+      };
+      queryParams.push(leaveTypeId);
+    }
+
+
+    if (this.form.value['fromDate']) {
+      var fromDate: QueryParamDTO = {
+        key: 'fromDate',
+        value: this.form.value['fromDate'],
+      };
+      queryParams.push(fromDate);
+    }
+
+    if (this.form.value['toDate']) {
+      var toDate: QueryParamDTO = {
+        key: 'toDate',
+        value: this.form.value['toDate'],
+      };
+      queryParams.push(toDate);
+    }
+
 
     var pageIndex: QueryParamDTO = {
       key: 'PageIndex',
@@ -181,7 +192,29 @@ export class TeamLeaveRequestsListComponent
       .pipe()
       .subscribe((dto: any) => {});
   }
+  getAllLeaveTypes() {
+    // this.spinnerService.show();
+    this.httpService.GET(LeaveController.getLeaveTypes).subscribe({
+      next: (res) => {
+        if (res.isSuccess) {
+          //this.spinnerService.hide();
+          //this.swalService.alertWithSuccess(res.message ?? '');
+          this.leaveTypes = res.data;
+        } else {
+          //this.swalService.alertWithError(res.message ?? '');
+        }
+        //this.spinnerService.hide();
+      },
+      error: (error: Error) => {
+        // this.swalService.alertWithError();
+        // this.spinnerService.hide();
+      },
+    });
+  }
 
+  exportExcel() {
+    this.exportService.exportExcel('data-table', 'Team Attendance History.xlsx');
+  }
   announceSortChange(sortState: Sort) {
     this.GetAll();
     if (sortState.direction) {

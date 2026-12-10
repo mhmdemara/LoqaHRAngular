@@ -15,6 +15,28 @@
         <input formControlName="name" matInput type="text" />
       </mat-form-field>
 
+      <!-- <mat-form-field appearance="outline" class="col-6">
+        <mat-label>{{ 'fromDate' | translate }}
+        </mat-label>
+        <input formControlName="fromDate" matInput type="date" />
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="col-6">
+        <mat-label>{{ 'toDate' | translate }}
+        </mat-label>
+        <input formControlName="toDate" matInput type="date" />
+      </mat-form-field>-->
+
+      <mat-form-field appearance="outline" class="col-lg-3 col-md-3 col-sm-6 col-xs-12">
+        <mat-label>{{'addUser.leaveType'|translate}}</mat-label>
+        <mat-select formControlName="leaveTypeId">
+          <mat-option *ngFor="let item of leaveTypes" [value]="item.id">
+            {{item.name }}
+          </mat-option>
+        </mat-select>
+
+      </mat-form-field>
+
     </div>
     <div class="ess-filter-actions">
       <button mat-flat-button color="primary" (click)="GetAll()">
@@ -24,12 +46,11 @@
     </div>
   </mat-card-content>
 </mat-card>
-
 <mat-card class="cardWithShadow theme-card">
   <mat-card-header>
     <div class="col-6 title-col">
       <!-- <mat-card-title class="m-b-0 title">{{'leaveRequest.title'|translate}}</mat-card-title> -->
-      <app-table-tools></app-table-tools>
+      <app-table-tools (excel)="exportExcel()"></app-table-tools>
     </div>
     <!-- <div class="col-6">
       <div class="example-button-container add">
@@ -46,7 +67,7 @@
   <mat-card-content>
 
     <div class="table-responsive">
-      <table mat-table [dataSource]="dataSource" *ngIf="dataSource?.length; else noDataTemplate" class="w-100" matSort
+      <table id="data-table" mat-table [dataSource]="dataSource" *ngIf="dataSource?.length; else noDataTemplate" matSort
         (matSortChange)="announceSortChange($event)">
         <!-- NO. Column -->
         <ng-container matColumnDef="NO.">
@@ -60,29 +81,58 @@
           </td>
         </ng-container>
 
-        <!-- user Column -->
-        <!-- <ng-container matColumnDef="user">
+        <!-- courseName Column -->
+        <ng-container matColumnDef="workerCodeID">
           <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-14">
-            {{'leaveRequest.user'|translate}}
+            {{'travelRequest.workerCodeID'|translate}}
           </th>
           <td mat-cell *matCellDef="let element" class="mat-body-1">
-            {{ getUsername() }}
+            {{ element.workerCodeID }}
           </td>
-        </ng-container> -->
-
-        <!-- leaveDate Column -->
-        <ng-container matColumnDef="leaveDate">
+        </ng-container>
+        <!-- courseName Column -->
+        <ng-container matColumnDef="workerName">
           <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-14">
-            {{'leaveRequest.leaveDate'|translate}}
+            {{'travelRequest.workerName'|translate}}
           </th>
           <td mat-cell *matCellDef="let element" class="mat-body-1">
-            {{element.fromDate}} 
-            <!-- {{'shared.to'|translate}}  -->
-            -
+            {{ element.workerName }}
+          </td>
+        </ng-container>
+        <!-- leaveDate Column -->
+        <ng-container matColumnDef="fromDate">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-14">
+            {{'fromDate'|translate}}
+          </th>
+          <td mat-cell *matCellDef="let element" class="mat-body-1">
+            {{element.fromDate}}
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="toDate">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-14">
+            {{'toDate'|translate}}
+          </th>
+          <td mat-cell *matCellDef="let element" class="mat-body-1">
             {{element.toDate}}
           </td>
         </ng-container>
 
+        <ng-container matColumnDef="deductedDays">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-14">
+            {{'deductedDays'|translate}}
+          </th>
+          <td mat-cell *matCellDef="let element" class="mat-body-1">
+            {{element.deductedDays}}
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="totalAcualDays">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-14">
+            {{'totalAcualDays'|translate}}
+          </th>
+          <td mat-cell *matCellDef="let element" class="mat-body-1">
+            {{element.totalAcualDays}}
+          </td>
+        </ng-container>
         <!-- leaveType Column -->
         <ng-container matColumnDef="leaveType">
           <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-14">
@@ -93,15 +143,7 @@
           </td>
         </ng-container>
 
-        <!-- createdOn Column -->
-        <ng-container matColumnDef="createdOn">
-          <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-14">
-            {{'leaveRequest.createdOn'|translate}}
-          </th>
-          <td mat-cell *matCellDef="let element" class="mat-body-1">
-            {{element.createdOn}}
-          </td>
-        </ng-container>
+
 
         <!-- image Column -->
         <ng-container matColumnDef="image">
@@ -111,8 +153,8 @@
           <td mat-cell *matCellDef="let element" class="mat-body-1">
             <div class="d-flex align-items-center">
               @if(element.image){
-                <img [src]="this.imageBaseUrl + element.image" alt="users" width="48" class="rounded" />
-                }
+              <img [src]="this.imageBaseUrl + element.image" alt="users" width="48" class="rounded" />
+              }
               @else {
               <span>{{'shared.notExist'|translate}}</span>
               }
@@ -130,47 +172,13 @@
           </td>
         </ng-container>
 
-        <!-- comments Column -->
-        <ng-container matColumnDef="comments">
-          <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-14">
-            {{'leaveRequest.comments'|translate}}
-          </th>
-          <td mat-cell *matCellDef="let element" class="mat-body-1">
-            {{ element.comments }}
-          </td>
-        </ng-container>
-
-        <!-- approvedBy Column -->
-        <ng-container matColumnDef="approvedBy">
-          <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-14">
-            {{'leaveRequest.approvedBy'|translate}}
-          </th>
-          <td mat-cell *matCellDef="let element" class="mat-body-1">
-            {{element.approvedBy}}
-          </td>
-        </ng-container>
-
-        <!-- approvedOn Column -->
-        <ng-container matColumnDef="approvedOn">
-          <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-14">
-            {{'leaveRequest.approvedOn'|translate}}
-          </th>
-          <td mat-cell *matCellDef="let element" class="mat-body-1">
-            {{element.approvedOn}}
-          </td>
-        </ng-container>
-
         <!-- actions Column -->
         <ng-container matColumnDef="actions">
           <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-14"></th>
           <td mat-cell *matCellDef="let element" class="mat-body-1 actions">
             <div class="actions">
-              <img src="/assets/images/actions/view.png" matTooltip="{{'actions.view'|translate}}" alt=""
-                class="img-action" (click)="viewDetails(element)">
-              <!-- <img *ngIf="element.status == pending" src="/assets/images/actions/accept.png"
-                matTooltip="{{'actions.approve'|translate}}" alt="" class="img-action">
-              <img *ngIf="element.status == pending" src="/assets/images/actions/reject.png" alt=""
-                matTooltip="{{'actions.reject'|translate}}" class="img-action"> -->
+              <button mat-icon-button color="primary" fontSize="large" alt="view" (click)="viewDetails(element)"
+                [attr.aria-label]="'actions.view' | translate"><mat-icon>preview</mat-icon></button>
             </div>
           </td>
         </ng-container>
