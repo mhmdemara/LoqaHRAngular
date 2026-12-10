@@ -291,13 +291,11 @@ export class AddPreItemDialogComponent {
           <mat-form-field appearance="outline"><mat-label>{{ 'recruitment.hiring.contractRef' | translate }}</mat-label><input matInput [(ngModel)]="m.contractReference" maxlength="100" /></mat-form-field>
         </div>
       </fieldset>
-      <div class="rec-summary-strip">
-        <div class="rec-summary-item"><span class="ess-sub">{{ 'recruitment.offers.basic' | translate }}</span><b>{{ h.basicSalary | number: '1.0-2' }}</b></div>
-        <div class="rec-summary-item"><span class="ess-sub">{{ 'recruitment.offers.housing' | translate }}</span><b>{{ h.housingAllowance | number: '1.0-2' }}</b></div>
-        <div class="rec-summary-item"><span class="ess-sub">{{ 'recruitment.offers.transportation' | translate }}</span><b>{{ h.transportationAllowance | number: '1.0-2' }}</b></div>
-        <div class="rec-summary-item"><span class="ess-sub">{{ 'recruitment.offers.gross' | translate }}</span><b>{{ h.grossSalary | number: '1.0-2' }}</b></div>
+      <div class="f-w-600 m-t-8 m-b-8 d-flex align-items-center">
+        {{ 'recruitment.offers.package' | translate }}
         <span class="ess-sub m-l-auto"><mat-icon class="rec-inline-icon">lock</mat-icon>{{ 'recruitment.hiring.fromOffer' | translate: { offer: h.offerNumber } }}</span>
       </div>
+      <app-salary-lines [view]="h.salaryLines || []"></app-salary-lines>
 
       <div *ngIf="h.logs.length">
         <div class="f-w-600 m-b-8">{{ 'recruitment.hiring.logs' | translate }}</div>

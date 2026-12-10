@@ -1,4 +1,5 @@
-import { Component, Injector, OnInit } from '@angular/core';
+import { Component, Injector, OnInit, ViewChild } from '@angular/core';
+import { SalaryLineEdit, SalaryLinesComponent } from '../../shared/components/salary-lines/salary-lines.component';
 import { MatDialog } from '@angular/material/dialog';
 import { PageEvent } from '@angular/material/paginator';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
@@ -178,17 +179,9 @@ export class OffersListComponent implements OnInit {
                     <input matInput [(ngModel)]="t.workingHours" maxlength="100" /></mat-form-field>
                 </div>
                 <div class="f-w-600 m-t-8 m-b-8">{{ 'recruitment.offers.package' | translate }}</div>
-                <div class="ess-form-grid four">
-                  <mat-form-field appearance="outline"><mat-label>{{ 'recruitment.offers.basic' | translate }}</mat-label>
-                    <input matInput type="number" min="0" [(ngModel)]="t.basicSalary" required /></mat-form-field>
-                  <mat-form-field appearance="outline"><mat-label>{{ 'recruitment.offers.housing' | translate }}</mat-label>
-                    <input matInput type="number" min="0" [(ngModel)]="t.housingAllowance" /></mat-form-field>
-                  <mat-form-field appearance="outline"><mat-label>{{ 'recruitment.offers.transportation' | translate }}</mat-label>
-                    <input matInput type="number" min="0" [(ngModel)]="t.transportationAllowance" /></mat-form-field>
-                  <mat-form-field appearance="outline"><mat-label>{{ 'recruitment.offers.other' | translate }}</mat-label>
-                    <input matInput type="number" min="0" [(ngModel)]="t.otherAllowances" /></mat-form-field>
-                </div>
-                <div class="rec-gross">{{ 'recruitment.offers.gross' | translate }}: <b>{{ gross | number: '1.0-2' }}</b></div>
+                <!-- salary by salary code, like the employee contracts (basic salary required) -->
+                <app-salary-lines *ngIf="o.canEdit" [lines]="lines" [startWithBasic]="true"></app-salary-lines>
+                <app-salary-lines *ngIf="!o.canEdit" [view]="o.current.lines || []"></app-salary-lines>
                 <div class="ess-form-grid">
                   <mat-form-field appearance="outline"><mat-label>{{ 'recruitment.offers.joiningDate' | translate }}</mat-label>
                     <input matInput [matDatepicker]="jd" [(ngModel)]="joining" [min]="today" />
@@ -298,8 +291,12 @@ export class OfferDetailsComponent extends BaseService implements OnInit {
     super(injector);
   }
 
+  /** Salary lines being edited (salary codes). */
+  lines: SalaryLineEdit[] = [];
+  @ViewChild(SalaryLinesComponent) salary?: SalaryLinesComponent;
+
   get gross(): number {
-    return [this.t.basicSalary, this.t.housingAllowance, this.t.transportationAllowance, this.t.otherAllowances].reduce((s: number, x) => s + (+x || 0), 0);
+    return this.lines.reduce((s, l) => s + (+l.amount! || 0), 0);
   }
   /** Server flag (recomputed on every save against the requisition / opening range). */
   get aboveRange(): boolean { return !!this.o?.current.isAboveRange; }
@@ -325,6 +322,7 @@ export class OfferDetailsComponent extends BaseService implements OnInit {
         transportationAllowance: c.transportationAllowance, otherAllowances: c.otherAllowances, benefits: c.benefits, probationMonths: c.probationMonths,
         contractDurationMonths: c.contractDurationMonths, workingHours: c.workingHours, changeReason: c.changeReason,
       } as OfferTerms;
+      this.lines = SalaryLinesComponent.fromView(c.lines);
       this.joining = c.joiningDate ? new Date(c.joiningDate) : null;
       this.expiry = c.expiryDate ? new Date(c.expiryDate) : null;
       this.templateId = this.o.templateId ?? null;
@@ -340,12 +338,15 @@ export class OfferDetailsComponent extends BaseService implements OnInit {
         ...this.t, basicSalary: +this.t.basicSalary || 0, housingAllowance: +this.t.housingAllowance || 0, transportationAllowance: +this.t.transportationAllowance || 0,
         otherAllowances: +this.t.otherAllowances || 0, probationMonths: n(this.t.probationMonths), contractDurationMonths: n(this.t.contractDurationMonths),
         joiningDate: apiDate(this.joining), expiryDate: apiDate(this.expiry),
+        salaryLines: SalaryLinesComponent.payload(this.lines),
       },
     };
   }
 
   save(then?: () => void): void {
     this.errors = [];
+    const salaryError = this.salary?.error(true);
+    if (salaryError) { this.errors = [this.translate.instant(salaryError)]; return; }
     this.saving = true;
     this.http.POST(RecruitmentController.saveOffer, this.body()).subscribe((res) => {
       this.saving = false;

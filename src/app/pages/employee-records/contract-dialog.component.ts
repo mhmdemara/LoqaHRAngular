@@ -1,14 +1,11 @@
-import { Component, Inject } from '@angular/core';
+import { Component, Inject, ViewChild } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
-import { EmployeeRecordsController, SalaryCodeController } from 'src/base/APIs/EmployeeRecordsController';
+import { EmployeeRecordsController } from 'src/base/APIs/EmployeeRecordsController';
+import { LeaveTypeController } from 'src/base/APIs/LeaveTypeController';
+import { SalaryLineEdit, SalaryLinesComponent } from '../shared/components/salary-lines/salary-lines.component';
 import { AlertService } from 'src/base/services/alert.service';
 import { HttpService } from 'src/base/services/http.service';
-import { Contract, ContractKind, Person, SalaryCode, day, todayYmd, uploadRecordFile, withDetails } from './records.utils';
-
-interface SalaryLineEdit {
-  salaryCodeId: number | null;
-  amount: number | null;
-}
+import { Contract, ContractKind, Person, day, todayYmd, uploadRecordFile, withDetails } from './records.utils';
 
 export interface ContractDialogData {
   mode: 'add' | 'edit' | 'renew' | 'end';
@@ -81,70 +78,19 @@ const addDaysYmd = (v: string, n: number) => {
             <mat-label>{{ 'records.contracts.jobTitle' | translate }}</mat-label>
             <input matInput [(ngModel)]="v.jobTitle" maxlength="100" />
           </mat-form-field>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>{{ 'records.contracts.leaveType' | translate }}</mat-label>
+            <mat-select [(ngModel)]="v.leaveTypeId">
+              <mat-option [value]="null">{{ (data.mode === 'add' ? 'records.contracts.leaveTypeEmployee' : 'records.contracts.leaveTypeNone') | translate }}</mat-option>
+              <mat-option *ngFor="let lt of leaveTypes" [value]="lt.id">{{ lt.name }}</mat-option>
+            </mat-select>
+            <mat-hint>{{ 'records.contracts.leaveTypeHint' | translate }}</mat-hint>
+          </mat-form-field>
         </div>
 
         <!-- salary details: one line per salary code; the basic salary is required when there are lines -->
         <div class="section-label">{{ 'records.contracts.salary' | translate }}</div>
-        <div class="ess-note m-b-12" *ngIf="codesLoaded && !codes.length">{{ 'records.salary.noCodes' | translate }}</div>
-        <table class="sal-table" *ngIf="lines.length">
-          <thead>
-            <tr>
-              <th>{{ 'records.salary.code' | translate }}</th>
-              <th class="num">{{ 'records.salary.amount' | translate }}</th>
-              <th></th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr *ngFor="let l of lines; let i = index" [class.basic]="isBasic(l.salaryCodeId)">
-              <td>
-                <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-100">
-                  <mat-select [(ngModel)]="l.salaryCodeId" [placeholder]="'records.salary.pickCode' | translate">
-                    <mat-select-trigger>
-                      <span dir="ltr" class="code">{{ codeOf(l.salaryCodeId)?.code }}</span> {{ codeOf(l.salaryCodeId)?.name }}
-                    </mat-select-trigger>
-                    <mat-option *ngFor="let c of optionsFor(l)" [value]="c.id" [disabled]="usedElsewhere(c.id, l)">
-                      <span dir="ltr" class="code">{{ c.code }}</span> {{ c.name }}
-                      <span class="basic-tag" *ngIf="c.isBasic">{{ 'records.salary.basic' | translate }}</span>
-                    </mat-option>
-                  </mat-select>
-                </mat-form-field>
-              </td>
-              <td class="num">
-                <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-100">
-                  <input matInput type="number" min="0" step="0.01" [(ngModel)]="l.amount" dir="ltr" />
-                </mat-form-field>
-              </td>
-              <td class="act">
-                <span class="basic-tag" *ngIf="isBasic(l.salaryCodeId)">{{ 'records.salary.basic' | translate }}</span>
-                <button mat-icon-button type="button" (click)="removeLine(i)" [attr.aria-label]="'actions.delete' | translate">
-                  <mat-icon>delete_outline</mat-icon>
-                </button>
-              </td>
-            </tr>
-          </tbody>
-          <tfoot>
-            <tr>
-              <td>{{ 'records.salary.basicTotal' | translate }}</td>
-              <td class="num" dir="ltr">{{ basicTotal | number: '1.0-2' }}</td>
-              <td></td>
-            </tr>
-            <tr>
-              <td>{{ 'records.salary.allowancesTotal' | translate }}</td>
-              <td class="num" dir="ltr">{{ total - basicTotal | number: '1.0-2' }}</td>
-              <td></td>
-            </tr>
-            <tr class="grand">
-              <td>{{ 'records.contracts.total' | translate }}</td>
-              <td class="num" dir="ltr">{{ total | number: '1.0-2' }}</td>
-              <td></td>
-            </tr>
-          </tfoot>
-        </table>
-        <div class="m-b-12">
-          <button mat-stroked-button type="button" (click)="addLine()" [disabled]="!canAddLine">
-            <mat-icon>add</mat-icon>{{ (lines.length ? 'records.salary.addAllowance' : 'records.salary.addSalary') | translate }}
-          </button>
-        </div>
+        <app-salary-lines [lines]="lines" [startWithBasic]="data.mode === 'add'"></app-salary-lines>
 
         <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
           <mat-label>{{ 'records.notes' | translate }}</mat-label>
@@ -175,9 +121,9 @@ export class ContractDialogComponent {
   saving = false;
   error = '';
   v: any;
-  codes: SalaryCode[] = [];
-  codesLoaded = false;
   lines: SalaryLineEdit[] = [];
+  leaveTypes: { id: number; name: string }[] = [];
+  @ViewChild(SalaryLinesComponent) salary?: SalaryLinesComponent;
 
   constructor(
     private http: HttpService,
@@ -194,69 +140,18 @@ export class ContractDialogComponent {
       endDate: data.mode === 'edit' ? day(c!.endDate) : data.mode === 'end' ? todayYmd() : '',
       probationDays: data.mode === 'edit' ? c!.probationDays : 90,
       jobTitle: c?.jobTitle ?? '',
+      leaveTypeId: c?.leaveTypeId ?? null,
       notes: data.mode === 'edit' ? c!.notes ?? '' : '',
     };
-    this.lines = (c?.salaryLines ?? []).map((l) => ({ salaryCodeId: l.salaryCodeId, amount: l.amount }));
-    if (data.mode !== 'end') this.loadCodes();
+    this.lines = SalaryLinesComponent.fromView(c?.salaryLines);
+    if (data.mode !== 'end') this.loadLeaveTypes();
   }
 
-  // ------------------------------------------------------------------ salary lines
-  private loadCodes(): void {
-    this.http.GET(SalaryCodeController.getall).subscribe((r) => {
-      this.codesLoaded = true;
-      this.codes = r?.isSuccess && Array.isArray(r.data) ? r.data : [];
-      // a new contract starts with the basic salary line
-      const basic = this.codes.find((x) => x.isBasic && x.isActive);
-      if (this.data.mode === 'add' && !this.lines.length && basic) this.lines.push({ salaryCodeId: basic.id, amount: null });
+  private loadLeaveTypes(): void {
+    this.http.GET(LeaveTypeController.getall).subscribe((r) => {
+      const list = r?.isSuccess && Array.isArray(r.data) ? r.data : [];
+      this.leaveTypes = list.map((x: any) => ({ id: x.id, name: x.name ?? x.nameAr ?? '#' + x.id }));
     });
-  }
-
-  /** Active codes, plus the code already on this line (it may have been deactivated since). */
-  optionsFor(l: SalaryLineEdit): SalaryCode[] {
-    return this.codes.filter((c) => c.isActive || c.id === l.salaryCodeId);
-  }
-
-  usedElsewhere(codeId: number, l: SalaryLineEdit): boolean {
-    return this.lines.some((x) => x !== l && x.salaryCodeId === codeId);
-  }
-
-  codeOf(codeId: number | null): SalaryCode | undefined {
-    return this.codes.find((c) => c.id === codeId);
-  }
-
-  isBasic(codeId: number | null): boolean {
-    return !!this.codes.find((c) => c.id === codeId)?.isBasic;
-  }
-
-  get canAddLine(): boolean {
-    return this.codes.some((c) => c.isActive && !this.lines.some((l) => l.salaryCodeId === c.id));
-  }
-
-  addLine(): void {
-    // basic salary first, then the next unused code
-    const unused = this.codes.filter((c) => c.isActive && !this.lines.some((l) => l.salaryCodeId === c.id));
-    const next = unused.find((c) => c.isBasic) ?? unused[0];
-    this.lines.push({ salaryCodeId: next?.id ?? null, amount: null });
-  }
-
-  removeLine(i: number): void {
-    this.lines.splice(i, 1);
-  }
-
-  get basicTotal(): number {
-    return this.lines.filter((l) => this.isBasic(l.salaryCodeId)).reduce((a, l) => a + (+l.amount! || 0), 0);
-  }
-
-  get total(): number {
-    return this.lines.reduce((a, l) => a + (+l.amount! || 0), 0);
-  }
-
-  private salaryError(): string {
-    if (!this.lines.length) return '';
-    if (this.lines.some((l) => !l.salaryCodeId)) return 'records.salary.codeRequired';
-    if (this.lines.some((l) => !(+l.amount! > 0))) return 'records.salary.amountRequired';
-    if (!this.lines.some((l) => this.isBasic(l.salaryCodeId))) return 'records.salary.basicRequired';
-    return '';
   }
 
   years(n: number): void {
@@ -280,12 +175,10 @@ export class ContractDialogComponent {
     else if (!this.v.startDate) this.error = 'records.contracts.startRequired';
     else if (this.v.kind === 'Limited' && !this.v.endDate) this.error = 'records.contracts.endRequired';
     else if (this.v.kind === 'Limited' && this.v.endDate <= this.v.startDate) this.error = 'records.contracts.endAfterStart';
-    else this.error = this.salaryError();
+    else this.error = this.salary?.error() ?? '';
     if (this.error) return;
 
-    const money = {
-      salaryLines: this.lines.map((l) => ({ salaryCodeId: l.salaryCodeId, amount: +l.amount! })),
-    };
+    const money = { salaryLines: SalaryLinesComponent.payload(this.lines), leaveTypeId: this.v.leaveTypeId ?? null };
     const common = {
       contractNumber: this.v.contractNumber.trim(),
       kind: this.v.kind,

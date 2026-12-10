@@ -26,6 +26,8 @@ export interface Contract {
   contractNumber: string; kind: ContractKind; startDate: string; endDate?: string; probationDays: number; jobTitle?: string;
   /** salary details, basic salary first */
   salaryLines?: SalaryLine[]; basicSalary?: number; allowancesTotal?: number; totalSalary?: number;
+  /** annual leave type of the contract */
+  leaveTypeId?: number | null; leaveTypeName?: string | null;
   status: ContractStatus; isExpired: boolean; daysLeft?: number; renewedFromId?: number; notes?: string; fileId?: number; fileName?: string;
 }
 export interface Criterion { id: number; name: string; description?: string; weight: number; sortOrder: number; isActive: boolean; }
