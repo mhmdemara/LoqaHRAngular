@@ -90,3 +90,12 @@ export const ProvisioningController = {
   cancel: `${BaseURL}/Provisioning/cancel`,
   updateItem: `${BaseURL}/Provisioning/updateItem`,
 };
+
+/** Salary codes (basic salary, allowances) used in contract salary details (generic request-types screen). */
+export const SalaryCodeController = {
+  getall: `${BaseURL}/SalaryCode/getall`,
+  getbyid: `${BaseURL}/SalaryCode/getbyid`,
+  create: `${BaseURL}/SalaryCode/create`,
+  update: `${BaseURL}/SalaryCode/update`,
+  delete: `${BaseURL}/SalaryCode/delete`,
+};

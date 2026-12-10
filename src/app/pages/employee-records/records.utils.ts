@@ -18,10 +18,14 @@ export interface EmpDocument {
   documentTypeId: number; documentTypeName?: string; number?: string; issueDate?: string; expiryDate?: string;
   issuePlace?: string; notes?: string; fileId?: number; fileName?: string; state: DocumentState; daysLeft?: number;
 }
+/** Salary code (setup): basic salary or an allowance. One code is the basic salary. */
+export interface SalaryCode { id: number; code: string; name: string; isBasic: boolean; isActive: boolean; sortOrder: number; }
+export interface SalaryLine { salaryCodeId: number; code: string; name: string; isBasic: boolean; amount: number; }
 export interface Contract {
   id: number; userId: number; workerCode?: string; workerName?: string; departmentCode?: string;
   contractNumber: string; kind: ContractKind; startDate: string; endDate?: string; probationDays: number; jobTitle?: string;
-  basicSalary?: number; housingAllowance?: number; transportAllowance?: number; otherAllowances?: number; totalSalary?: number;
+  /** salary details, basic salary first */
+  salaryLines?: SalaryLine[]; basicSalary?: number; allowancesTotal?: number; totalSalary?: number;
   status: ContractStatus; isExpired: boolean; daysLeft?: number; renewedFromId?: number; notes?: string; fileId?: number; fileName?: string;
 }
 export interface Criterion { id: number; name: string; description?: string; weight: number; sortOrder: number; isActive: boolean; }

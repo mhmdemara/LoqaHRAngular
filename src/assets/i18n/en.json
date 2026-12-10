@@ -806,7 +806,9 @@
       "alertDaysBefore": "Alert before (days)",
       "isMandatory": "Mandatory for everyone",
       "weight": "Weight",
-      "sortOrder": "Order"
+      "sortOrder": "Order",
+      "isBasic": "Basic salary",
+      "contractsCount": "Contracts"
     },
     "hints": {
       "payEvery": "How often the balance is granted, in years (0 = once).",
@@ -815,7 +817,8 @@
       "headcount": "Filled seats are counted from employees with the same job title.",
       "alertDaysBefore": "The employee and HR are alerted this many days before the document expires.",
       "isMandatory": "Listed under \"Missing documents\" for every employee without one.",
-      "weight": "How much the criterion counts in the final score (1 to 100)."
+      "weight": "How much the criterion counts in the final score (1 to 100).",
+      "isBasic": "One code is the basic salary (deductions on the basic salary use it). Choosing this code moves the flag from the current one."
     },
     "gender": {
       "All": "All",
@@ -1374,7 +1377,8 @@
       "companySettings": "Company settings",
       "myRequestsAll": "My requests",
       "hrRequestsHub": "Employee requests",
-      "settingsHub": "Settings"
+      "settingsHub": "Settings",
+      "salaryCodes": "Salary codes"
     },
     "groups": {
       "myEvaluation": "My evaluations",
@@ -3979,6 +3983,20 @@
       "item": "Item",
       "handle": "Update",
       "noItems": "No tasks."
+    },
+    "salary": {
+      "code": "Salary code",
+      "amount": "Monthly amount",
+      "pickCode": "Choose a code",
+      "basic": "Basic",
+      "basicTotal": "Basic salary",
+      "allowancesTotal": "Allowances",
+      "addAllowance": "Add allowance",
+      "addSalary": "Add salary details",
+      "noCodes": "No salary codes yet: add them in Settings → Salary codes.",
+      "codeRequired": "Choose the salary code of every line.",
+      "amountRequired": "Every salary line needs an amount above 0.",
+      "basicRequired": "The salary details must include the basic salary."
     }
   },
   "companySettings": {

@@ -60,4 +60,9 @@ export class ContractsComponent implements OnInit {
     if (!(await this.alert.confirm('records.contracts.confirmDelete', { name: c.contractNumber }, 'actions.delete', true))) return;
     this.http.POST(EmployeeRecordsController.deleteContract, c.id).subscribe((r) => this.alert.fromResponse(r, 'shared.deletedSuccessfully') && this.load());
   }
+
+  /** "BASIC 5,000 · HOUSING 1,250 …" */
+  salaryTooltip(c: Contract): string {
+    return (c.salaryLines ?? []).map((l) => `${l.name}: ${l.amount.toLocaleString('en-US')}`).join(' · ');
+  }
 }

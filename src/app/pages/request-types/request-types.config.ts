@@ -1,4 +1,4 @@
-import { EmployeeDocumentTypeController, ProbationCriterionController } from 'src/base/APIs/EmployeeRecordsController';
+import { EmployeeDocumentTypeController, ProbationCriterionController, SalaryCodeController } from 'src/base/APIs/EmployeeRecordsController';
 import { ExpenseTypeController } from 'src/base/APIs/ExpenseTypeController';
 import { LeaveTypeController } from 'src/base/APIs/LeaveTypeController';
 import { LoanTypeController } from 'src/base/APIs/LoanTypeController';
@@ -25,7 +25,7 @@ import { EmployeeController } from 'src/base/APIs/EmployeeController';
 export type RequestTypeKey =
   | 'leave' | 'travel' | 'training' | 'resignation' | 'loan' | 'expense'
   | 'department' | 'businessUnit' | 'position' | 'holiday'
-  | 'documentType' | 'probationCriterion';
+  | 'documentType' | 'probationCriterion' | 'salaryCode';
 
 /** display = a column only (computed by the API, e.g. employee count), never in the form */
 export type FieldKind = 'text' | 'number' | 'checkbox' | 'select' | 'date' | 'display';
@@ -242,6 +242,23 @@ export const REQUEST_TYPES: Record<RequestTypeKey, RequestTypeDef> = {
       { key: 'weight', kind: 'number', required: true, min: 1, max: 100, default: 1, column: true, hint: true },
       { key: 'sortOrder', kind: 'number', min: 0, max: 999, default: 0, column: true },
       { key: 'isActive', kind: 'checkbox', default: true, column: true },
+    ],
+  },
+  salaryCode: {
+    // basic salary + allowances used in the salary details of contracts; one code is the basic salary
+    key: 'salaryCode',
+    api: SalaryCodeController,
+    navLabel: 'salaryCodes',
+    nameKey: 'name',
+    uniqueKey: 'code',
+    sortKey: 'sortOrder',
+    fields: [
+      { key: 'code', kind: 'text', required: true, maxLength: 20, column: true },
+      NAME(100),
+      { key: 'isBasic', kind: 'checkbox', default: false, column: true, hint: true },
+      { key: 'sortOrder', kind: 'number', min: 0, max: 999, default: 10, column: true },
+      { key: 'isActive', kind: 'checkbox', default: true, column: true },
+      { key: 'contractsCount', kind: 'display', column: true },
     ],
   },
 };

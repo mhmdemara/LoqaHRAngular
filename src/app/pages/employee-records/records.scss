@@ -277,3 +277,35 @@ td.changes { font-size: 13px; padding-block: 6px; .ltr-line { text-align: end; }
   &.i-NotPossible { background: color-mix(in srgb, var(--brand-danger) 14%, transparent); color: var(--brand-danger); }
 }
 .inline-ic { font-size: 18px; width: 18px; height: 18px; vertical-align: middle; }
+
+// salary details of a contract (one line per salary code)
+.sal-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 10px;
+  th {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--brand-text-muted);
+    text-align: start;
+    padding: 4px 6px;
+  }
+  td { padding: 4px 6px; vertical-align: middle; }
+  th.num, td.num { width: 34%; }
+  td.act { width: 1%; white-space: nowrap; text-align: end; }
+  tr.basic td:first-child { border-inline-start: 3px solid var(--brand-primary); }
+  tfoot td { font-size: 13.5px; color: var(--brand-text-muted); padding-top: 6px; }
+  tfoot td.num { font-weight: 600; color: var(--brand-text); padding-inline-start: 18px; }
+  tfoot tr.grand td { border-top: 1px solid var(--brand-border); font-weight: 700; color: var(--brand-text); }
+  .code { font-weight: 600; margin-inline-end: 6px; }
+}
+.basic-tag {
+  display: inline-block;
+  margin-inline-start: 6px;
+  padding: 1px 8px;
+  border-radius: 10px;
+  font-size: 11px;
+  font-weight: 600;
+  background: color-mix(in srgb, var(--brand-primary) 12%, transparent);
+  color: var(--brand-primary);
+}
