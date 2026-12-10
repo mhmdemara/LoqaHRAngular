@@ -1,0 +1,64 @@
+@use '../performance/performance.scss';
+
+// 9-box grid: rows = potential (high on top), columns = performance (low → high)
+.nine {
+  display: grid;
+  grid-template-columns: 28px repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(3, minmax(92px, auto)) 26px;
+  gap: 6px;
+  max-width: 900px;
+  .axis-y {
+    grid-row: 1 / span 3;
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    text-align: center;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--brand-text-muted);
+  }
+  .axis-x { grid-column: 2 / span 3; text-align: center; font-size: 12px; font-weight: 600; color: var(--brand-text-muted); }
+}
+.box {
+  border-radius: 10px;
+  padding: 8px 10px;
+  cursor: pointer;
+  border: 2px solid transparent;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font: inherit;
+  text-align: start;
+  background: color-mix(in srgb, var(--brand-text-muted) 8%, transparent);
+  &.bx-ok { background: color-mix(in srgb, var(--brand-success) 13%, transparent); }
+  &.bx-info { background: color-mix(in srgb, var(--brand-info) 11%, transparent); }
+  &.bx-warn { background: color-mix(in srgb, var(--brand-warning) 14%, transparent); }
+  &.bx-bad { background: color-mix(in srgb, var(--brand-danger) 12%, transparent); }
+  &.on { border-color: var(--brand-primary); }
+  .b-top { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; }
+  .b-name { font-weight: 600; font-size: 13px; }
+  .b-count { font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .b-people { font-size: 12px; color: var(--brand-text-muted); line-height: 1.5; }
+}
+.box-pill {
+  display: inline-block;
+  min-width: 24px;
+  padding: 1px 7px;
+  border-radius: 10px;
+  font-weight: 700;
+  font-size: 12px;
+  text-align: center;
+  background: color-mix(in srgb, var(--brand-text-muted) 12%, transparent);
+  &.ok { background: color-mix(in srgb, var(--brand-success) 16%, transparent); color: var(--brand-success); }
+  &.info { background: color-mix(in srgb, var(--brand-info) 15%, transparent); color: var(--brand-info); }
+  &.warn { background: color-mix(in srgb, var(--brand-warning) 18%, transparent); color: var(--brand-warning); }
+  &.bad { background: color-mix(in srgb, var(--brand-danger) 15%, transparent); color: var(--brand-danger); }
+}
+.flow { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; font-size: 12px; }
+.flow .arrow { color: var(--brand-text-muted); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.succ { display: grid; gap: 4px; margin-top: 4px; }
+.succ-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: 13px; }
+.next-job { border-top: 1px dashed var(--brand-border); padding-top: 8px; }
+
+// whitespace between inline elements is stripped by the template compiler
+b + small, b + .muted-text { margin-inline-start: 6px; }
