@@ -66,6 +66,10 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'learning',
+        loadChildren: () => import('./pages/learning/learning.module').then((m) => m.LearningModule),
+      },
+      {
         path: 'performance',
         loadChildren: () => import('./pages/performance/performance.module').then((m) => m.PerformanceModule),
       },

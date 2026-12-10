@@ -108,3 +108,7 @@
 // full-width fields of the dialogs (a field is inline by default)
 .rec-form > mat-form-field.w-100 { display: block; width: 100%; }
 .nowrap { white-space: nowrap; }
+
+// fields inside table cells take the cell width (Material's default minimum width overflows narrow columns)
+::ng-deep .lines .mat-mdc-form-field-infix { min-width: 0 !important; width: auto !important; }
+.lines td b { white-space: nowrap; }

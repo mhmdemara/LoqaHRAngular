@@ -1,0 +1,36 @@
+import { BaseURL } from '../config/BaseURL';
+
+/** Learning & development (LoqaHRAPI LearningController). Dates "yyyy-MM-dd". */
+const base = `${BaseURL}/Learning`;
+export const LearningController = {
+  categories: `${base}/categories`,
+  courses: `${base}/courses`,
+  course: `${base}/course`,
+  saveCourse: `${base}/saveCourse`,
+  deleteCourse: `${base}/deleteCourse`,
+  sessions: `${base}/sessions`,
+  saveSession: `${base}/saveSession`,
+  cancelSession: `${base}/cancelSession`,
+  roster: `${base}/roster`,
+  saveAttendance: `${base}/saveAttendance`,
+  requestEnrollment: `${base}/requestEnrollment`,
+  enroll: `${base}/enroll`,
+  cancelEnrollment: `${base}/cancelEnrollment`,
+  completeSelfPaced: `${base}/completeSelfPaced`,
+  feedback: `${base}/feedback`,
+  enrollments: `${base}/enrollments`,
+  myLearning: `${base}/myLearning`,
+  records: `${base}/records`,
+  saveRecord: `${base}/saveRecord`,
+  deleteRecord: `${base}/deleteRecord`,
+  importTemplate: `${base}/importTemplate`,
+  importCompletions: `${base}/importCompletions`,
+  licenses: `${base}/licenses`,
+  plans: `${base}/plans`,
+  savePlan: `${base}/savePlan`,
+  deletePlan: `${base}/deletePlan`,
+  compliance: `${base}/compliance`,
+  teamMandatory: `${base}/teamMandatory`,
+  summary: `${base}/summary`,
+  trainingNeeds: `${base}/trainingNeeds`,
+};

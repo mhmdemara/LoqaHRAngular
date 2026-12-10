@@ -11,7 +11,7 @@ import { CheckInDialogComponent, CheckInsComponent, EmployeeCompetenciesComponen
 import { GoalDialogComponent, GoalPlanComponent, GoalProgressDialogComponent, RatePlanDialogComponent } from './goal-plan.component';
 import { MyGoalsComponent, PlanPageComponent, TeamGoalsComponent } from './goals-pages.component';
 import { IdpDetailDialogComponent, IdpDialogComponent, IdpViewComponent, IdpsComponent } from './idps.component';
-import { PerfMeterComponent, PerfNoteDialogComponent, PerfPersonPickerComponent, PerfStatusComponent } from './perf-shared.component';
+import { PerfSharedModule } from './perf-shared.module';
 import {
   MyPipsComponent, PipCloseDialogComponent, PipDetailDialogComponent, PipDialogComponent, PipReviewDialogComponent, PipViewComponent, PipsComponent,
 } from './pips.component';
@@ -56,7 +56,6 @@ const routes: Routes = [
 
 @NgModule({
   declarations: [
-    PerfStatusComponent, PerfMeterComponent, PerfPersonPickerComponent, PerfNoteDialogComponent,
     GoalPlanComponent, GoalDialogComponent, GoalProgressDialogComponent, RatePlanDialogComponent,
     MyGoalsComponent, PlanPageComponent, TeamGoalsComponent,
     CheckInsComponent, CheckInDialogComponent, EmployeeCompetenciesComponent,
@@ -64,6 +63,6 @@ const routes: Routes = [
     IdpsComponent, IdpViewComponent, IdpDetailDialogComponent, IdpDialogComponent,
     GoalCyclesComponent, GoalCycleDialogComponent, CompetencyFrameworkComponent, CompetencyLevelsDialogComponent, JobProfilesComponent, JobProfileDialogComponent,
   ],
-  imports: [CommonModule, FormsModule, TranslateModule, MaterialModule, SharedModule, RouterModule.forChild(routes)],
+  imports: [CommonModule, FormsModule, TranslateModule, MaterialModule, SharedModule, PerfSharedModule, RouterModule.forChild(routes)],
 })
 export class PerformanceModule {}

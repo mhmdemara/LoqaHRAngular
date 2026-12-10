@@ -8,11 +8,13 @@ import { PerfPerson, listOf, tone } from './performance.models';
 /** Colored status chip: text = "perf.status.<s>". */
 @Component({
   selector: 'app-perf-status',
-  template: `<span class="pst" [ngClass]="cls">{{ ('perf.status.' + s) | translate }}</span>`,
+  template: `<span class="pst" [ngClass]="cls">{{ (prefix + '.' + s) | translate }}</span>`,
   styleUrls: ['./performance.scss'],
 })
 export class PerfStatusComponent {
   @Input() s: string | null | undefined = '';
+  /** translation prefix of the status names */
+  @Input() prefix = 'perf.status';
   get cls(): string {
     return tone(this.s);
   }

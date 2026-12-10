@@ -2,6 +2,7 @@ import { Component, EventEmitter, Inject, Input, OnInit, Output } from '@angular
 import { MAT_DIALOG_DATA, MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { ActivatedRoute } from '@angular/router';
 import { PerformanceController } from 'src/base/APIs/PerformanceController';
+import { LearningController } from 'src/base/APIs/LearningController';
 import { AlertService } from 'src/base/services/alert.service';
 import { HttpService } from 'src/base/services/http.service';
 import { PerfNoteDialogComponent } from './perf-shared.component';
@@ -148,6 +149,11 @@ export class IdpsComponent implements OnInit {
         <tr *ngFor="let i of idp.items">
           <td>
             <b>{{ i.title }}</b> <small class="muted-text">· {{ ('perf.activityType.' + i.activityType) | translate }}<ng-container *ngIf="i.mentorName"> · {{ i.mentorName }}</ng-container></small>
+            <div class="small" *ngIf="i.courseId">
+              <mat-icon class="tiny-ic">menu_book</mat-icon>{{ i.courseTitle }}
+              <a mat-button color="primary" *ngIf="idp.isMine && idp.canUpdateItems && i.status !== 'Done' && i.status !== 'Cancelled'"
+                 routerLink="/learning/catalog" [queryParams]="{ course: i.courseId, idpItem: i.id }">{{ 'perf.enrollCourse' | translate }}</a>
+            </div>
             <div class="small muted-text" *ngIf="i.description">{{ i.description }}</div>
             <div class="small" *ngIf="i.note">{{ i.note }}</div>
           </td>
@@ -243,6 +249,7 @@ export class IdpDetailDialogComponent implements OnInit {
 
 interface ItemEdit {
   id: number;
+  courseId: number | null;
   competencyId: number | null;
   currentLevel: number | null;
   targetLevel: number | null;
@@ -308,7 +315,16 @@ interface ItemEdit {
         </thead>
         <tbody>
           <tr *ngFor="let i of items; let k = index">
-            <td style="min-width: 200px"><mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-100"><input matInput [(ngModel)]="i.title" maxlength="250" /></mat-form-field></td>
+            <td style="min-width: 200px">
+              <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-100"><input matInput [(ngModel)]="i.title" maxlength="250" /></mat-form-field>
+              <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-100 m-t-8" *ngIf="i.activityType === 'Course' && courses.length">
+                <mat-label>{{ 'perf.catalogCourse' | translate }}</mat-label>
+                <mat-select [(ngModel)]="i.courseId" (selectionChange)="pickCourse(i)">
+                  <mat-option [value]="null">—</mat-option>
+                  <mat-option *ngFor="let c of courses" [value]="c.id">{{ c.title }}</mat-option>
+                </mat-select>
+              </mat-form-field>
+            </td>
             <td style="width: 140px">
               <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-100">
                 <mat-select [(ngModel)]="i.activityType"><mat-option *ngFor="let a of activityTypes" [value]="a">{{ ('perf.activityType.' + a) | translate }}</mat-option></mat-select>
@@ -353,6 +369,7 @@ export class IdpDialogComponent implements OnInit {
   readonly levels = [1, 2, 3, 4, 5];
   userId: number | null = null;
   competencies: Competency[] = [];
+  courses: { id: number; title: string; competencies: { competencyId: number; level: number }[] }[] = [];
   jobs: JobProfile[] = [];
   gaps: CompetencyGap[] = [];
   items: ItemEdit[] = [];
@@ -377,7 +394,7 @@ export class IdpDialogComponent implements OnInit {
       targetJobPositionId: p?.targetJobPositionId ?? null,
     };
     this.items = (p?.items ?? []).map((i) => ({
-      id: i.id, competencyId: i.competencyId ?? null, currentLevel: i.currentLevel ?? null, targetLevel: i.targetLevel ?? null,
+      id: i.id, courseId: i.courseId ?? null, competencyId: i.competencyId ?? null, currentLevel: i.currentLevel ?? null, targetLevel: i.targetLevel ?? null,
       activityType: i.activityType, title: i.title, description: i.description ?? '', dueDate: ymd(i.dueDate),
     }));
     if (!this.items.length) this.addItem();
@@ -386,6 +403,7 @@ export class IdpDialogComponent implements OnInit {
   ngOnInit(): void {
     this.http.GET(PerformanceController.competencies).subscribe((r) => (this.competencies = listOf<Competency>(r).filter((c) => c.isActive)));
     this.http.GET(PerformanceController.jobProfiles).subscribe((r) => (this.jobs = listOf<JobProfile>(r)));
+    this.http.GET(LearningController.courses).subscribe((r) => (this.courses = listOf<any>(r)));
     if (this.userId !== null) this.loadGaps();
   }
 
@@ -402,8 +420,26 @@ export class IdpDialogComponent implements OnInit {
     });
   }
 
+  /** a catalog course fills the title and, when empty, the competency it develops */
+  pickCourse(i: ItemEdit): void {
+    const c = this.courses.find((x) => x.id === i.courseId);
+    if (!c) return;
+    if (!i.title.trim()) i.title = c.title;
+    if (!i.competencyId && c.competencies?.length) {
+      i.competencyId = c.competencies[0].competencyId;
+      i.targetLevel ??= c.competencies[0].level;
+    }
+  }
+
+  /** a course of the catalog that develops this competency (highest level first) */
+  private courseFor(competencyId: number): number | null {
+    const hits = this.courses.filter((c) => c.competencies?.some((x) => x.competencyId === competencyId));
+    hits.sort((a, b) => Math.max(...b.competencies.map((x) => x.level)) - Math.max(...a.competencies.map((x) => x.level)));
+    return hits[0]?.id ?? null;
+  }
+
   addItem(): void {
-    this.items.push({ id: 0, competencyId: null, currentLevel: null, targetLevel: null, activityType: 'Course', title: '', description: '', dueDate: '' });
+    this.items.push({ id: 0, courseId: null, competencyId: null, currentLevel: null, targetLevel: null, activityType: 'Course', title: '', description: '', dueDate: '' });
   }
 
   /** one line per competency gap not in the plan yet */
@@ -411,11 +447,12 @@ export class IdpDialogComponent implements OnInit {
     for (const g of this.gaps) {
       if (this.items.some((i) => i.competencyId === g.competencyId)) continue;
       const empty = this.items.find((i) => !i.title.trim() && !i.competencyId);
-      const row: ItemEdit = empty ?? { id: 0, competencyId: null, currentLevel: null, targetLevel: null, activityType: 'Course', title: '', description: '', dueDate: '' };
+      const row: ItemEdit = empty ?? { id: 0, courseId: null, competencyId: null, currentLevel: null, targetLevel: null, activityType: 'Course', title: '', description: '', dueDate: '' };
       row.competencyId = g.competencyId;
       row.currentLevel = g.currentLevel ?? null;
       row.targetLevel = g.requiredLevel ?? null;
       row.title = row.title || g.competencyName;
+      row.courseId = row.courseId ?? this.courseFor(g.competencyId);
       if (!empty) this.items.push(row);
     }
   }
@@ -438,7 +475,7 @@ export class IdpDialogComponent implements OnInit {
       careerAspiration: this.v.careerAspiration?.trim() || null,
       targetJobPositionId: this.v.targetJobPositionId,
       items: rows.map((i) => ({
-        id: i.id, competencyId: i.competencyId, currentLevel: i.competencyId ? i.currentLevel : null, targetLevel: i.competencyId ? i.targetLevel : null,
+        id: i.id, courseId: i.activityType === 'Course' ? i.courseId : null, competencyId: i.competencyId, currentLevel: i.competencyId ? i.currentLevel : null, targetLevel: i.competencyId ? i.targetLevel : null,
         activityType: i.activityType, title: i.title.trim(), description: i.description?.trim() || null, dueDate: i.dueDate || null, status: 'NotStarted', progress: 0,
       })),
     };

@@ -227,6 +227,7 @@ export const REQUEST_TYPES: Record<RequestTypeKey, RequestTypeDef> = {
       { key: 'requiresExpiry', kind: 'checkbox', default: true, column: true },
       { key: 'alertDaysBefore', kind: 'number', required: true, min: 0, max: 365, default: 30, column: true, hint: true },
       { key: 'isMandatory', kind: 'checkbox', default: false, column: true, hint: true },
+      { key: 'isProfessionalLicense', kind: 'checkbox', default: false, column: true, hint: true },
       { key: 'isActive', kind: 'checkbox', default: true, column: true },
     ],
   },
