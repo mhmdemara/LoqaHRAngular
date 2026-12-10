@@ -235,6 +235,7 @@ export const navSections: NavSection[] = [
       { label: 'shiftAssignments', icon: 'users-group', route: '/shifts/assignments', hub: 'settings', hubGroup: 'attendance' },
       { label: 'documentTypes', icon: 'file-text', route: '/request-types/documentType', hub: 'settings', hubGroup: 'employees' },
       { label: 'probationCriteria', icon: 'list-check', route: '/request-types/probationCriterion', hub: 'settings', hubGroup: 'employees' },
+      { label: 'salaryCodes', icon: 'coins', route: '/request-types/salaryCode', hub: 'settings', hubGroup: 'employees', keywords: 'salary allowance راتب بدل' },
       { label: 'evaluationCycles', icon: 'refresh-dot', route: '/evaluation/admin/cycles', hub: 'settings', hubGroup: 'evaluation' },
       { label: 'evaluationTemplates', icon: 'template', route: '/evaluation/admin/templates', hub: 'settings', hubGroup: 'evaluation' },
       { label: 'evaluationCompetencies', icon: 'target-arrow', route: '/evaluation/admin/competencies', hub: 'settings', hubGroup: 'evaluation' },
