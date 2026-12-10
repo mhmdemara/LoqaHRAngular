@@ -17,6 +17,7 @@
         <input matInput [(ngModel)]="search" (keyup.enter)="load()" />
       </mat-form-field>
       <span class="spacer"></span>
+      <button mat-stroked-button type="button" (click)="importExcel()"><mat-icon>upload_file</mat-icon>{{ 'records.import.button' | translate }}</button>
       <button mat-flat-button color="primary" type="button" (click)="open('add')"><mat-icon>add</mat-icon>{{ 'records.contracts.addTitle' | translate }}</button>
     </div>
     <mat-progress-bar mode="indeterminate" *ngIf="loading"></mat-progress-bar>
@@ -33,7 +34,7 @@
         </ng-container>
         <ng-container matColumnDef="kind">
           <th mat-header-cell *matHeaderCellDef>{{ 'records.contracts.kind' | translate }}</th>
-          <td mat-cell *matCellDef="let c">{{ ('records.kind.' + c.kind) | translate }}<small class="muted-text d-block" *ngIf="c.renewedFromId">{{ 'records.contracts.renewal' | translate }}</small></td>
+          <td mat-cell *matCellDef="let c">{{ ('records.kind.' + c.kind) | translate }}<small class="muted-text d-block" *ngIf="c.renewedFromId">{{ 'records.contracts.renewal' | translate }}</small><small class="muted-text d-block" *ngIf="c.leaveTypeName" [matTooltip]="'records.contracts.leaveType' | translate"><mat-icon class="tiny-ic">beach_access</mat-icon>{{ c.leaveTypeName }}</small></td>
         </ng-container>
         <ng-container matColumnDef="period">
           <th mat-header-cell *matHeaderCellDef>{{ 'records.contracts.period' | translate }}</th>

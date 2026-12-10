@@ -202,11 +202,17 @@ export interface OfferTerms {
   workLocation?: string; joiningDate?: string | null; basicSalary: number; housingAllowance: number; transportationAllowance: number;
   otherAllowances: number; benefits?: string; probationMonths?: number | null; contractDurationMonths?: number | null; workingHours?: string;
   expiryDate?: string | null; changeReason?: string;
+  /** salary by salary code (sent on save) */
+  salaryLines?: { salaryCodeId: number; amount: number }[];
 }
+/** Saved salary line (code, name, basic flag, amount). */
+export interface RecSalaryLine { salaryCodeId: number; code: string; name: string; isBasic: boolean; amount: number; }
 export interface OfferVersion extends OfferTerms {
   id: number; versionNo: number; status: string; grossSalary: number; isAboveRange: boolean; branchName?: string; reportingManagerName?: string;
   candidateRequestedSalary?: number; negotiationNote?: string; createdAt: string; createdByName?: string; submittedAt?: string; approvedAt?: string;
   workflowSteps: WorkflowStepView[];
+  /** salary lines, basic first */
+  lines?: RecSalaryLine[];
 }
 export interface OfferListItem {
   id: number; offerNumber: string; applicationId: number; candidateName?: string; jobTitle?: string; jobReference?: string; status: string;
@@ -226,6 +232,7 @@ export interface PortalOffer {
   id: number; offerNumber: string; jobTitle: string; jobTitleAr?: string; status: string; versionNo: number; sentAt?: string; expiryDate?: string;
   joiningDate?: string; basicSalary: number; housingAllowance: number; transportationAllowance: number; otherAllowances: number; grossSalary: number;
   letterHtmlEn?: string; letterHtmlAr?: string; canRespond: boolean; candidateName?: string; respondedAt?: string;
+  salaryLines?: RecSalaryLine[];
 }
 
 /** Local date (picker) + "HH:mm" -> ISO UTC string for the API. */
@@ -307,7 +314,7 @@ export interface Hiring {
   status: string; fullName: string; nationalId?: string; nationality?: string; mobile?: string; email?: string; dateOfBirth?: string; branchId?: number;
   branchName?: string; departmentCode: string; section?: string; jobTitle: string; grade?: string; managerId?: number; managerName?: string; costCenter?: string;
   joiningDate?: string; actualJoiningDate?: string; employmentType: string; basicSalary: number; housingAllowance: number; transportationAllowance: number;
-  otherAllowances: number; grossSalary: number; contractReference?: string; employeeNumber?: string; attempts: number; lastAttemptAt?: string;
+  otherAllowances: number; grossSalary: number; salaryLines?: RecSalaryLine[]; contractReference?: string; employeeNumber?: string; attempts: number; lastAttemptAt?: string;
   nextAttemptAt?: string; lastError?: string; sentAt?: string; completedAt?: string; cancelReason?: string; integrationMode: string;
   preEmploymentComplete: boolean; missing: string[]; warnings: string[]; canEdit: boolean; canSubmit: boolean; canRetry: boolean; canCancel: boolean;
   canCompleteManually: boolean; onboardingPlanId?: number; logs: HiringLog[]; history: RecAudit[];

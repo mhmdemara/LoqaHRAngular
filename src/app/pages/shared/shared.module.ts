@@ -13,9 +13,10 @@ import { ConditionBuilderComponent } from './components/condition-builder/condit
 import { TableToolsComponent } from './components/table-tools/table-tools.component';
 import { PageHeaderComponent } from './components/page-header/page-header.component';
 import { ResponsiveTableDirective } from './directives/responsive-table.directive';
+import { SalaryLinesComponent } from './components/salary-lines/salary-lines.component';
 
 @NgModule({
-  declarations: [LocalizedDatePipe, StatusBadgeComponent, ConditionBuilderComponent, TableToolsComponent, PageHeaderComponent, ResponsiveTableDirective],
+  declarations: [LocalizedDatePipe, StatusBadgeComponent, ConditionBuilderComponent, TableToolsComponent, PageHeaderComponent, ResponsiveTableDirective, SalaryLinesComponent],
   imports: [
     CommonModule,
     FormsModule,
@@ -46,6 +47,7 @@ import { ResponsiveTableDirective } from './directives/responsive-table.directiv
     TableToolsComponent,
     PageHeaderComponent,
     ResponsiveTableDirective,
+    SalaryLinesComponent,
   ],
 })
 export class SharedModule {}

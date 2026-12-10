@@ -34,6 +34,9 @@ export const EmployeeRecordsController = {
   myContracts: `${BaseURL}/EmployeeRecords/myContracts`,
   saveContract: `${BaseURL}/EmployeeRecords/saveContract`,
   renewContract: `${BaseURL}/EmployeeRecords/renewContract`,
+  /** Excel template (GET) and import (POST multipart: file, apply=false|true) */
+  contractsTemplate: `${BaseURL}/EmployeeRecords/contractsTemplate`,
+  importContracts: `${BaseURL}/EmployeeRecords/importContracts`,
   endContract: `${BaseURL}/EmployeeRecords/endContract`,
   deleteContract: `${BaseURL}/EmployeeRecords/deleteContract`,
   uploadContractFile: `${BaseURL}/EmployeeRecords/uploadContractFile`,

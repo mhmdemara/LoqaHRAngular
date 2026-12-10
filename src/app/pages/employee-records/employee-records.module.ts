@@ -8,6 +8,7 @@ import { roleGuard } from 'src/base/guards/role.guard';
 import { RolesEnum } from 'src/base/enums/RolesEnum.enum';
 import { SharedModule } from '../shared/shared.module';
 import { ContractDialogComponent } from './contract-dialog.component';
+import { ContractImportDialogComponent } from './contract-import-dialog.component';
 import { ContractsComponent } from './contracts.component';
 import { DocumentDialogComponent } from './document-dialog.component';
 import { DocumentsComponent } from './documents.component';
@@ -51,6 +52,7 @@ const routes: Routes = [
     DocumentDialogComponent,
     ContractsComponent,
     ContractDialogComponent,
+    ContractImportDialogComponent,
     ProbationComponent,
     ProbationEvaluateDialogComponent,
     ProbationDetailsDialogComponent,

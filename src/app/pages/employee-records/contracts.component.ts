@@ -4,6 +4,7 @@ import { EmployeeRecordsController } from 'src/base/APIs/EmployeeRecordsControll
 import { AlertService } from 'src/base/services/alert.service';
 import { HttpService } from 'src/base/services/http.service';
 import { ContractDialogComponent, ContractDialogData } from './contract-dialog.component';
+import { ContractImportDialogComponent } from './contract-import-dialog.component';
 import { Contract, ContractStatus, downloadRecordFile, list } from './records.utils';
 
 /** /employee-records/contracts (HR) — employment contracts, renewals and endings. */
@@ -49,6 +50,11 @@ export class ContractsComponent implements OnInit {
 
   open(mode: ContractDialogData['mode'], contract: Contract | null = null): void {
     this.dialog.open(ContractDialogComponent, { data: { mode, contract }, width: mode === 'end' ? '520px' : '760px', maxWidth: '95vw' })
+      .afterClosed().subscribe((ok) => ok && this.load());
+  }
+
+  importExcel(): void {
+    this.dialog.open(ContractImportDialogComponent, { width: '820px', maxWidth: '95vw', disableClose: true })
       .afterClosed().subscribe((ok) => ok && this.load());
   }
 

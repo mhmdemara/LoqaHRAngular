@@ -3762,7 +3762,11 @@
       "endRequired": "End date is required",
       "endAfterStart": "The end date must be after the start",
       "empty": "No contracts.",
-      "confirmDelete": "Delete contract {{name}}?"
+      "confirmDelete": "Delete contract {{name}}?",
+      "leaveType": "Annual leave type",
+      "leaveTypeEmployee": "As the employee's file",
+      "leaveTypeNone": "Not set",
+      "leaveTypeHint": "Applied to the employee while the contract is in force"
     },
     "probation": {
       "evaluateTitle": "Probation evaluation",
@@ -3997,6 +4001,22 @@
       "codeRequired": "Choose the salary code of every line.",
       "amountRequired": "Every salary line needs an amount above 0.",
       "basicRequired": "The salary details must include the basic salary."
+    },
+    "import": {
+      "button": "Import from Excel",
+      "title": "Import contracts from Excel",
+      "step1": "Download the template: one row per contract and one column per salary code.",
+      "step2": "Fill the contracts (employee code, contract number, dates, leave type and the salary amounts) and save the file.",
+      "step3": "Upload the file and check it. When all rows are valid, import: all contracts are saved together, or none.",
+      "template": "Download template",
+      "noFile": "No file selected",
+      "check": "Check",
+      "import": "Import",
+      "row": "Row",
+      "errors": "Errors",
+      "allValid": "All {{n}} contracts are valid: you can import now",
+      "someErrors": "{{bad}} of {{n}} rows have errors: fix them in the file and upload it again",
+      "done": "{{n}} contracts imported"
     }
   },
   "companySettings": {

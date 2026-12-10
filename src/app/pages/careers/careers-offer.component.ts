@@ -53,10 +53,18 @@ import { CareersService } from './careers.service';
               <mat-card-content>
                 <div class="ess-card-title">{{ 'careers.offer.package' | translate }}</div>
                 <dl class="rec-kv">
-                  <dt>{{ 'recruitment.offers.basic' | translate }}</dt><dd>{{ o.basicSalary | number: '1.0-2' }}</dd>
-                  <dt>{{ 'recruitment.offers.housing' | translate }}</dt><dd>{{ o.housingAllowance | number: '1.0-2' }}</dd>
-                  <dt>{{ 'recruitment.offers.transportation' | translate }}</dt><dd>{{ o.transportationAllowance | number: '1.0-2' }}</dd>
-                  <dt>{{ 'recruitment.offers.other' | translate }}</dt><dd>{{ o.otherAllowances | number: '1.0-2' }}</dd>
+                  <!-- salary by salary code (offers saved before salary codes: the fixed amounts) -->
+                  <ng-container *ngIf="o.salaryLines?.length; else fixed">
+                    <ng-container *ngFor="let l of o.salaryLines">
+                      <dt [class.f-w-600]="l.isBasic">{{ l.name }}</dt><dd [class.f-w-600]="l.isBasic">{{ l.amount | number: '1.0-2' }}</dd>
+                    </ng-container>
+                  </ng-container>
+                  <ng-template #fixed>
+                    <dt>{{ 'recruitment.offers.basic' | translate }}</dt><dd>{{ o.basicSalary | number: '1.0-2' }}</dd>
+                    <dt>{{ 'recruitment.offers.housing' | translate }}</dt><dd>{{ o.housingAllowance | number: '1.0-2' }}</dd>
+                    <dt>{{ 'recruitment.offers.transportation' | translate }}</dt><dd>{{ o.transportationAllowance | number: '1.0-2' }}</dd>
+                    <dt>{{ 'recruitment.offers.other' | translate }}</dt><dd>{{ o.otherAllowances | number: '1.0-2' }}</dd>
+                  </ng-template>
                   <dt class="f-w-600">{{ 'recruitment.offers.gross' | translate }}</dt><dd class="f-w-600">{{ o.grossSalary | number: '1.0-2' }}</dd>
                   <ng-container *ngIf="o.joiningDate"><dt>{{ 'recruitment.offers.joiningDate' | translate }}</dt><dd>{{ o.joiningDate | localizedDate: 'dd/MM/yyyy' }}</dd></ng-container>
                 </dl>
