@@ -3,6 +3,8 @@ import { Component, Inject } from '@angular/core';
 import { AbstractControl, FormBuilder, ValidationErrors, Validators } from '@angular/forms';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { EvalCycle } from '../../evaluation360.models';
+import { PerformanceController } from 'src/base/APIs/PerformanceController';
+import { HttpService } from 'src/base/services/http.service';
 
 const endAfterStart = (g: AbstractControl): ValidationErrors | null => {
   const s = g.get('startDate')?.value, e = g.get('endDate')?.value;
@@ -49,6 +51,19 @@ const endAfterStart = (g: AbstractControl): ValidationErrors | null => {
           <mat-label>{{ 'evaluation.cycles.instructions' | translate }}</mat-label>
           <textarea matInput formControlName="description" rows="3" maxlength="1000"></textarea>
         </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'perfEval.goalCycle' | translate }}</mat-label>
+          <mat-select formControlName="goalCycleId">
+            <mat-option [value]="null">—</mat-option>
+            <mat-option *ngFor="let g of goalCycles" [value]="g.id">{{ g.name }}</mat-option>
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'perfEval.goalsWeight' | translate }}</mat-label>
+          <input matInput type="number" min="0" max="100" formControlName="goalsWeight" />
+          <span matTextSuffix>%</span>
+        </mat-form-field>
+        <div class="ess-note ess-span-all" *ngIf="form.value.goalCycleId">{{ 'perfEval.goalsHint' | translate }}</div>
         <mat-slide-toggle formControlName="showResultsToEmployee" color="primary" class="ess-span-all">
           {{ 'evaluation.cycles.showResultsToEmployee' | translate }}
         </mat-slide-toggle>
@@ -71,16 +86,24 @@ export class CycleDialogComponent {
       ratingScale: [{ value: this.data?.ratingScale ?? 5, disabled: !!this.data && this.data.status !== 'Draft' }],
       minRatersToShow: [this.data?.minRatersToShow ?? 3, [Validators.required, Validators.min(1)]],
       showResultsToEmployee: [this.data?.showResultsToEmployee ?? true],
+      goalCycleId: [this.data?.goalCycleId ?? null],
+      goalsWeight: [this.data?.goalsWeight ?? 0, [Validators.min(0), Validators.max(100)]],
     },
     { validators: endAfterStart }
   );
+
+  /** goal cycles whose plan scores can be part of the final score */
+  goalCycles: { id: number; name: string }[] = [];
 
   constructor(
     @Inject(MAT_DIALOG_DATA) public data: EvalCycle | null,
     private fb: FormBuilder,
     private datePipe: DatePipe,
-    private ref: MatDialogRef<CycleDialogComponent>
-  ) {}
+    private ref: MatDialogRef<CycleDialogComponent>,
+    http: HttpService
+  ) {
+    http.GET(PerformanceController.goalCycles).subscribe((r) => (this.goalCycles = r?.isSuccess && Array.isArray(r.data) ? r.data : []));
+  }
 
   save(): void {
     if (this.form.invalid) return;
@@ -89,6 +112,7 @@ export class CycleDialogComponent {
       ...v,
       startDate: this.datePipe.transform(v.startDate, 'yyyy-MM-dd'),
       endDate: this.datePipe.transform(v.endDate, 'yyyy-MM-dd'),
+      goalsWeight: v.goalCycleId ? +(v.goalsWeight ?? 0) : 0,
     });
   }
 }

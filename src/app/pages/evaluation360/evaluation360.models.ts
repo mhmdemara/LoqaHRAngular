@@ -100,6 +100,10 @@ export interface EvalCycle {
   ratingScale: number;
   minRatersToShow: number;
   showResultsToEmployee: boolean;
+  /** goal cycle whose goals score counts in the final score, and its weight (0..100) */
+  goalCycleId?: number | null;
+  goalCycleName?: string | null;
+  goalsWeight?: number;
   launchedAt?: string | null;
   closedAt?: string | null;
   publishedAt?: string | null;
@@ -118,6 +122,10 @@ export interface SaveEvalCycle {
   ratingScale: number;
   minRatersToShow: number;
   showResultsToEmployee: boolean;
+  /** goal cycle whose goals score counts in the final score, and its weight (0..100) */
+  goalCycleId?: number | null;
+  goalCycleName?: string | null;
+  goalsWeight?: number;
 }
 
 export interface GenerateParticipantsRequest {

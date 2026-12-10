@@ -1,0 +1,110 @@
+@use '../employee-records/records.scss';
+
+// status chip of the performance pages (tone from performance.models tone())
+.pst {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  background: color-mix(in srgb, var(--brand-text-muted) 12%, transparent);
+  color: var(--brand-text-muted);
+  &.ok { background: color-mix(in srgb, var(--brand-success) 14%, transparent); color: var(--brand-success); }
+  &.info { background: color-mix(in srgb, var(--brand-info) 14%, transparent); color: var(--brand-info); }
+  &.warn { background: color-mix(in srgb, var(--brand-warning) 18%, transparent); color: var(--brand-warning); }
+  &.bad { background: color-mix(in srgb, var(--brand-danger) 14%, transparent); color: var(--brand-danger); }
+}
+
+.perf-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  margin-bottom: 12px;
+  .who { font-weight: 700; font-size: 16px; }
+  .spacer { flex: 1 1 auto; }
+}
+
+.meter {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 120px;
+  mat-progress-bar { flex: 1 1 auto; border-radius: 4px; }
+  .pct { font-size: 12px; font-weight: 600; min-width: 36px; text-align: end; font-variant-numeric: tabular-nums; }
+}
+
+.goal-list { display: grid; gap: 10px; }
+.goal {
+  border: 1px solid var(--brand-border, rgba(0, 0, 0, 0.08));
+  border-inline-start: 4px solid var(--brand-primary);
+  border-radius: 10px;
+  padding: 12px 14px;
+  &.cancelled { opacity: 0.6; border-inline-start-color: var(--brand-text-muted); }
+  &.done { border-inline-start-color: var(--brand-success); }
+  .g-top { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px 14px; }
+  .g-title { font-weight: 600; flex: 1 1 260px; }
+  .g-weight { font-weight: 700; color: var(--brand-primary); white-space: nowrap; }
+  .g-meta { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 12.5px; color: var(--brand-text-muted); margin-top: 4px; }
+  .g-desc { font-size: 13px; margin-top: 6px; white-space: pre-line; }
+  .g-rate { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 8px; font-size: 13px; }
+  .g-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .g-updates { margin-top: 8px; font-size: 12.5px; color: var(--brand-text-muted); border-top: 1px dashed var(--brand-border); padding-top: 6px; }
+}
+
+.stars { color: var(--brand-warning); letter-spacing: 1px; white-space: nowrap; }
+
+.callout {
+  padding: 10px 12px;
+  margin-bottom: 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  white-space: pre-line;
+  background: color-mix(in srgb, var(--brand-info) 9%, transparent);
+  &.warn { background: color-mix(in srgb, var(--brand-warning) 12%, transparent); }
+  &.ok { background: color-mix(in srgb, var(--brand-success) 10%, transparent); }
+  b { display: block; margin-bottom: 2px; }
+}
+
+.score-big { font-size: 26px; font-weight: 800; color: var(--brand-primary); }
+
+.lines {
+  width: 100%;
+  border-collapse: collapse;
+  th { font-size: 12.5px; font-weight: 600; color: var(--brand-text-muted); text-align: start; padding: 4px 6px; }
+  td { padding: 4px 6px; vertical-align: top; }
+  td.act { width: 1%; white-space: nowrap; }
+}
+
+.gap-pill {
+  display: inline-block;
+  min-width: 22px;
+  padding: 0 6px;
+  border-radius: 10px;
+  text-align: center;
+  font-weight: 700;
+  font-size: 12px;
+  background: color-mix(in srgb, var(--brand-danger) 14%, transparent);
+  color: var(--brand-danger);
+  &.zero { background: color-mix(in srgb, var(--brand-success) 14%, transparent); color: var(--brand-success); }
+}
+
+.cards { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+.card {
+  border: 1px solid var(--brand-border, rgba(0, 0, 0, 0.08));
+  border-radius: 10px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  .c-top { display: flex; align-items: center; gap: 8px; justify-content: space-between; }
+  .c-title { font-weight: 600; }
+  .c-meta { font-size: 12.5px; color: var(--brand-text-muted); }
+  .c-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+}
+.pre { white-space: pre-line; }
+
+// full-width fields of the dialogs (a field is inline by default)
+.rec-form > mat-form-field.w-100 { display: block; width: 100%; }
+.nowrap { white-space: nowrap; }
