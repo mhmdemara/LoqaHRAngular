@@ -74,6 +74,10 @@ export const routes: Routes = [
         loadChildren: () => import('./pages/talent/talent.module').then((m) => m.TalentModule),
       },
       {
+        path: 'relations',
+        loadChildren: () => import('./pages/relations/relations.module').then((m) => m.RelationsModule),
+      },
+      {
         path: 'performance',
         loadChildren: () => import('./pages/performance/performance.module').then((m) => m.PerformanceModule),
       },
