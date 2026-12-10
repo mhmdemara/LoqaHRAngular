@@ -1,0 +1,44 @@
+@use '../performance/performance.scss';
+
+.doc-text {
+  white-space: pre-line;
+  line-height: 1.8;
+  font-size: 14px;
+  padding: 14px 16px;
+  border: 1px solid var(--brand-border, rgba(0, 0, 0, 0.08));
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--brand-text-muted) 4%, transparent);
+  max-height: 46vh;
+  overflow: auto;
+}
+.hash { display: block; font-family: monospace; font-size: 11px; word-break: break-all; color: var(--brand-text-muted); margin: 2px 0; }
+.otp { font-size: 22px; letter-spacing: 8px; text-align: center; font-variant-numeric: tabular-nums; }
+.steps { display: flex; flex-wrap: wrap; gap: 4px 6px; }
+.step { font-size: 12px; padding: 1px 8px; border-radius: 10px; background: color-mix(in srgb, var(--brand-text-muted) 10%, transparent); white-space: nowrap; }
+.step b { margin-inline-end: 4px; }
+.facts { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px 18px; margin: 8px 0 14px; font-size: 13px; }
+.facts .k { color: var(--brand-text-muted); font-size: 12px; display: block; }
+.section { margin-top: 18px; }
+.section-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.section-head .t { font-weight: 700; font-size: 15px; }
+.section-head .spacer { flex: 1 1 auto; }
+.session { border-inline-start: 3px solid var(--brand-primary); padding: 6px 12px; margin-bottom: 8px; background: color-mix(in srgb, var(--brand-primary) 4%, transparent); border-radius: 6px; }
+.chip-list { display: flex; flex-wrap: wrap; gap: 6px; }
+.ph { font-family: monospace; font-size: 12px; padding: 1px 6px; border-radius: 6px; background: color-mix(in srgb, var(--brand-info) 12%, transparent); cursor: pointer; border: 0; }
+b + small, b + .muted-text { margin-inline-start: 6px; }
+.step-row { display: grid; grid-template-columns: 40px 1fr 110px 40px; gap: 8px; align-items: center; margin-bottom: 6px; }
+.badge-n {
+  display: inline-block;
+  min-width: 18px;
+  padding: 0 5px;
+  margin-inline-start: 6px;
+  border-radius: 9px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+  color: #fff;
+  background: var(--brand-danger);
+}
+.lines a, .card a, .facts a { color: var(--brand-primary); text-decoration: none; font-weight: 600; }
+.lines a:hover, .card a:hover { text-decoration: underline; }
