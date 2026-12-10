@@ -71,7 +71,7 @@ export interface PipCandidate { employee: PerfPerson; source: PipSource; sourceI
 
 export interface IdpItem {
   id: number; competencyId?: number | null; competencyName?: string; currentLevel?: number | null; targetLevel?: number | null;
-  activityType: IdpActivityType; title: string; description?: string; mentorId?: number | null; mentorName?: string; dueDate?: string | null;
+  activityType: IdpActivityType; courseId?: number | null; courseTitle?: string; title: string; description?: string; mentorId?: number | null; mentorName?: string; dueDate?: string | null;
   status: IdpItemStatus; progress: number; note?: string; completedAt?: string;
 }
 export interface Idp {
@@ -101,13 +101,13 @@ export const withDetails = (res: any) => {
 /** CSS tone of a status chip. */
 export const tone = (s?: string | null): string => {
   switch (s) {
-    case 'Approved': case 'Rated': case 'Completed': case 'Succeeded': case 'Met': case 'Done': case 'OnTrack': case 'InProgress':
+    case 'Approved': case 'Rated': case 'Completed': case 'Succeeded': case 'Met': case 'Done': case 'OnTrack': case 'InProgress': case 'Valid':
       return 'ok';
-    case 'Submitted': case 'SelfRated': case 'Planning': case 'Review': case 'Active': case 'Extended':
+    case 'Submitted': case 'SelfRated': case 'Planning': case 'Review': case 'Active': case 'Extended': case 'Enrolled': case 'Open':
       return 'info';
-    case 'Returned': case 'AtRisk': case 'Draft':
+    case 'Returned': case 'AtRisk': case 'Draft': case 'PendingApproval': case 'Pending': case 'ExpiringSoon': case 'Planned':
       return 'warn';
-    case 'Failed': case 'Cancelled': case 'NotMet': case 'OffTrack':
+    case 'Failed': case 'Cancelled': case 'NotMet': case 'OffTrack': case 'Rejected': case 'NoShow': case 'Overdue': case 'Expired':
       return 'bad';
     default:
       return '';
