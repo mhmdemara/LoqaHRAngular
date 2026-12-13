@@ -1,3 +1,4 @@
+import { RecAiRankingComponent, RecAiSetupComponent } from './ai/ai.components';
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 import { RolesEnum } from 'src/base/enums/RolesEnum.enum';
@@ -45,6 +46,7 @@ const routes: Routes = [
   { path: 'openings/:id', component: OpeningDetailsComponent },
   { path: 'openings/:id/edit', component: OpeningFormComponent, canActivate: [roleGuard], data: TEAM },
   { path: 'openings/:id/selection', component: SelectionBoardComponent },
+  { path: 'openings/:id/ai', component: RecAiRankingComponent },
   { path: 'applications', component: ApplicationsListComponent },
   { path: 'applications/:id', component: ApplicationDetailsComponent },
   { path: 'offers', component: OffersListComponent },
@@ -76,6 +78,7 @@ const routes: Routes = [
   { path: 'setup/pre-employment', component: PreEmploymentTemplatesComponent, canActivate: [roleGuard], data: HR },
   { path: 'setup/onboarding', component: OnboardingSetupComponent, canActivate: [roleGuard], data: HR },
   { path: 'setup/messages', component: MessageTemplatesComponent, canActivate: [roleGuard], data: HR },
+  { path: 'setup/ai', component: RecAiSetupComponent, canActivate: [roleGuard], data: HR },
 ];
 
 @NgModule({

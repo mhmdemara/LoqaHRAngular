@@ -6,6 +6,7 @@ import { BaseService } from 'src/base/services/base.service';
 import { HttpService } from 'src/base/services/http.service';
 import { ReasonDialogData, RecReasonDialogComponent, RecruitmentAccessService } from '../common/recruitment-common';
 import { Channel, Opening, PostingChannels, RecAccess, Stages } from '../recruitment.models';
+import { RecAiJdDialogComponent } from '../ai/ai.components';
 
 /** Job opening details: status actions, channels, pipeline counts, history. */
 @Component({
@@ -101,5 +102,22 @@ export class OpeningDetailsComponent extends BaseService implements OnInit {
   /** Link with a campaign code: applications coming through it get the channel as source. */
   channelLink(c: Channel): string {
     return this.portalUrl && c.campaignCode ? `${this.portalUrl}?c=${encodeURIComponent(c.campaignCode)}` : '';
+  }
+
+  /** AI job description writer; applying it reloads the opening. */
+  aiDescription(): void {
+    if (!this.o) return;
+    const o = this.o as any;
+    this.dialog
+      .open(RecAiJdDialogComponent, {
+        width: '760px',
+        maxWidth: '96vw',
+        data: {
+          openingId: o.id, title: o.title, department: o.departmentName, employmentType: o.employmentType, location: o.workLocation,
+          minExperienceYears: o.minExperienceYears, canApply: !!o.canEdit,
+        },
+      })
+      .afterClosed()
+      .subscribe((applied) => applied && this.load());
   }
 }

@@ -323,6 +323,7 @@ export const navSections: NavSection[] = [
       { label: 'preEmploymentChecklists', icon: 'checklist', route: '/recruitment/setup/pre-employment', hub: 'settings', hubGroup: 'recruitment' },
       { label: 'onboardingSetup', icon: 'settings-check', route: '/recruitment/setup/onboarding', hub: 'settings', hubGroup: 'recruitment' },
       { label: 'messageTemplates', icon: 'mail-cog', route: '/recruitment/setup/messages', hub: 'settings', hubGroup: 'recruitment' },
+      { label: 'aiAssistantSetup', icon: 'robot', route: '/recruitment/setup/ai', hub: 'settings', hubGroup: 'recruitment', keywords: 'ai openai claude azure ذكاء اصطناعي' },
       { label: 'mobileAppSettings', icon: 'device-mobile', route: '/settings/mobile-app-settings', hub: 'settings', hubGroup: 'platform' },
       { label: 'smsSettings', icon: 'message-2', route: '/settings/sms-settings', hub: 'settings', hubGroup: 'platform' },
       { label: 'paypalSettings', icon: 'credit-card', route: '/settings/paypal-settings', hub: 'settings', hubGroup: 'platform' },

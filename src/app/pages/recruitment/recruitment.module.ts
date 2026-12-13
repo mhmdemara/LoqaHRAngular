@@ -7,6 +7,7 @@ import { MaterialModule } from 'src/app/material.module';
 import { SharedModule } from '../shared/shared.module';
 import { RecruitmentCommonModule } from './common/recruitment-common';
 import { RecruitmentRoutingModule } from './recruitment-routing.module';
+import { RecAiJdDialogComponent, RecAiNoticeComponent, RecAiPanelComponent, RecAiRankingComponent, RecAiSetupComponent } from './ai/ai.components';
 import { RecFilesComponent } from './shared/rec-files.component';
 import { PlansListComponent } from './plans/plans-list.component';
 import { PlanEditorComponent } from './plans/plan-editor.component';
@@ -42,6 +43,11 @@ import { RecruitmentDashboardComponent } from './reports/recruitment-dashboard.c
 @NgModule({
   declarations: [
     RecFilesComponent,
+    RecAiNoticeComponent,
+    RecAiPanelComponent,
+    RecAiRankingComponent,
+    RecAiJdDialogComponent,
+    RecAiSetupComponent,
     PlansListComponent,
     PlanEditorComponent,
     RequisitionsListComponent,

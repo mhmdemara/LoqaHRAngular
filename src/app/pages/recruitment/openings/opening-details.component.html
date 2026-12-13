@@ -16,6 +16,8 @@
     </div>
     <div class="ess-page-actions">
       <a mat-stroked-button color="primary" *ngIf="o.status !== 'Draft'" [routerLink]="['/recruitment/openings', o.id, 'selection']"><mat-icon>leaderboard</mat-icon>{{ 'recruitment.selection.board' | translate }}</a>
+      <a mat-stroked-button color="primary" *ngIf="o.status !== 'Draft'" [routerLink]="['/recruitment/openings', o.id, 'ai']"><mat-icon>auto_awesome</mat-icon>{{ 'recruitment.ai.ranking' | translate }}</a>
+      <button mat-stroked-button *ngIf="o.canEdit && access?.isTeam" (click)="aiDescription()"><mat-icon>edit_note</mat-icon>{{ 'recruitment.ai.writeDescription' | translate }}</button>
     </div>
     <div class="ess-page-actions" *ngIf="o.canManage">
       <a mat-stroked-button *ngIf="o.canEdit" [routerLink]="['/recruitment/openings', o.id, 'edit']"><mat-icon>edit</mat-icon>{{ 'actions.edit' | translate }}</a>

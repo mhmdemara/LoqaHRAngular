@@ -1438,7 +1438,8 @@
       "repSaved": "Saved reports",
       "repPowerBi": "Power BI",
       "repWorkforce": "Nationality & disability",
-      "repHub": "Reports"
+      "repHub": "Reports",
+      "aiAssistantSetup": "AI recruitment assistant"
     },
     "groups": {
       "myEvaluation": "My evaluations",
@@ -2691,6 +2692,153 @@
         "Tasks": "Tasks",
         "Done": "Done",
         "Overdue": "Overdue"
+      }
+    },
+    "ai": {
+      "tab": "AI assistant",
+      "notReady": "The AI assistant is not set up yet.",
+      "openSettings": "AI settings",
+      "askHr": "Ask HR to enable it in the company settings.",
+      "problem": {
+        "disabled": "disabled",
+        "apiKey": "API key missing",
+        "model": "model not set",
+        "azureEndpoint": "Azure endpoint missing",
+        "azureDeployment": "Azure deployment missing"
+      },
+      "adviceOnly": "AI results are advisory: they never move an application, the recruitment team decides. Contact details are masked and nationality, age and gender are never sent.",
+      "screening": "AI screening",
+      "screenNow": "Screen now",
+      "rescreen": "Screen again",
+      "screening_wait": "Reading the CV and matching it with the job…",
+      "rec": {
+        "StrongMatch": "Strong match",
+        "Match": "Match",
+        "Partial": "Partial match",
+        "NoMatch": "No match"
+      },
+      "usedCv": "CV read",
+      "noCv": "no CV (profile only)",
+      "humanScore": "Manual screening",
+      "requirement": "Requirement",
+      "met": "Met",
+      "evidence": "Evidence",
+      "metV": {
+        "Yes": "Yes",
+        "Partly": "Partly",
+        "No": "No",
+        "Unknown": "Unknown"
+      },
+      "strengths": "Strengths",
+      "gaps": "Gaps",
+      "toVerify": "To verify in the interview",
+      "currentTitle": "Current title",
+      "years": "Years of experience",
+      "education": "Education",
+      "lastFailed": "The last screening failed:",
+      "notScreened": "This application has not been screened yet.",
+      "questions": "Interview questions",
+      "count": "Count",
+      "focus": "Focus",
+      "focusV": {
+        "Technical": "Technical",
+        "Behavioral": "Behavioral",
+        "Situational": "Situational",
+        "Culture": "Culture",
+        "Gaps": "Gaps"
+      },
+      "generate": "Generate",
+      "regenerate": "Generate again",
+      "copy": "Copy",
+      "copied": "Copied",
+      "purpose": "Purpose",
+      "summary": "Summary for the hiring manager",
+      "concerns": "Concerns",
+      "insights": "From interviews and assessments",
+      "summaryHint": "A short brief that combines screening, interviews and assessments, to share with the hiring manager.",
+      "backToOpening": "Back to the opening",
+      "ranking": "AI candidate ranking",
+      "screenedOf": "{{n}} of {{total}} applications screened",
+      "screenNew": "Screen new applications",
+      "screenAll": "Screen all again",
+      "rankingNote": "The ranking supports the decision; review the CV and profile before moving any application.",
+      "search": "Search by name or title",
+      "recommendation": "Recommendation",
+      "all": "All",
+      "notScreenedShort": "Not screened",
+      "refresh": "Refresh",
+      "candidate": "Candidate",
+      "score": "Score",
+      "summaryCol": "Summary",
+      "stage": "Stage",
+      "humanScoreShort": "Manual",
+      "failed": "Failed",
+      "success": "OK",
+      "noApplications": "No applications for this opening.",
+      "confirmScreenNew": "Screen every application that has not been screened? It runs in the background and you get a notification when done.",
+      "confirmScreenAll": "Screen every active application again? Each one counts toward the monthly limit.",
+      "start": "Start",
+      "queued": "{{n}} applications queued for screening. Refresh in a little while.",
+      "writeDescription": "Write the description with AI",
+      "jdTitle": "Job description writer",
+      "jobTitle": "Job title",
+      "level": "Level",
+      "levelV": {
+        "Entry": "Entry",
+        "Junior": "Junior",
+        "Mid": "Mid-level",
+        "Senior": "Senior",
+        "Lead": "Team lead",
+        "Manager": "Manager",
+        "Director": "Director"
+      },
+      "department": "Department",
+      "minYears": "Minimum experience (years)",
+      "keyPoints": "Key points",
+      "keyPointsHint": "Main tasks, must-have skills, tools, anything important…",
+      "responsibilities": "Responsibilities",
+      "requirements": "Requirements",
+      "preferred": "Preferred",
+      "benefits": "What we offer",
+      "applyToOpening": "Use in the opening",
+      "confirmApply": "The opening's description and requirements will be replaced with this text. Continue?",
+      "setupTitle": "AI recruitment assistant",
+      "setupSubtitle": "The company's own AI provider, and the usage of the month.",
+      "test": "Test connection",
+      "testOk": "Connection OK ({{model}}, {{ms}} ms)",
+      "ready": "Ready",
+      "notReadyShort": "Not ready",
+      "requestsMonth": "Requests this month",
+      "tokensMonth": "Tokens this month",
+      "on": "On",
+      "off": "Off",
+      "masking": "Contact masking",
+      "privacy": "CV texts are sent to the AI provider you chose, with your company's key, and are not kept in the log. Make sure your candidate privacy notice covers it.",
+      "recent": "Recent requests",
+      "when": "When",
+      "feature": "Feature",
+      "user": "User",
+      "model": "Model",
+      "tokens": "Tokens",
+      "duration": "Duration",
+      "featureV": {
+        "Screening": "Screening",
+        "JobDescription": "Job description",
+        "InterviewQuestions": "Interview questions",
+        "ManagerSummary": "Manager summary",
+        "TestConnection": "Test"
+      },
+      "noUsage": "No usage yet.",
+      "err": {
+        "notConfigured": "The AI assistant is disabled or its settings are incomplete.",
+        "monthlyLimit": "The monthly AI request limit is reached.",
+        "invalidKey": "The provider rejected the API key. Check it in the settings.",
+        "rateLimited": "The provider is busy (rate limit). Try again shortly.",
+        "modelNotFound": "The model or deployment name does not exist at the provider.",
+        "timeout": "The provider did not answer in time.",
+        "providerError": "Cannot reach the AI provider.",
+        "badResponse": "Unexpected answer from the provider. Try again.",
+        "notFound": "Application not found."
       }
     }
   },
@@ -4159,6 +4307,10 @@
       "nitaqat": {
         "t": "Nitaqat (Saudization)",
         "d": "Band limits from Qiwa and how Saudis are counted in the Saudization report."
+      },
+      "ai": {
+        "t": "AI recruitment assistant",
+        "d": "The company's AI provider and key for CV screening, job descriptions and interview questions."
       }
     },
     "k": {
@@ -4361,6 +4513,44 @@
           "label": "Count GCC nationals as Saudis",
           "hint": "Depends on your activity's rules."
         }
+      },
+      "Ai": {
+        "Enabled": {
+          "label": "Enable the AI assistant",
+          "hint": "Stays off until you enter your company's key."
+        },
+        "Provider": {
+          "label": "Provider",
+          "hint": "Where requests are sent with your key."
+        },
+        "ApiKey": {
+          "label": "API key",
+          "hint": "Stored encrypted and never shown again."
+        },
+        "Model": {
+          "label": "Model",
+          "hint": "Leave empty for the default (Claude: claude-sonnet-5-5, OpenAI: gpt-4.1). Not used with Azure."
+        },
+        "AzureEndpoint": {
+          "label": "Azure OpenAI endpoint",
+          "hint": "e.g. https://my-company.openai.azure.com"
+        },
+        "AzureDeployment": {
+          "label": "Azure deployment name",
+          "hint": "The deployment of the model."
+        },
+        "AzureApiVersion": {
+          "label": "Azure API version",
+          "hint": "e.g. 2024-10-21"
+        },
+        "MaskContacts": {
+          "label": "Mask contact details",
+          "hint": "Removes e-mail, phone, ID number and the candidate's name from the CV text before sending."
+        },
+        "MonthlyLimit": {
+          "label": "Monthly request limit",
+          "hint": "To control cost. 0 = no limit."
+        }
       }
     },
     "opt": {
@@ -4370,6 +4560,13 @@
           "Pull": "Pull — the ERP reads the hires",
           "Push": "Push — the system sends the hires",
           "Both": "Both"
+        }
+      },
+      "Ai": {
+        "Provider": {
+          "Anthropic": "Anthropic (Claude)",
+          "OpenAI": "OpenAI",
+          "AzureOpenAI": "Azure OpenAI"
         }
       }
     }
