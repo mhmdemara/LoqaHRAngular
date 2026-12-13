@@ -123,6 +123,17 @@ export class HttpService {
     );
   }
 
+  /** POST with a JSON body that returns a file (e.g. a report export). */
+  POSTFile(url: string, body: any, params: QueryParamDTO[] = []): Observable<Blob> {
+    return this.http
+      .post(url, body, {
+        headers: this.headers(),
+        params: this.ReturnParameterizedUrl(params),
+        responseType: 'blob',
+      })
+      .pipe(catchError((err) => this.onBlobError(err)));
+  }
+
   /** POST that returns a file (legacy endpoints). */
   ExportToExcel(url: string): Observable<Blob> {
     return this.http

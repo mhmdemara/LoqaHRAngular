@@ -242,6 +242,23 @@ export const navSections: NavSection[] = [
     ],
   },
   {
+    id: 'reportsHr',
+    workspace: 'hr',
+    roles: HR,
+    items: [
+      { label: 'repOverview', icon: 'users', route: '/reports/overview', group: 'hrReports', keywords: 'headcount workforce عدد الموظفين القوى العاملة' },
+      { label: 'repTurnover', icon: 'arrows-exchange', route: '/reports/turnover', group: 'hrReports', keywords: 'turnover attrition دوران تسرب' },
+      { label: 'repNitaqat', icon: 'flag', route: '/reports/nitaqat', group: 'hrReports', keywords: 'nitaqat saudization نطاقات توطين سعودة' },
+      { label: 'repPayroll', icon: 'cash', route: '/reports/payroll', group: 'hrReports', keywords: 'payroll salaries رواتب' },
+      { label: 'repLearningTalent', icon: 'school', route: '/reports/learning-talent', group: 'hrReports', keywords: 'training talent تدريب مواهب' },
+      { label: 'repBuilder', icon: 'adjustments', route: '/reports/builder', group: 'hrCustomReports', keywords: 'report builder custom منشئ التقارير' },
+      { label: 'repSaved', icon: 'bookmarks', route: '/reports/saved', group: 'hrCustomReports' },
+      { label: 'repPowerBi', icon: 'plug-connected', route: '/reports/power-bi', group: 'hrCustomReports', keywords: 'power bi feed api key' },
+      { label: 'repWorkforce', icon: 'id', route: '/reports/workforce', hidden: true, keywords: 'nationality disability جنسية إعاقة' },
+      { label: 'repHub', icon: 'chart-pie', route: '/reports', hidden: true },
+    ],
+  },
+  {
     id: 'organization',
     workspace: 'hr',
     roles: HR,
