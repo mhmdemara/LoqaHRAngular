@@ -14,10 +14,33 @@ import { MaterialModule } from 'src/app/material.module';
 import { SharedModule } from "../shared/shared.module";
 import { LeaveBalanceAllComponent } from './leave-balance-list/leave-balance-all.component';
 import { ReportsRoutingModule } from './reports-routing.module';
+import { NgApexchartsModule } from 'ng-apexcharts';
+import { RouterModule } from '@angular/router';
+import { RepChartComponent } from './analytics/rep-chart.component';
+import { BiKeyDialogComponent, BiSecretDialogComponent, RepBiKeysComponent } from './analytics/bi-keys.component';
+import { RepBuilderComponent, RepSavedComponent, SaveReportDialogComponent } from './analytics/builder.component';
+import {
+  RepHubComponent, RepLearningTalentComponent, RepNitaqatComponent, RepOverviewComponent, RepPayrollComponent, RepTurnoverComponent,
+} from './analytics/standard-reports.component';
+import { RepWorkforceComponent } from './analytics/workforce.component';
 
 @NgModule({
   declarations: [
     LeaveBalanceAllComponent,
+    RepChartComponent,
+    RepHubComponent,
+    RepOverviewComponent,
+    RepTurnoverComponent,
+    RepNitaqatComponent,
+    RepPayrollComponent,
+    RepLearningTalentComponent,
+    RepWorkforceComponent,
+    RepBuilderComponent,
+    SaveReportDialogComponent,
+    RepSavedComponent,
+    RepBiKeysComponent,
+    BiKeyDialogComponent,
+    BiSecretDialogComponent,
   ],
   imports: [
     CommonModule,
@@ -34,8 +57,10 @@ import { ReportsRoutingModule } from './reports-routing.module';
     MatDialogModule,
     MatButtonToggleModule,
     MatCheckboxModule,
-    SharedModule
-],
+    SharedModule,
+    NgApexchartsModule,
+    RouterModule,
+  ],
   providers: [DatePipe],
 })
 export class ReportsModule {}
