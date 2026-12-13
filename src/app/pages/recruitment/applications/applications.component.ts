@@ -162,9 +162,9 @@ export class ApplicationDetailsComponent extends BaseService implements OnInit {
   }
 
   private get tabNames(): string[] {
-    if (this.a?.isPanelOnly) return ['profile', 'interviews'];
+    if (this.a?.isPanelOnly) return ['profile', 'interviews', 'ai'];
     const t = ['profile', 'screening', 'interviews', 'assessments'];
-    return this.hiringStage ? [...t, 'preEmployment', 'hiring'] : t;
+    return this.hiringStage ? [...t, 'preEmployment', 'hiring', 'ai'] : [...t, 'ai'];
   }
 
   tabChanged(): void {

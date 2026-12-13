@@ -108,6 +108,14 @@
           </mat-card-content></mat-card>
         </ng-template>
       </mat-tab>
+      <mat-tab>
+        <ng-template mat-tab-label><mat-icon class="rec-ai-tab-icon">auto_awesome</mat-icon>{{ 'recruitment.ai.tab' | translate }}</ng-template>
+        <ng-template matTabContent>
+          <mat-card class="cardWithShadow theme-card ess-card"><mat-card-content>
+            <app-rec-ai-panel [applicationId]="a.id" [canManage]="a.canManage && !a.isPanelOnly"></app-rec-ai-panel>
+          </mat-card-content></mat-card>
+        </ng-template>
+      </mat-tab>
       </mat-tab-group>
     </div>
     <div class="rec-form-side" *ngIf="!a.isPanelOnly">

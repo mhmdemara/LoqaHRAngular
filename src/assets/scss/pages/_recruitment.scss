@@ -452,3 +452,4 @@ tr.rec-row-selected td { background: rgba($primary, 0.05); }
   &[data-status='Rejected'], &[data-status='Expired'] { background: $light-error; color: darken($error, 30%); }
   &[data-status='Waived'] { background: $gray-200; color: $muted; } }
 .careers-doc-files { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; .ess-chip .mat-icon { font-size: 15px; width: 15px; height: 15px; } }
+.rec-ai-tab-icon { font-size: 18px; width: 18px; height: 18px; margin-inline-end: 6px; color: $primary; }
