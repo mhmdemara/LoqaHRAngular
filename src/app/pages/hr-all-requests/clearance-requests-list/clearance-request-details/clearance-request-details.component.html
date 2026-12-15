@@ -1,0 +1,98 @@
+<div class="row main-title-container cl-head">
+  <span class="main-title">{{ 'clearanceDetails.mainTitle' | translate }}</span>
+  <span class="cl-spacer"></span>
+  <button mat-stroked-button (click)="back()"><mat-icon>arrow_forward</mat-icon>{{ 'clearanceDetails.back' | translate }}</button>
+</div>
+
+<mat-progress-bar mode="indeterminate" *ngIf="loading"></mat-progress-bar>
+
+<mat-tab-group *ngIf="request">
+  <mat-tab label="{{ 'clearanceDetails.requestInfo' | translate }}">
+    <mat-card class="cardWithShadow theme-card">
+      <mat-card-content>
+        <span style="display: flex; flex-wrap: wrap">
+          <div class="col-lg-4 col-md-4 col-sm-12">
+            <div class="d-flex align-items-center info-section">
+              <img src="assets/images/icons/user.png" alt="" width="48" />
+              <div class="m-l-12">
+                <h6 class="mat-subtitle-1 text-truncate-2 f-s-15 f-w-600">{{ 'clearanceDetails.workerName' | translate }}</h6>
+                <span class="f-s-14 mat-body-1">{{ request.workerName }}<small class="text-muted" *ngIf="request.workerCodeID"> · {{ request.workerCodeID }}</small></span>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-4 col-md-4 col-sm-12">
+            <div class="d-flex align-items-center info-section">
+              <img src="assets/images/icons/calendar.png" alt="" width="48" class="rounded" />
+              <div class="m-l-12">
+                <h6 class="mat-subtitle-1 text-truncate-2 f-s-15 f-w-600">{{ 'clearanceDetails.transDate' | translate }}</h6>
+                <span class="f-s-14 mat-body-1">{{ request.transDate | localizedDate: 'd MMM y' }}</span>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-4 col-md-4 col-sm-12">
+            <div class="d-flex align-items-center info-section">
+              <img src="assets/images/icons/pending.png" alt="" width="48" />
+              <div class="m-l-12">
+                <h6 class="mat-subtitle-1 text-truncate-2 f-s-15 f-w-600">{{ 'clearanceDetails.status' | translate }}</h6>
+                <app-status-badge [status]="request.workflowState"></app-status-badge>
+              </div>
+            </div>
+          </div>
+        </span>
+
+        <span style="display: flex; flex-wrap: wrap">
+          <div class="col-lg-4 col-md-4 col-sm-12">
+            <div class="d-flex align-items-center info-section">
+              <img src="assets/images/icons/request-title.png" alt="" width="48" />
+              <div class="m-l-12">
+                <h6 class="mat-subtitle-1 text-truncate-2 f-s-15 f-w-600">{{ 'clearanceDetails.department' | translate }}</h6>
+                <span class="f-s-14 mat-body-1">{{ request.departmentName || '—' }}</span>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-4 col-md-4 col-sm-12">
+            <div class="d-flex align-items-center info-section">
+              <img src="assets/images/icons/calendar.png" alt="" width="48" class="rounded" />
+              <div class="m-l-12">
+                <h6 class="mat-subtitle-1 text-truncate-2 f-s-15 f-w-600">{{ 'clearanceDetails.createdOn' | translate }}</h6>
+                <span class="f-s-14 mat-body-1">{{ request.createdOn }}</span>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-4 col-md-4 col-sm-12">
+            <div class="d-flex align-items-center info-section">
+              <img src="assets/images/icons/comment.png" alt="" width="48" />
+              <div class="m-l-12">
+                <h6 class="mat-subtitle-1 text-truncate-2 f-s-15 f-w-600">{{ 'clearanceDetails.notes' | translate }}</h6>
+                <span class="f-s-14 mat-body-1" style="white-space: pre-line">{{ request.notes || ('shared.notExist' | translate) }}</span>
+              </div>
+            </div>
+          </div>
+        </span>
+
+        <!-- the end-of-service (resignation) request -->
+        <div class="cl-eos">
+          <div class="cl-eos-title"><mat-icon>door_open</mat-icon>{{ 'clearanceDetails.eosTitle' | translate }}</div>
+          <ng-container *ngIf="request.resignationId; else noEos">
+            <div class="cl-eos-grid">
+              <div><span class="cl-l">{{ 'clearanceDetails.resignationType' | translate }}</span><span>{{ request.resignationType || '—' }}</span></div>
+              <div><span class="cl-l">{{ 'clearanceDetails.lastWorkingDate' | translate }}</span><span>{{ request.lastWorkingDate | localizedDate: 'd MMM y' }}</span></div>
+              <div><span class="cl-l">{{ 'clearanceDetails.resignationStatus' | translate }}</span><app-status-badge [status]="request.resignationStatus"></app-status-badge></div>
+              <div>
+                <a mat-button color="primary" [routerLink]="['/hr/resignation-request-details', request.resignationId]">
+                  <mat-icon>open_in_new</mat-icon>{{ 'clearanceDetails.openResignation' | translate }}
+                </a>
+              </div>
+            </div>
+          </ng-container>
+          <ng-template #noEos><span class="text-muted f-s-13">{{ 'clearanceDetails.noEos' | translate }}</span></ng-template>
+        </div>
+
+      </mat-card-content>
+    </mat-card>
+  </mat-tab>
+
+  <mat-tab label="{{ 'clearanceDetails.requestTimeline' | translate }}">
+    <app-approval-steps entity="ClearanceRequests" [entityId]="request.id" [label]="('essRequests.types.clearance' | translate) + ' · ' + request.workerName" (changed)="load()"></app-approval-steps>
+  </mat-tab>
+</mat-tab-group>

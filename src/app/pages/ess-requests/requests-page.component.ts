@@ -21,6 +21,7 @@ import {
   requestType,
 } from './ess-requests.config';
 import { RequestFormDialogComponent, RequestFormData } from './request-form-dialog.component';
+import { RequestPreviewDialogComponent, RequestPreviewData } from '../request-management/approval-shared/approval-shared';
 
 /**
  * One screen for all self-service requests:
@@ -151,6 +152,20 @@ export class RequestsPageComponent implements OnInit, OnDestroy {
 
   onPage(e: PageEvent): void {
     if (this.type.paged) this.load();
+  }
+
+  /** the request's data and all its approval steps (done, waiting and expected) */
+  view(row: any): void {
+    const data: RequestPreviewData = {
+      title: this.mode === 'hr' ? this.type.hrTitle : this.type.title,
+      items: this.columns.map((c) => {
+        const key = this.cellKey(row, c);
+        return { label: c.label, value: key ?? this.cell(row, c), status: c.kind === 'status' };
+      }),
+      entity: this.type.workflowEntity,
+      id: row?.id ?? row?.Id,
+    };
+    this.dialog.open(RequestPreviewDialogComponent, { width: '760px', maxWidth: '96vw', data });
   }
 
   // ------------------------------------------------------------------ cells

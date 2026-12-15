@@ -8,6 +8,8 @@ import { HttpService } from 'src/base/services/http.service';
 import { ActionCommentDialogComponent } from '../action-comment-dialog/action-comment-dialog.component';
 
 import { NavBadgeService } from 'src/app/services/layout/nav-badge.service';
+import { AuthService } from 'src/app/services/business/auth.service';
+import { canReassignApprovals, openReassignDialog } from '../approval-shared/approval-shared';
 
 @Component({
   selector: 'app-request-details',
@@ -21,6 +23,7 @@ export class RequestDetailsComponent extends BaseService implements OnInit {
   /** Row of the approval inbox (passed through history.state by the list pages). */
   request: any = null;
   busy = false;
+  readonly canReassign = canReassignApprovals(inject(AuthService));
 
   constructor(
     public override injector: Injector,
@@ -91,6 +94,15 @@ export class RequestDetailsComponent extends BaseService implements OnInit {
         this.back();
       }
     });
+  }
+
+  /** HR / admin: give the waiting step to another approver */
+  async reassign(): Promise<void> {
+    const label = [this.request?.requestDetails?.title, this.request?.requestDetails?.userName].filter((x) => x).join(' · ');
+    if (await openReassignDialog(this.dialog, [{ id: this.request.id, assignee: this.request.assignedToUserName, label }])) {
+      this.navBadges.refresh();
+      this.back();
+    }
   }
 
   back() {

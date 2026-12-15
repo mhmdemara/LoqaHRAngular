@@ -1,3 +1,4 @@
+import { ClearanceRequestDetailsComponent } from './clearance-requests-list/clearance-request-details/clearance-request-details.component';
 import { ResignationRequestDetailsComponent } from './resignation-requests-list/resignation-request-details/resignation-request-details.component';
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
@@ -71,6 +72,10 @@ const routes: Routes = [
   {
     path: 'reentry-visa-request-details/:id',
     component: ReentryVisaRequestDetailsComponent,
+  },
+  {
+    path: 'clearance-request-details/:id',
+    component: ClearanceRequestDetailsComponent,
   },
   {
     path: 'resignation-request-details/:id',
