@@ -14,7 +14,7 @@ export interface ActionCommentDialogData {
   styleUrls: ['./action-comment-dialog.component.scss'],
 })
 export class ActionCommentDialogComponent {
-  comment = new FormControl('', [Validators.maxLength(1000)]);
+  comment = new FormControl('');
   action: 'Approve' | 'Reject';
 
   constructor(
