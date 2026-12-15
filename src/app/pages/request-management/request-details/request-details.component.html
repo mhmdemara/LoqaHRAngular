@@ -87,68 +87,7 @@
   </mat-tab>
 
   <mat-tab label="{{'pendingRequests.requestDetails.requestTimeline'|translate}}">
-    <div class="workflow-container">
-
-      <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 workflow-card"
-        *ngFor="let step of steps">
-        <div class="workflow-dot-wrapper">
-          <div class="workflow-dot" [ngStyle]="{'background-color':getStatusColor(step.status)}"></div>
-          <!-- <img [src]="getStatusIcon(step.status)" class="card-icon" alt=""> -->
-          <div class="workflow-line" *ngIf="!isLastStep(step)"></div>
-        </div>
-        <div class="workflow-content">
-
-          <div class="workflow-title workflow-statement">
-            <img src="assets/images/icons/avatar.png" class="card-icon" alt="">
-
-            <span class="workflow-title-status">
-              <span class="workflow-text">{{ step.status === 'Skipped' ? ('statuses.Skipped' | translate) : step.assignedToUserName }}</span>
-
-              <app-status-badge [status]="step.status"></app-status-badge>
-            </span>
-
-          </div>
-
-          <!-- <div class="workflow-description workflow-statement">
-            <img src="assets/images/icons/job.png" class="card-icon" alt="">
-            <span>{{ step.description }}</span>
-          </div> -->
-
-          <!-- <div *ngIf="step.reference" class="workflow-reference">{{ step.reference }}</div> -->
-
-          <div class="workflow-description workflow-statement f-s-13" *ngIf="step.reassignedFromUserName">
-            <mat-icon class="card-icon text-primary" style="font-size: 20px">swap_horiz</mat-icon>
-            <span>{{ 'approvalReassign.from' | translate: { name: step.reassignedFromUserName } }}</span>
-          </div>
-
-          <div class="workflow-description workflow-statement f-s-13" *ngIf="step.actionByUserName && step.actionByUserName !== step.assignedToUserName">
-            <mat-icon class="card-icon text-primary" style="font-size: 20px">how_to_reg</mat-icon>
-            <span>
-              {{ 'pendingRequests.actionBy' | translate: { name: step.actionByUserName } }}
-              <ng-container *ngIf="step.onBehalfOfUserName">· {{ 'pendingRequests.onBehalfOf' | translate: { name: step.onBehalfOfUserName } }}</ng-container>
-            </span>
-          </div>
-
-          <span class="date-time-wrapper workflow-statement">
-            <img src="assets/images/icons/calendar.png" class="card-icon" alt="">
-            <span *ngIf="step.actionDate">{{step.actionDate | localizedDate:'d MMM y'}}</span>
-          </span>
-
-          <span class="date-time-wrapper workflow-statement">
-            <img src="assets/images/icons/time.png" class="card-icon" alt="">
-            <span *ngIf="step.actionDate">{{step.actionDate | localizedDate:'shortTime'}}</span>
-          </span>
-
-          <span class="date-time-wrapper workflow-statement">
-            <img src="assets/images/icons/comment.png" class="card-icon" alt="">
-            <span>{{ step.comment ?? ('shared.notExist'|translate)}}</span>
-          </span>
-
-        </div>
-      </div>
-
-
-    </div>
+    <app-approval-steps [entity]="type" [entityId]="id" [steps]="steps" [label]="request?.requestDetails?.title"></app-approval-steps>
   </mat-tab>
 </mat-tab-group>
 

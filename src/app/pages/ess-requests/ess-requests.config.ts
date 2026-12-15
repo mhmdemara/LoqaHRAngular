@@ -109,6 +109,8 @@ export interface RequestTypeDef {
     delete: string;
     getById?: string;
   };
+  /** workflow target entity (WorkflowEntityRegistry name): the preview shows the approval steps */
+  workflowEntity?: string;
   /** list endpoints use PageIndex / PageSize */
   paged?: boolean;
   /** create is sent as multipart/form-data */
@@ -170,6 +172,7 @@ export const REQUEST_TYPES: RequestTypeDef[] = [
   // 1) Leaves -------------------------------------------------------------------
   {
     key: 'leave',
+    workflowEntity: 'LeaveRequests',
     icon: 'beach',
     title: 'essRequests.types.leave',
     hrTitle: 'essRequests.hrTypes.leave',
@@ -212,6 +215,7 @@ export const REQUEST_TYPES: RequestTypeDef[] = [
   // 2) Business trips -----------------------------------------------------------
   {
     key: 'travel',
+    workflowEntity: 'TravelRequests',
     icon: 'plane',
     title: 'essRequests.types.travel',
     hrTitle: 'essRequests.hrTypes.travel',
@@ -257,6 +261,7 @@ export const REQUEST_TYPES: RequestTypeDef[] = [
   // 3) Exit & re-entry ------------------------------------------------------------
   {
     key: 'exitReentry',
+    workflowEntity: 'VisaExitRequests',
     icon: 'plane-departure',
     title: 'essRequests.types.exitReentry',
     hrTitle: 'essRequests.hrTypes.exitReentry',
@@ -319,6 +324,7 @@ export const REQUEST_TYPES: RequestTypeDef[] = [
   // 4) Resignation ------------------------------------------------------------------
   {
     key: 'resignation',
+    workflowEntity: 'ResignationRequests',
     icon: 'door-exit',
     title: 'essRequests.types.resignation',
     hrTitle: 'essRequests.hrTypes.resignation',
@@ -353,6 +359,7 @@ export const REQUEST_TYPES: RequestTypeDef[] = [
   // 5) Clearance ----------------------------------------------------------------------
   {
     key: 'clearance',
+    workflowEntity: 'ClearanceRequests',
     icon: 'clipboard-check',
     title: 'essRequests.types.clearance',
     hrTitle: 'essRequests.hrTypes.clearance',
@@ -390,6 +397,7 @@ export const REQUEST_TYPES: RequestTypeDef[] = [
   // 6) Permission (excuse) --------------------------------------------------------------
   {
     key: 'permission',
+    workflowEntity: 'PermissionRequests',
     icon: 'clock-hour-4',
     title: 'essRequests.types.permission',
     hrTitle: 'essRequests.hrTypes.permission',
@@ -461,6 +469,7 @@ export const REQUEST_TYPES: RequestTypeDef[] = [
   // 8) Punch correction (forgot / wrong check-in or check-out) ----------------------------
   {
     key: 'attendanceCorrection',
+    workflowEntity: 'AttendanceCorrections',
     icon: 'fingerprint',
     title: 'essRequests.types.attendanceCorrection',
     hrTitle: 'essRequests.hrTypes.attendanceCorrection',
@@ -501,6 +510,7 @@ export const REQUEST_TYPES: RequestTypeDef[] = [
   // 9) Overtime / on-call --------------------------------------------------------------------
   {
     key: 'overtime',
+    workflowEntity: 'OvertimeRequests',
     icon: 'clock-plus',
     title: 'essRequests.types.overtime',
     hrTitle: 'essRequests.hrTypes.overtime',

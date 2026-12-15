@@ -111,7 +111,7 @@
   </mat-tab>
 
   <mat-tab label="{{'resignationRequests.details.requestTimeline'|translate}}">
-    <app-approval-steps [steps]="request?.steps" [label]="('essRequests.types.resignation' | translate) + ' · ' + (request?.workerName || '')" (changed)="getRequestDetails()"></app-approval-steps>
+    <app-approval-steps entity="ResignationRequests" [entityId]="request?.id" [label]="('essRequests.types.resignation' | translate) + ' · ' + (request?.workerName || '')" (changed)="getRequestDetails()"></app-approval-steps>
   </mat-tab>
 </mat-tab-group>
 

@@ -1,3 +1,4 @@
+import { ApprovalSharedModule } from '../request-management/approval-shared/approval-shared';
 import { NgModule } from '@angular/core';
 import { CommonModule, DatePipe } from '@angular/common';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
@@ -25,6 +26,7 @@ import { RequestFormDialogComponent } from './request-form-dialog.component';
     MaterialModule,
     TablerIconsModule,
     SharedModule,
+    ApprovalSharedModule,
     EssRequestsRoutingModule,
   ],
   // dates shown as dd/MM/yyyy, like the request lists

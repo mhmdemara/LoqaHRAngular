@@ -6085,7 +6085,18 @@
     "confirm": "Reassign",
     "done": "Approval reassigned",
     "from": "Reassigned from {{name}}",
-    "noSteps": "No approval steps for this request."
+    "noSteps": "No approval steps for this request.",
+    "expected": "Expected",
+    "expectedNote": "Expected steps follow the approval workflow and today's data; they may change if the manager or the request data changes.",
+    "role": "Role:",
+    "stepsTitle": "Approval steps",
+    "kind": {
+      "Manager1": "Direct manager",
+      "Manager2": "Manager's manager (level 2)",
+      "Manager3": "Third management level",
+      "Role": "Any user with this role",
+      "User": "Approver named in the workflow"
+    }
   },
   "clearanceDetails": {
     "mainTitle": "Clearance request details",

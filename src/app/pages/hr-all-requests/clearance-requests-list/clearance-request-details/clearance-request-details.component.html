@@ -93,6 +93,6 @@
   </mat-tab>
 
   <mat-tab label="{{ 'clearanceDetails.requestTimeline' | translate }}">
-    <app-approval-steps [steps]="request.steps" [label]="('essRequests.types.clearance' | translate) + ' · ' + request.workerName" (changed)="load()"></app-approval-steps>
+    <app-approval-steps entity="ClearanceRequests" [entityId]="request.id" [label]="('essRequests.types.clearance' | translate) + ' · ' + request.workerName" (changed)="load()"></app-approval-steps>
   </mat-tab>
 </mat-tab-group>

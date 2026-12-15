@@ -64,6 +64,9 @@
         <ng-container matColumnDef="actions">
           <th mat-header-cell *matHeaderCellDef></th>
           <td mat-cell *matCellDef="let row" class="req-actions">
+            <button mat-icon-button color="primary" (click)="view(row)" [matTooltip]="'actions.view' | translate" [attr.aria-label]="'actions.view' | translate">
+              <mat-icon>visibility</mat-icon>
+            </button>
             <button mat-icon-button *ngIf="canEdit(row)" (click)="edit(row)" [matTooltip]="'actions.edit' | translate" [attr.aria-label]="'actions.edit' | translate">
               <mat-icon>edit</mat-icon>
             </button>
