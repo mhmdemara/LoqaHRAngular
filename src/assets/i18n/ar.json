@@ -1439,7 +1439,8 @@
       "repPowerBi": "Power BI",
       "repWorkforce": "بيانات الجنسية والإعاقة",
       "repHub": "التقارير",
-      "aiAssistantSetup": "المساعد الذكي للتوظيف"
+      "aiAssistantSetup": "المساعد الذكي للتوظيف",
+      "inactiveApproval": "اعتمادات لدى موظفين غير نشطين"
     },
     "groups": {
       "myEvaluation": "تقييماتي",

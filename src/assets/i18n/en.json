@@ -1439,7 +1439,8 @@
       "repPowerBi": "Power BI",
       "repWorkforce": "Nationality & disability",
       "repHub": "Reports",
-      "aiAssistantSetup": "AI recruitment assistant"
+      "aiAssistantSetup": "AI recruitment assistant",
+      "inactiveApproval": "Approvals held by inactive users"
     },
     "groups": {
       "myEvaluation": "My evaluations",
