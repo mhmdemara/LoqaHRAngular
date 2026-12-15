@@ -24,6 +24,9 @@ import { BankInstallationAllComponent } from './bank-installation-list/bank-inst
 import { LetterRequestsAllComponent } from './letter-requests-list/letter-requests-all.component';
 import { LeaveRequestDetailsComponent } from './leave-requests-list/leave-request-details/leave-request-details.component';
 import { SharedModule } from "../shared/shared.module";
+import { ClearanceRequestDetailsComponent } from './clearance-requests-list/clearance-request-details/clearance-request-details.component';
+import { ApprovalSharedModule } from '../request-management/approval-shared/approval-shared';
+import { RouterModule } from '@angular/router';
 import { ReentryVisaRequestDetailsComponent } from './reentry-visa-list/reentry-visa-request-details/reentry-visa-request-details.component';
 import { ResignationRequestDetailsComponent } from './resignation-requests-list/resignation-request-details/resignation-request-details.component';
 import { TravelRequestDetailsComponent } from './travel-requests-list/travel-request-details/travel-request-details.component';
@@ -47,6 +50,8 @@ import { ExpensesRequestDetailsComponent } from './expenses-requests-list/expens
     LeaveRequestDetailsComponent,
     ReentryVisaRequestDetailsComponent,
     ResignationRequestDetailsComponent,
+    ClearanceRequestDetailsComponent,
+    ClearanceRequestDetailsComponent,
     TravelRequestDetailsComponent,
     PermissionRequestDetailsComponent,
     TransferWorkerRequestsListComponent,
@@ -69,7 +74,9 @@ import { ExpensesRequestDetailsComponent } from './expenses-requests-list/expens
     MatDialogModule,
     MatButtonToggleModule,
     MatCheckboxModule,
-    SharedModule
+    SharedModule,
+    ApprovalSharedModule,
+    RouterModule,
 ],
   providers: [DatePipe],
 })

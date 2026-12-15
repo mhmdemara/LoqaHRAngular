@@ -17,7 +17,6 @@ import { MatPaginatorSize } from 'src/base/data/MatPaginatorSize';
 import { BaseService } from 'src/base/services/base.service';
 import { HttpService } from 'src/base/services/http.service';
 import { ClearanceController } from 'src/base/APIs/ClearanceController';
-import { ClearanceItemsListComponent } from '../../clearance-management/clearance-requests-list/clearance-items-list/clearance-items-list.component';
 
 @Component({
   selector: 'app-clearance-requests-all',
@@ -40,6 +39,7 @@ export class ClearanceRequestsAllComponent
     'notes',
     'codeId',
     'workflowState',
+    'actions',
   ];
 
   @ViewChild(MatSort) sort: MatSort;
@@ -108,11 +108,7 @@ export class ClearanceRequestsAllComponent
   }
 
   viewDetails(dto: any) {
-    this.dialog
-      .open(ClearanceItemsListComponent, { data: dto })
-      .afterClosed()
-      .pipe()
-      .subscribe((dto: any) => {});
+    this.router.navigate(['/hr/clearance-request-details', dto.id]);
   }
 
   announceSortChange(sortState: Sort) {

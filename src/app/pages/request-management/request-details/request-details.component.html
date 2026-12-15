@@ -116,6 +116,11 @@
 
           <!-- <div *ngIf="step.reference" class="workflow-reference">{{ step.reference }}</div> -->
 
+          <div class="workflow-description workflow-statement f-s-13" *ngIf="step.reassignedFromUserName">
+            <mat-icon class="card-icon text-primary" style="font-size: 20px">swap_horiz</mat-icon>
+            <span>{{ 'approvalReassign.from' | translate: { name: step.reassignedFromUserName } }}</span>
+          </div>
+
           <div class="workflow-description workflow-statement f-s-13" *ngIf="step.actionByUserName && step.actionByUserName !== step.assignedToUserName">
             <mat-icon class="card-icon text-primary" style="font-size: 20px">how_to_reg</mat-icon>
             <span>
@@ -157,6 +162,11 @@
   <button mat-raised-button [disabled]="busy" (click)="openCommentDialog('Reject')" class="reject-btn">
     <mat-icon>close</mat-icon>
     {{'actions.reject'|translate}}
+  </button>
+
+  <button mat-stroked-button color="primary" *ngIf="canReassign" [disabled]="busy" (click)="reassign()">
+    <mat-icon>swap_horiz</mat-icon>
+    {{'approvalReassign.action'|translate}}
   </button>
 
 </div>

@@ -382,7 +382,7 @@ export const REQUEST_TYPES: RequestTypeDef[] = [
     ],
     toPayload: (v) => ({
       transDate: v.transDate,
-      eosTransCodeId: v.eosTransCodeId.toString() ?? 'Clearance',
+      eosTransCodeId: v.eosTransCodeId?.toString() ?? 'Clearance',
       notes: v.notes ?? '',
     }),
   },

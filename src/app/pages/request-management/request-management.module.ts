@@ -22,6 +22,7 @@ import { SharedModule } from '../shared/shared.module';
 import { ApprovedRequestsComponent } from './approved-requests/approved-requests.component';
 import { AllPendingRequestsComponent } from './all-pending-requests/all-pending-requests.component';
 import { InactiveRequestsComponent } from './inactive-pending-requests/inactive-requests.component';
+import { ApprovalSharedModule } from './approval-shared/approval-shared';
 
 
 @NgModule({
@@ -49,7 +50,8 @@ import { InactiveRequestsComponent } from './inactive-pending-requests/inactive-
     MatButtonToggleModule,
     MatCheckboxModule,
     MatTabsModule,
-    SharedModule
+    SharedModule,
+    ApprovalSharedModule
   ],
   providers: [
     {

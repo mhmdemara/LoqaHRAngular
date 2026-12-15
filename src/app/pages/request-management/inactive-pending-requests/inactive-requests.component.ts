@@ -20,6 +20,8 @@ import { WorkflowApprovalController } from 'src/base/APIs/WorkflowApprovalContro
 import { QueryParamDTO } from 'src/base/models/QueryParamDTO';
 import { BaseImageURL } from 'src/base/config/BaseURL';
 import { ExportService } from 'src/app/services/business/export.service';
+import { openReassignDialog } from '../approval-shared/approval-shared';
+import { TranslateService } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-inactive-requests',
@@ -40,7 +42,9 @@ export class InactiveRequestsComponent
   @ViewChild(MatSort) sort: MatSort;
   @ViewChild(MatPaginator, { static: true }) paginator: MatPaginator;
 
-  displayedColumns: string[] = ['requestInfo', 'assignedToUserName','userName'];
+  displayedColumns: string[] = ['select', 'requestInfo', 'assignedToUserName', 'userName', 'actions'];
+  /** step instances ticked for a bulk reassign */
+  selected = new Set<number>();
 
   constructor(
     public override injector: Injector,
@@ -87,6 +91,7 @@ export class InactiveRequestsComponent
             //this.spinnerService.hide();
             //this.swalService.alertWithSuccess(res.message ?? '');
             this.dataSource = res.data;
+            this.selected.clear();
             this.totalCount = res.dataPages?.total;
           } else {
             //this.swalService.alertWithError(res.message ?? '');
@@ -104,6 +109,36 @@ export class InactiveRequestsComponent
     this.exportService.exportExcel('data-table', 'All Pending Requests.xlsx');
   }
   
+  // ------------------------------------------------------------ reassign (HR / admin)
+
+  toggle(row: any, on: boolean): void {
+    if (on) this.selected.add(row.id);
+    else this.selected.delete(row.id);
+  }
+
+  get allSelected(): boolean {
+    return !!this.dataSource?.length && this.dataSource.every((r: any) => this.selected.has(r.id));
+  }
+
+  toggleAll(on: boolean): void {
+    this.selected.clear();
+    if (on) this.dataSource.forEach((r: any) => this.selected.add(r.id));
+  }
+
+  private target(r: any) {
+    const type = r.workflowInstance?.targetEntity ? this.injector.get(TranslateService).instant('workflow.targetEntities.' + r.workflowInstance.targetEntity) : '';
+    return { id: r.id, assignee: r.assignedToUserName, label: [type, r.requestDetails?.userName].filter((x) => x).join(' · ') };
+  }
+
+  async reassign(row: any): Promise<void> {
+    if (await openReassignDialog(this.dialog, [this.target(row)])) this.GetAll();
+  }
+
+  async reassignSelected(): Promise<void> {
+    const rows = this.dataSource.filter((r: any) => this.selected.has(r.id));
+    if (rows.length && (await openReassignDialog(this.dialog, rows.map((r: any) => this.target(r))))) this.GetAll();
+  }
+
   viewDetails(dto: any) {
     this.router.navigate([`/request-management/request-details/${dto.workflowInstance.targetEntity}/${dto.workflowInstance.targetEntityId}`], {
       state: { data: dto }

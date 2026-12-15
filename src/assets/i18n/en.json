@@ -6070,5 +6070,38 @@
       "copiedClose": "Copied, close",
       "copied": "Copied"
     }
+  },
+  "approvalReassign": {
+    "title": "Reassign approval",
+    "action": "Reassign",
+    "bulk": "Reassign selected ({{n}})",
+    "hintOne": "The waiting approval step moves to the new approver, who is notified and gets a fresh time limit.",
+    "hintMany": "{{n}} waiting approval steps move to the new approver, who is notified for each request.",
+    "currentApprover": "Current approver",
+    "newApprover": "New approver",
+    "reason": "Reason (optional)",
+    "reasonHint": "e.g. the approver is on leave or has left",
+    "confirm": "Reassign",
+    "done": "Approval reassigned",
+    "from": "Reassigned from {{name}}",
+    "noSteps": "No approval steps for this request."
+  },
+  "clearanceDetails": {
+    "mainTitle": "Clearance request details",
+    "back": "Back to the list",
+    "requestInfo": "Request details",
+    "requestTimeline": "Approval steps",
+    "workerName": "Employee",
+    "transDate": "Clearance date",
+    "status": "Status",
+    "department": "Department",
+    "createdOn": "Created on",
+    "notes": "Notes",
+    "eosTitle": "Linked end-of-service request",
+    "resignationType": "Resignation / termination type",
+    "lastWorkingDate": "Last working day",
+    "resignationStatus": "End-of-service request status",
+    "openResignation": "Open the end-of-service request",
+    "noEos": "No end-of-service request is linked to this request."
   }
 }
