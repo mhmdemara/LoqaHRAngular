@@ -64,6 +64,7 @@ export const navSections: NavSection[] = [
       { label: 'courseCatalog', icon: 'books', route: '/learning/catalog', group: 'myLearning', keywords: 'training courses catalog تدريب دورات' },
       { label: 'myCareer', icon: 'route', route: '/talent/career', group: 'myCareer', keywords: 'career path مسار وظيفي ترقية' },
       { label: 'internalJobs', icon: 'briefcase', route: '/talent/opportunities', group: 'myCareer', keywords: 'internal jobs فرص داخلية وظائف' },
+      { label: 'myAssets', icon: 'device-laptop', route: '/assets/list', keywords: 'assets custody أصول عهدة' },
       { label: 'myRelations', icon: 'file-certificate', route: '/relations/mine', keywords: 'letters penalties complaints policies خطابات جزاءات شكوى سياسات توقيع' },
       { label: 'myInterviews', icon: 'calendar-user', route: '/recruitment/my-interviews' },
       { label: 'myOnboardingTasks', icon: 'list-check', route: '/recruitment/my-onboarding-tasks' },
@@ -78,6 +79,7 @@ export const navSections: NavSection[] = [
     items: [
       { label: 'pendingApprovals', icon: 'checklist', route: '/request-management/pending-requests-list', badge: 'pendingApprovals', group: 'approvals' },
       { label: 'approvalHistory', icon: 'history', route: '/request-management/approval-history', group: 'approvals' },
+      { label: 'assetApprovals', icon: 'device-laptop', route: '/assets/approvals', group: 'approvals', keywords: 'assets approval أصول اعتماد' },
     ],
   },
 
@@ -282,6 +284,8 @@ export const navSections: NavSection[] = [
       { label: 'platformDashboard', icon: 'building-skyscraper', route: '/dashboard/platform', roles: [RolesEnum.SuperAdmin] },
       { label: 'settingsHub', icon: 'settings', route: '/hub/settings', roles: HR },
       { label: 'users', icon: 'users', route: '/users/list', roles: [RolesEnum.Admin, RolesEnum.HR, RolesEnum.ITSupport], group: 'people' },
+      { label: 'fixedAssets', icon: 'device-laptop', route: '/assets/list', roles: [RolesEnum.Admin, RolesEnum.HR, RolesEnum.ITSupport, RolesEnum.SuperAdmin], group: 'assetsAdmin', keywords: 'assets fixed أصول ثابتة عهد' },
+      { label: 'erpSync', icon: 'arrows-exchange-2', route: '/assets/erp-sync', roles: [RolesEnum.Admin, RolesEnum.HR, RolesEnum.ITSupport, RolesEnum.SuperAdmin], group: 'assetsAdmin', keywords: 'erp d365 dynamics integration تكامل' },
       { label: 'timeKeepers', icon: 'user-cog', route: '/users/users-time-keeper-list', roles: HR, group: 'people' },
       { label: 'workflows', icon: 'git-branch', route: '/workflow-management/list', roles: HR, group: 'workflowAdmin' },
       { label: 'workflowAnalytics', icon: 'chart-histogram', route: '/system/workflow-analytics', roles: HR, group: 'workflowAdmin' },
