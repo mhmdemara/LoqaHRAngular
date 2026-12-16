@@ -199,3 +199,50 @@ td.name-cell {
   overflow: visible !important;
   text-overflow: clip !important;
 }
+
+// ------------------------------------------------------------ attendance deductions / additions
+.ess-chip.success { background: var(--brand-success-lighter, rgba(19, 222, 185, 0.12)); color: var(--brand-success); }
+
+.step-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+  .grow { flex: 1 1 auto; min-width: 0; }
+  .narrow { width: 140px; flex: 0 0 140px; }
+  .step-n { min-width: 76px; font-weight: 500; }
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+  .narrow { width: 140px; }
+}
+
+.stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 16px;
+  > div {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 140px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: var(--brand-surface-soft);
+    strong { font-size: 18px; }
+  }
+}
+
+.strike { text-decoration: line-through; opacity: .6; }
+tr.muted-row td { opacity: .55; }
+tr.clickable { cursor: pointer; }
+.text-danger { color: var(--brand-danger); }
+.flex-center { display: flex; align-items: center; }
+.m-l-8 { margin-inline-start: 8px; }
+.m-x-8 { margin-inline: 8px; }
