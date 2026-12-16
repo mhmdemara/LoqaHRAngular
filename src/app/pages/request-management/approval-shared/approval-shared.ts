@@ -296,9 +296,119 @@ export class RequestPreviewDialogComponent {
   constructor(@Inject(MAT_DIALOG_DATA) public data: RequestPreviewData) {}
 }
 
+export interface ApprovalFilters {
+  targetEntity?: string | null;
+  requesterUserId?: number | null;
+  assignedToUserId?: number | null;
+}
+
+interface FilterPerson { id: number; name: string; code?: string; count: number; }
+
+/** Request type, employee (and, for HR lists, approver) filters of an approvals list; options = what is in the list. */
+@Component({
+  selector: 'app-approval-filters',
+  template: `
+    <mat-form-field appearance="outline" class="af-field" subscriptSizing="dynamic">
+      <mat-label>{{ 'approvalFilters.type' | translate }}</mat-label>
+      <mat-select [(ngModel)]="v.targetEntity" (selectionChange)="emit()">
+        <mat-option [value]="null">{{ 'approvalFilters.all' | translate }}</mat-option>
+        <mat-option *ngFor="let t of types" [value]="t">{{ 'workflow.targetEntities.' + t | translate }}</mat-option>
+      </mat-select>
+    </mat-form-field>
+    <mat-form-field appearance="outline" class="af-field" subscriptSizing="dynamic">
+      <mat-label>{{ 'approvalFilters.employee' | translate }}</mat-label>
+      <mat-select [(ngModel)]="v.requesterUserId" (selectionChange)="emit()" (openedChange)="requesterSearch = ''">
+        <div class="af-search" *ngIf="requesters.length > 8">
+          <input [(ngModel)]="requesterSearch" [placeholder]="'approvalFilters.search' | translate" (keydown)="$event.stopPropagation()" />
+        </div>
+        <mat-option [value]="null">{{ 'approvalFilters.all' | translate }}</mat-option>
+        <mat-option *ngFor="let p of filter(requesters, requesterSearch)" [value]="p.id">
+          {{ p.name }}<span class="af-muted" *ngIf="p.code"> · {{ p.code }}</span><span class="af-count">{{ p.count }}</span>
+        </mat-option>
+      </mat-select>
+    </mat-form-field>
+    <mat-form-field appearance="outline" class="af-field" subscriptSizing="dynamic" *ngIf="scope !== 'mine'">
+      <mat-label>{{ 'approvalFilters.approver' | translate }}</mat-label>
+      <mat-select [(ngModel)]="v.assignedToUserId" (selectionChange)="emit()" (openedChange)="approverSearch = ''">
+        <div class="af-search" *ngIf="approvers.length > 8">
+          <input [(ngModel)]="approverSearch" [placeholder]="'approvalFilters.search' | translate" (keydown)="$event.stopPropagation()" />
+        </div>
+        <mat-option [value]="null">{{ 'approvalFilters.all' | translate }}</mat-option>
+        <mat-option *ngFor="let p of filter(approvers, approverSearch)" [value]="p.id">
+          {{ p.name }}<span class="af-count">{{ p.count }}</span>
+        </mat-option>
+      </mat-select>
+    </mat-form-field>
+    <button mat-button *ngIf="v.targetEntity || v.requesterUserId || v.assignedToUserId" (click)="clear()">
+      <mat-icon>filter_alt_off</mat-icon>{{ 'approvalFilters.clear' | translate }}
+    </button>
+  `,
+  styles: [
+    `
+      :host { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; flex: 2 1 480px; }
+      .af-field { width: 230px; }
+      .af-muted { color: var(--brand-text-muted); font-size: 12px; }
+      .af-count { margin-inline-start: 8px; font-size: 11px; padding: 0 7px; border-radius: 10px;
+        background: color-mix(in srgb, var(--brand-text-muted) 14%, transparent); }
+      .af-search { padding: 8px 12px; position: sticky; top: 0; background: var(--mat-select-panel-background-color, #fff); z-index: 1; }
+      .af-search input { width: 100%; border: 1px solid var(--brand-border, #ddd); border-radius: 8px; padding: 6px 10px; font: inherit; outline: none; }
+    `,
+  ],
+})
+export class ApprovalFiltersComponent implements OnChanges {
+  /** mine = my approvals; all / inactive = HR lists */
+  @Input() scope: 'mine' | 'all' | 'inactive' = 'mine';
+  @Output() changed = new EventEmitter<ApprovalFilters>();
+  v: ApprovalFilters = { targetEntity: null, requesterUserId: null, assignedToUserId: null };
+  types: string[] = [];
+  requesters: FilterPerson[] = [];
+  approvers: FilterPerson[] = [];
+  requesterSearch = '';
+  approverSearch = '';
+
+  constructor(private http: HttpService) {}
+
+  ngOnChanges(): void {
+    this.reload();
+  }
+
+  /** refresh the options (after approvals the list changes) */
+  reload(): void {
+    this.http.GET(WorkflowApprovalController.filterOptions, [{ key: 'scope', value: this.scope }]).subscribe((res) => {
+      if (!res?.isSuccess) return;
+      this.types = res.data?.targetEntities ?? [];
+      this.requesters = res.data?.requesters ?? [];
+      this.approvers = res.data?.approvers ?? [];
+    });
+  }
+
+  filter(list: FilterPerson[], q: string): FilterPerson[] {
+    const s = (q ?? '').trim().toLowerCase();
+    return s ? list.filter((p) => p.name.toLowerCase().includes(s) || (p.code ?? '').toLowerCase().includes(s)) : list;
+  }
+
+  emit(): void {
+    this.changed.emit({ ...this.v });
+  }
+
+  clear(): void {
+    this.v = { targetEntity: null, requesterUserId: null, assignedToUserId: null };
+    this.emit();
+  }
+}
+
+/** query params of the approvals list filters */
+export function approvalFilterParams(f: ApprovalFilters | null | undefined): { key: string; value: any }[] {
+  const out: { key: string; value: any }[] = [];
+  if (f?.targetEntity) out.push({ key: 'TargetEntity', value: f.targetEntity });
+  if (f?.requesterUserId) out.push({ key: 'RequesterUserId', value: f.requesterUserId });
+  if (f?.assignedToUserId) out.push({ key: 'AssignedToUserId', value: f.assignedToUserId });
+  return out;
+}
+
 @NgModule({
-  declarations: [ReassignApprovalDialogComponent, ApprovalStepsComponent, RequestPreviewDialogComponent],
+  declarations: [ReassignApprovalDialogComponent, ApprovalStepsComponent, RequestPreviewDialogComponent, ApprovalFiltersComponent],
   imports: [CommonModule, FormsModule, TranslateModule, MaterialModule, SharedModule, PerfSharedModule],
-  exports: [ReassignApprovalDialogComponent, ApprovalStepsComponent, RequestPreviewDialogComponent],
+  exports: [ReassignApprovalDialogComponent, ApprovalStepsComponent, RequestPreviewDialogComponent, ApprovalFiltersComponent],
 })
 export class ApprovalSharedModule {}

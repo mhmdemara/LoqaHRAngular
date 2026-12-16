@@ -5,6 +5,10 @@
   </h2>
 
   <mat-dialog-content>
+    <div class="ess-note" *ngIf="count > 1">
+      <mat-icon>info</mat-icon>
+      <span>{{ (isReject ? 'bulkApproval.rejectNote' : 'bulkApproval.approveNote') | translate: { n: count } }}</span>
+    </div>
     <mat-form-field appearance="outline" class="m-t-8" style="width: 100%">
       <mat-label>{{ 'pendingRequests.requestDetails.comment' | translate }}</mat-label>
       <textarea matInput [formControl]="comment" rows="4" cdkFocusInitial

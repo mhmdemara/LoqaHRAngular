@@ -8,12 +8,13 @@
   </mat-card-header> 
   <mat-divider></mat-divider> -->
   <mat-card-content>
-    <div>
-      <mat-form-field appearance="outline" class="col-6">
+    <div style="display: flex; flex-wrap: wrap; gap: 10px 12px; align-items: center">
+      <mat-form-field appearance="outline" style="flex: 1 1 240px; max-width: 360px" subscriptSizing="dynamic">
         <mat-label>{{ 'shared.searchKey' | translate }}
         </mat-label>
         <input formControlName="searchKey" matInput type="text" />
       </mat-form-field>
+      <app-approval-filters #filtersBar scope="all" (changed)="onFilters($event)"></app-approval-filters>
 
     </div>
     <div class="ess-filter-actions">

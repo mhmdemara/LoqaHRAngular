@@ -6115,5 +6115,25 @@
     "resignationStatus": "حالة طلب نهاية الخدمة",
     "openResignation": "فتح طلب نهاية الخدمة",
     "noEos": "لا يوجد طلب نهاية خدمة مرتبط بهذا الطلب."
+  },
+  "approvalFilters": {
+    "type": "نوع الطلب",
+    "employee": "الموظف",
+    "approver": "المعتمد",
+    "all": "الكل",
+    "search": "بحث…",
+    "clear": "مسح الفلاتر"
+  },
+  "bulkApproval": {
+    "selected": "تم تحديد {{n}} طلب",
+    "approve": "اعتماد المحدد",
+    "reject": "رفض المحدد",
+    "clear": "إلغاء التحديد",
+    "selectAll": "تحديد كل طلبات الصفحة",
+    "approveNote": "سيُعتمد {{n}} طلب بنفس التعليق.",
+    "rejectNote": "سيُرفض {{n}} طلب بنفس السبب.",
+    "approvedAll": "تم اعتماد {{n}} طلب",
+    "rejectedAll": "تم رفض {{n}} طلب",
+    "partial": "تم تنفيذ {{ok}} وتعذّر {{failed}}:"
   }
 }
