@@ -181,6 +181,7 @@ export const navSections: NavSection[] = [
       { label: 'leaveBalance', icon: 'scale', route: '/reports/leave-balance', group: 'hrAttendance' },
       { label: 'timesheetsHr', icon: 'calendar-check', route: '/timesheet/team', group: 'hrTime' },
       { label: 'shiftRoster', icon: 'layout-grid', route: '/shifts/roster', group: 'hrTime' },
+      { label: 'attendancePayroll', icon: 'receipt-2', route: '/shifts/attendance-payroll', group: 'hrTime', keywords: 'deduction payroll خصم إضافي رواتب' },
     ],
   },
   {
@@ -309,6 +310,7 @@ export const navSections: NavSection[] = [
       { label: 'shifts', icon: 'clock-play', route: '/work-shifts/work-shifts-list', hub: 'settings', hubGroup: 'attendance' },
       { label: 'shiftRotations', icon: 'repeat', route: '/shifts/setup', hub: 'settings', hubGroup: 'attendance' },
       { label: 'shiftAssignments', icon: 'users-group', route: '/shifts/assignments', hub: 'settings', hubGroup: 'attendance' },
+      { label: 'attendancePaySetup', icon: 'scale', route: '/shifts/pay-setup', hub: 'settings', hubGroup: 'attendance', keywords: 'deduction rules late absence خصم تأخير غياب' },
       { label: 'documentTypes', icon: 'file-text', route: '/request-types/documentType', hub: 'settings', hubGroup: 'employees' },
       { label: 'probationCriteria', icon: 'list-check', route: '/request-types/probationCriterion', hub: 'settings', hubGroup: 'employees' },
       { label: 'salaryCodes', icon: 'coins', route: '/request-types/salaryCode', hub: 'settings', hubGroup: 'employees', keywords: 'salary allowance راتب بدل' },
