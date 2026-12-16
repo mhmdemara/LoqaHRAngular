@@ -1,4 +1,4 @@
-/** AI recruitment assistant models (LoqaHRAPI LoqaHR.Dtos.Ai). */
+/** AI recruitment assistant models (HRAPI HR.Dtos.Ai). */
 
 export interface AiStatus {
   ready: boolean; enabled: boolean; provider: string; model: string; problems: string[]; maskContacts: boolean;

@@ -6,7 +6,7 @@ import { BRAND_CONFIG } from './brand.config';
 
 /**
  * Loads assets/i18n/*.json and fills the brand placeholders from brand.config.ts:
- *   %BRAND%     -> BRAND_CONFIG.name    (e.g. LoqaHR)
+ *   %BRAND%     -> BRAND_CONFIG.name    (e.g. HR)
  *   %BRAND_AR%  -> BRAND_CONFIG.nameAr  (e.g. لُقى)
  * So translations never hard-code the product name.
  */

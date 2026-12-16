@@ -1,6 +1,6 @@
 import { BaseURL } from '../config/BaseURL';
 
-/** Per-company settings (LoqaHRAPI CompanySettingsController). Company admins only. */
+/** Per-company settings (HRAPI CompanySettingsController). Company admins only. */
 export const CompanySettingsController = {
   /** Every setting: { groups, settings: [{ key, group, kind, value, default, isCustom, hasValue, min, max, options }] } */
   get: `${BaseURL}/CompanySettings/get`,

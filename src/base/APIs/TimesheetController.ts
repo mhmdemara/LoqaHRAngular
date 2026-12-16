@@ -1,6 +1,6 @@
 import { BaseURL } from '../config/BaseURL';
 
-/** Monthly timesheets (LoqaHRAPI TimesheetController). Query: year, month. */
+/** Monthly timesheets (HRAPI TimesheetController). Query: year, month. */
 export const TimesheetController = {
   mine: `${BaseURL}/Timesheet/mine`,
   /** ?year&month&departmentCode&status=Open|Approved|Rejected */

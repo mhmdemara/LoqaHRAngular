@@ -1,4 +1,4 @@
-/** Performance models (LoqaHRAPI LoqaHR.Dtos.Performance). Enums travel as their names. */
+/** Performance models (HRAPI HR.Dtos.Performance). Enums travel as their names. */
 
 export type GoalCycleStatus = 'Draft' | 'Planning' | 'InProgress' | 'Review' | 'Closed';
 export type GoalLevel = 'Company' | 'Department' | 'Individual';

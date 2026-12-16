@@ -1,6 +1,6 @@
 import { BaseURL } from '../config/BaseURL';
 
-/** Performance (LoqaHRAPI PerformanceController): competencies, goals, check-ins, PIP, IDP. Dates "yyyy-MM-dd". */
+/** Performance (HRAPI PerformanceController): competencies, goals, check-ins, PIP, IDP. Dates "yyyy-MM-dd". */
 const base = `${BaseURL}/Performance`;
 export const PerformanceController = {
   people: `${base}/people`,

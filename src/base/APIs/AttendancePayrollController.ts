@@ -1,7 +1,7 @@
 import { BaseURL } from '../config/BaseURL';
 
 /**
- * Attendance deductions / additions to payroll (LoqaHRAPI AttendancePayrollController, HR only):
+ * Attendance deductions / additions to payroll (HRAPI AttendancePayrollController, HR only):
  * pay codes (D365 transaction types), rules, and the monthly payroll sent to D365.
  */
 export const AttendancePayrollController = {

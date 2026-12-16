@@ -1,6 +1,6 @@
 import { BaseURL } from '../config/BaseURL';
 
-/** Employee relations (LoqaHRAPI EmployeeRelationsController). */
+/** Employee relations (HRAPI EmployeeRelationsController). */
 const base = `${BaseURL}/EmployeeRelations`;
 export const EmployeeRelationsController = {
   summary: `${base}/summary`,

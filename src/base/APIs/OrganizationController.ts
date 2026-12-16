@@ -1,6 +1,6 @@
 import { BaseURL } from '../config/BaseURL';
 
-/** Company structure (LoqaHRAPI: Department, BusinessUnit, JobPosition, Holiday, Organization). */
+/** Company structure (HRAPI: Department, BusinessUnit, JobPosition, Holiday, Organization). */
 export const DepartmentController = {
   getall: `${BaseURL}/Department/getAll`,
   getbyid: `${BaseURL}/Department/getById`,

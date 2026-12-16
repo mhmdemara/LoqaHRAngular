@@ -1,6 +1,5 @@
 import { PerfPerson } from '../performance/performance.models';
 
-/** Learning & development models (LoqaHRAPI LoqaHR.Dtos.Learning). Enums travel as their names. */
 export type CourseDelivery = 'Classroom' | 'Online' | 'Blended' | 'ELearning' | 'OnTheJob';
 export type CourseProvider = 'Internal' | 'External';
 export type SessionStatus = 'Planned' | 'Open' | 'Completed' | 'Cancelled';

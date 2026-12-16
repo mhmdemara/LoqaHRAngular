@@ -18,7 +18,7 @@ export const ProbationCriterionController = {
   delete: `${BaseURL}/ProbationCriterion/delete`,
 };
 
-/** Employee documents and contracts (LoqaHRAPI EmployeeRecordsController). Dates "yyyy-MM-dd". */
+/** Employee documents and contracts (HRAPI EmployeeRecordsController). Dates "yyyy-MM-dd". */
 export const EmployeeRecordsController = {
   /** ?userId&typeId&state&search */
   documents: `${BaseURL}/EmployeeRecords/documents`,
@@ -43,7 +43,7 @@ export const EmployeeRecordsController = {
   file: (fileId: number) => `${BaseURL}/EmployeeRecords/file/${fileId}`,
 };
 
-/** Probation (LoqaHRAPI ProbationController). */
+/** Probation (HRAPI ProbationController). */
 export const ProbationController = {
   /** ?status&endingWithinDays */
   list: `${BaseURL}/Probation/list`,
@@ -56,7 +56,7 @@ export const ProbationController = {
   delete: `${BaseURL}/Probation/delete`,
 };
 
-/** Promotions, terminations, rehires (LoqaHRAPI EmployeeActionController). */
+/** Promotions, terminations, rehires (HRAPI EmployeeActionController). */
 export const EmployeeActionController = {
   /** ?kind&status&userId */
   list: `${BaseURL}/EmployeeAction/list`,
@@ -66,7 +66,7 @@ export const EmployeeActionController = {
   cancel: `${BaseURL}/EmployeeAction/cancel`,
 };
 
-/** Leaving employees (LoqaHRAPI ExitController). */
+/** Leaving employees (HRAPI ExitController). */
 export const ExitController = {
   /** ?includePast */
   leavers: `${BaseURL}/Exit/leavers`,
@@ -83,7 +83,7 @@ export const ExitController = {
   deleteHandover: `${BaseURL}/Exit/deleteHandover`,
 };
 
-/** Provisioning requests (LoqaHRAPI ProvisioningController). */
+/** Provisioning requests (HRAPI ProvisioningController). */
 export const ProvisioningController = {
   /** ?status */
   requests: `${BaseURL}/Provisioning/requests`,

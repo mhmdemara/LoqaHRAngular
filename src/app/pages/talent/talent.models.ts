@@ -1,4 +1,4 @@
-/** Talent management models (LoqaHRAPI LoqaHR.Dtos.Talent). Enums travel as their names. */
+/** Talent management models (HRAPI HR.Dtos.Talent). Enums travel as their names. */
 import { CompetencyGap, PerfPerson } from '../performance/performance.models';
 
 export type TalentReviewStatus = 'Draft' | 'ManagerInput' | 'Calibration' | 'Closed';

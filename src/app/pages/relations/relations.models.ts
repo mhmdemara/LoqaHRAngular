@@ -1,4 +1,4 @@
-/** Employee relations models (LoqaHRAPI LoqaHR.Dtos.EmployeeRelations). Enums travel as their names. */
+/** Employee relations models (HRAPI HR.Dtos.EmployeeRelations). Enums travel as their names. */
 import { PerfPerson } from '../performance/performance.models';
 
 export type ViolationCategory = 'WorkHours' | 'WorkOrganization' | 'Conduct' | 'Other';

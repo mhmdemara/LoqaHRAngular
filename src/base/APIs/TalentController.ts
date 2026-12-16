@@ -1,6 +1,6 @@
 import { BaseURL } from '../config/BaseURL';
 
-/** Talent management (LoqaHRAPI TalentController). */
+/** Talent management (HRAPI TalentController). */
 const base = `${BaseURL}/Talent`;
 export const TalentController = {
   reviews: `${base}/reviews`,

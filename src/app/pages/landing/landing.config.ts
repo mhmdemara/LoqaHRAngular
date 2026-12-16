@@ -1,6 +1,6 @@
 import { BRAND_CONFIG } from 'src/brand/brand.config';
 /**
- * LoqaHR landing page settings - edit here, no template changes needed.
+ * HR landing page settings - edit here, no template changes needed.
  *
  * The pricing table loads the live plans from the API (PublicTenant/plans).
  * FALLBACK_PLANS are shown only when the API is not reachable or returns nothing.

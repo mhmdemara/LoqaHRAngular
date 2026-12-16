@@ -38,7 +38,6 @@ const routes: Routes = [
     component: PaypalSettingsComponent,
   },
   {
-    // LoqaHR blog management (api/Blogs)
     path: 'blog',
     loadComponent: () =>
       import('../blog/blog-admin.component').then((m) => m.BlogAdminComponent),

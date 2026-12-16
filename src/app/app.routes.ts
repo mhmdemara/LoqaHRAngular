@@ -15,7 +15,6 @@ export const routes: Routes = [
       import('./pages/blog/blog-post.component').then((m) => m.BlogPostComponent),
   },
   {
-    // public LoqaHR landing page: features, pricing and company signup
     path: '',
     pathMatch: 'full',
     loadComponent: () =>

@@ -1,6 +1,6 @@
 import { BaseURL } from '../config/BaseURL';
 
-/** Learning & development (LoqaHRAPI LearningController). Dates "yyyy-MM-dd". */
+/** Learning & development (HRAPI LearningController). Dates "yyyy-MM-dd". */
 const base = `${BaseURL}/Learning`;
 export const LearningController = {
   categories: `${base}/categories`,

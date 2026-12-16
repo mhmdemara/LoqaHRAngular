@@ -1,6 +1,6 @@
 import { BaseURL } from '../config/BaseURL';
 
-/** Phase 3 reports, report builder and Power BI keys (LoqaHRAPI ReportsController). */
+/** Phase 3 reports, report builder and Power BI keys (HRAPI ReportsController). */
 const base = `${BaseURL}/Reports`;
 export const ReportsController = {
   headcount: `${base}/headcount`,

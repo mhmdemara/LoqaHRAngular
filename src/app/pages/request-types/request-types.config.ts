@@ -19,7 +19,7 @@ import { EmployeeController } from 'src/base/APIs/EmployeeController';
  * One list page + one add/edit dialog read this config, so a new type = one entry here,
  * one API file in src/base/APIs, a menu item and the translations.
  *
- * The limits below match the API validation (LoqaHR.Services/RequestTypes/*Repo.cs).
+ * The limits below match the API validation (HR.Services/RequestTypes/*Repo.cs).
  * Labels: "requestTypes.fields.<key>"; page title: "nav.items.<navLabel>".
  */
 export type RequestTypeKey =

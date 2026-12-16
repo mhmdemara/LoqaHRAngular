@@ -1,6 +1,6 @@
 import { BaseURL } from '../config/BaseURL';
 
-/** Shift templates, rotations, assignments and roster (LoqaHRAPI ShiftRotationController). Times "HH:mm", dates "yyyy-MM-dd". */
+/** Shift templates, rotations, assignments and roster (HRAPI ShiftRotationController). Times "HH:mm", dates "yyyy-MM-dd". */
 export const ShiftRotationController = {
   templates: `${BaseURL}/ShiftRotation/templates`,
   saveTemplate: `${BaseURL}/ShiftRotation/saveTemplate`,

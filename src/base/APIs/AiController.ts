@@ -1,6 +1,6 @@
 import { BaseURL } from '../config/BaseURL';
 
-/** AI recruitment assistant (LoqaHRAPI AiRecruitmentController). */
+/** AI recruitment assistant (HRAPI AiRecruitmentController). */
 const base = `${BaseURL}/Ai`;
 export const AiController = {
   status: `${base}/status`,

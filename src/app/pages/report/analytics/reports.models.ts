@@ -1,4 +1,4 @@
-/** Phase 3 reports models (LoqaHRAPI LoqaHR.Dtos.Reports). */
+/** Phase 3 reports models (HRAPI HR.Dtos.Reports). */
 
 export interface CountRow { key: string; count: number; percent: number; }
 export interface MonthPoint { month: string; value: number; }

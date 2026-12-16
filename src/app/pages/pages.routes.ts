@@ -24,7 +24,6 @@ export const PagesRoutes: Routes = [
       import('./dashboards/company/company-dashboard.component').then((m) => m.CompanyDashboardComponent),
   },
   {
-    // platform dashboard (LoqaHR owner): GET api/v1/dashboard/platform
     path: 'platform',
     canActivate: [roleGuard],
     data: { roles: [RolesEnum.SuperAdmin] },
