@@ -5,6 +5,8 @@ import { DirectionService } from 'src/app/services/layout/direction.service';
 
 export interface ActionCommentDialogData {
   action?: 'Approve' | 'Reject';
+  /** bulk: the number of requests the comment applies to */
+  count?: number;
 }
 
 /** Asks for the approve / reject comment. Closes with the comment text (or nothing when cancelled). */
@@ -16,6 +18,7 @@ export interface ActionCommentDialogData {
 export class ActionCommentDialogComponent {
   comment = new FormControl('');
   action: 'Approve' | 'Reject';
+  count = 0;
 
   constructor(
     @Inject(MAT_DIALOG_DATA) data: ActionCommentDialogData | null,
@@ -23,6 +26,7 @@ export class ActionCommentDialogComponent {
     public directionService: DirectionService
   ) {
     this.action = data?.action ?? 'Approve';
+    this.count = data?.count ?? 0;
   }
 
   get isReject(): boolean {

@@ -6115,5 +6115,25 @@
     "resignationStatus": "End-of-service request status",
     "openResignation": "Open the end-of-service request",
     "noEos": "No end-of-service request is linked to this request."
+  },
+  "approvalFilters": {
+    "type": "Request type",
+    "employee": "Employee",
+    "approver": "Approver",
+    "all": "All",
+    "search": "Search…",
+    "clear": "Clear filters"
+  },
+  "bulkApproval": {
+    "selected": "{{n}} requests selected",
+    "approve": "Approve selected",
+    "reject": "Reject selected",
+    "clear": "Clear selection",
+    "selectAll": "Select every request on the page",
+    "approveNote": "{{n}} requests will be approved with the same comment.",
+    "rejectNote": "{{n}} requests will be rejected with the same reason.",
+    "approvedAll": "{{n}} requests approved",
+    "rejectedAll": "{{n}} requests rejected",
+    "partial": "{{ok}} done, {{failed}} failed:"
   }
 }

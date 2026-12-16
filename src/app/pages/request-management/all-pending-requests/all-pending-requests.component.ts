@@ -19,6 +19,7 @@ import { LeaveRequestDetailsComponent } from '../../leave-management/leave-reque
 import { WorkflowApprovalController } from 'src/base/APIs/WorkflowApprovalController';
 import { QueryParamDTO } from 'src/base/models/QueryParamDTO';
 import { BaseImageURL } from 'src/base/config/BaseURL';
+import { ApprovalFilters, ApprovalFiltersComponent, approvalFilterParams } from '../approval-shared/approval-shared';
 import { ExportService } from 'src/app/services/business/export.service';
 import { openReassignDialog } from '../approval-shared/approval-shared';
 import { TranslateService } from '@ngx-translate/core';
@@ -40,6 +41,8 @@ export class AllPendingRequestsComponent
   imageBaseUrl: string;
   private _liveAnnouncer = inject(LiveAnnouncer);
   @ViewChild(MatSort) sort: MatSort;
+  @ViewChild('filtersBar') filtersBar?: ApprovalFiltersComponent;
+  filters: ApprovalFilters = {};
   @ViewChild(MatPaginator, { static: true }) paginator: MatPaginator;
 
   displayedColumns: string[] = ['select', 'requestInfo', 'assignedToUserName', 'userName', 'actions'];
@@ -153,8 +156,15 @@ export class AllPendingRequestsComponent
       this._liveAnnouncer.announce('Sorting cleared');
     }
   }
+  onFilters(f: ApprovalFilters): void {
+    this.filters = f;
+    this.form.patchValue({ pageIndex: 1 });
+    if (this.paginator) this.paginator.pageIndex = 0;
+    this.GetAll();
+  }
+
   getQueryParams(): QueryParamDTO[] {
-    var queryParams: QueryParamDTO[] = [];
+    var queryParams: QueryParamDTO[] = [...approvalFilterParams(this.filters)];
 
     if (this.form.value['searchKey']) {
       var name: QueryParamDTO = {

@@ -22,6 +22,7 @@ import { ExportService } from 'src/app/services/business/export.service';
 import { AlertService } from 'src/base/services/alert.service';
 import { ActionCommentDialogComponent } from '../action-comment-dialog/action-comment-dialog.component';
 
+import { ApprovalFilters, ApprovalFiltersComponent, approvalFilterParams } from '../approval-shared/approval-shared';
 import { NavBadgeService } from 'src/app/services/layout/nav-badge.service';
 
 @Component({
@@ -43,9 +44,14 @@ export class PendingRequestsForActionComponent
   imageBaseUrl: string;
   private _liveAnnouncer = inject(LiveAnnouncer);
   @ViewChild(MatSort) sort: MatSort;
+  @ViewChild('filtersBar') filtersBar?: ApprovalFiltersComponent;
+  filters: ApprovalFilters = {};
   @ViewChild(MatPaginator, { static: true }) paginator: MatPaginator;
 
-  displayedColumns: string[] = ['requestInfo', 'userName', 'attachment', 'actions'];
+  displayedColumns: string[] = ['select', 'requestInfo', 'userName', 'attachment', 'actions'];
+  /** step instances ticked for a bulk approve / reject */
+  selected = new Set<number>();
+  bulkBusy = false;
 
   constructor(
     public override injector: Injector,
@@ -98,6 +104,7 @@ export class PendingRequestsForActionComponent
             //this.swalService.alertWithSuccess(res.message ?? '');
             this.dataSource = res.data;
             this.totalCount = res.dataPages?.total;
+            this.selected.clear();
           } else {
             this.dataSource = [];
             this.totalCount = 0;
@@ -127,8 +134,55 @@ export class PendingRequestsForActionComponent
           this.busyId = null;
           if (this.alert.fromResponse(res, action === 'Approve' ? 'pendingRequests.approvedMsg' : 'pendingRequests.rejectedMsg')) {
             this.navBadges.refresh();
+            this.filtersBar?.reload();
             this.GetAll();
           }
+        });
+      });
+  }
+
+  // ------------------------------------------------------------ bulk approve / reject
+
+  toggle(row: any, on: boolean): void {
+    if (on) this.selected.add(row.id);
+    else this.selected.delete(row.id);
+  }
+
+  get allSelected(): boolean {
+    return !!this.dataSource?.length && this.dataSource.every((r: any) => this.selected.has(r.id));
+  }
+
+  toggleAll(on: boolean): void {
+    this.selected.clear();
+    if (on) this.dataSource.forEach((r: any) => this.selected.add(r.id));
+  }
+
+  /** one comment for every selected request; each is approved / rejected with the usual checks */
+  bulk(action: 'Approve' | 'Reject'): void {
+    const ids = [...this.selected];
+    if (!ids.length) return;
+    this.dialog
+      .open(ActionCommentDialogComponent, { width: '560px', maxWidth: '95vw', data: { action, count: ids.length } })
+      .afterClosed()
+      .subscribe((comment: string) => {
+        if (!comment) return;
+        this.bulkBusy = true;
+        this.httpService.POST(WorkflowApprovalController.bulkAction, { stepInstanceIds: ids, action, comment }).subscribe((res) => {
+          this.bulkBusy = false;
+          const r = res?.data ?? res?.error;
+          const ok = r?.succeeded ?? 0;
+          const failed = r?.failed ?? 0;
+          if (ok > 0 && failed === 0) {
+            this.alert.success(action === 'Approve' ? 'bulkApproval.approvedAll' : 'bulkApproval.rejectedAll', { n: ok });
+          } else if (ok > 0) {
+            const reasons = (r?.items ?? []).filter((i: any) => !i.succeeded).map((i: any) => i.message).filter((m: string) => m);
+            this.alert.error(this.alert.t('bulkApproval.partial', { ok, failed }), [...new Set<string>(reasons)]);
+          } else {
+            this.alert.fromResponse(res);
+          }
+          this.navBadges.refresh();
+          this.filtersBar?.reload();
+          this.GetAll();
         });
       });
   }
@@ -147,8 +201,15 @@ export class PendingRequestsForActionComponent
       this._liveAnnouncer.announce('Sorting cleared');
     }
   }
+  onFilters(f: ApprovalFilters): void {
+    this.filters = f;
+    this.form.patchValue({ pageIndex: 1 });
+    if (this.paginator) this.paginator.pageIndex = 0;
+    this.GetAll();
+  }
+
   getQueryParams(): QueryParamDTO[] {
-    var queryParams: QueryParamDTO[] = [];
+    var queryParams: QueryParamDTO[] = [...approvalFilterParams(this.filters)];
 
     if (this.form.value['searchKey']) {
       var name: QueryParamDTO = {
