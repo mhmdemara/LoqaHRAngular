@@ -952,7 +952,9 @@
     "saveDraft": "Save draft",
     "download": "Download",
     "more": "More actions",
-    "close": "Close"
+    "close": "Close",
+    "show": "Show",
+    "hide": "Hide"
   },
   "errorMsg": {
     "This field is required": "This field is required",
@@ -1440,7 +1442,13 @@
       "repWorkforce": "Nationality & disability",
       "repHub": "Reports",
       "aiAssistantSetup": "AI recruitment assistant",
-      "inactiveApproval": "Approvals held by inactive users"
+      "inactiveApproval": "Approvals held by inactive users",
+      "attendancePayroll": "Attendance deductions",
+      "attendancePaySetup": "Attendance deduction rules",
+      "myAssets": "My assets",
+      "assetApprovals": "Asset approvals",
+      "fixedAssets": "Fixed assets",
+      "erpSync": "D365 sync"
     },
     "groups": {
       "myEvaluation": "My evaluations",
@@ -1471,7 +1479,8 @@
       "teamRelations": "Employee relations",
       "hrRelations": "Employee relations",
       "hrReports": "Standard reports",
-      "hrCustomReports": "Custom reports"
+      "hrCustomReports": "Custom reports",
+      "assetsAdmin": "Assets & D365"
     },
     "workspaces": {
       "title": "Workspaces",
@@ -6135,5 +6144,287 @@
     "approvedAll": "{{n}} requests approved",
     "rejectedAll": "{{n}} requests rejected",
     "partial": "{{ok}} done, {{failed}} failed:"
+  },
+  "attPay": {
+    "tabs": {
+      "payCodes": "Pay codes",
+      "rules": "Rules"
+    },
+    "min": "min",
+    "days": "days",
+    "payType": {
+      "Deduction": "Deduction",
+      "Earning": "Addition"
+    },
+    "event": {
+      "Late": "Late arrival",
+      "EarlyLeave": "Early leave",
+      "Absence": "Absence",
+      "MissingPunch": "Missing check-out",
+      "Overtime": "Overtime",
+      "OnCall": "On-call"
+    },
+    "action": {
+      "None": "Warning only (no amount)",
+      "DayPercent": "% of a day",
+      "Days": "Days",
+      "ActualMinutes": "Actual minutes × factor"
+    },
+    "actionText": {
+      "None": "warning",
+      "DayPercent": "{{v}}% of a day",
+      "Days": "{{v}} day(s)",
+      "ActualMinutes": "minutes × {{v}}"
+    },
+    "valueLabel": {
+      "DayPercent": "% of a day",
+      "Days": "Days",
+      "ActualMinutes": "Factor"
+    },
+    "status": {
+      "Draft": "Draft",
+      "Approved": "Approved",
+      "Sent": "Sent to payroll",
+      "PartiallySent": "Partly sent"
+    },
+    "erp": {
+      "NotSent": "Not sent",
+      "Sent": "Sent",
+      "Failed": "Refused",
+      "Skipped": "Not sent (excluded / zero)"
+    },
+    "code": {
+      "intro": "Each pay code is a D365 transaction type. Its salary items and their % make the day value deductions and additions are calculated on.",
+      "add": "Add pay code",
+      "edit": "Edit pay code",
+      "code": "Code (D365 transaction type)",
+      "codeHint": "Must exist in D365 payroll transaction setup",
+      "name": "Name",
+      "type": "Type",
+      "items": "Salary items",
+      "calc": "Calculation",
+      "calcText": "Day value = items ÷ {{days}} days, × {{rate}}",
+      "maxText": "Limit {{days}} day(s) a month",
+      "usedIn": "Rules",
+      "rate": "Rate (multiplier)",
+      "rateHint": "1 = as calculated; 1.5 for overtime",
+      "monthDays": "Days of the month",
+      "maxDays": "Monthly limit (days)",
+      "maxDaysHint": "Empty = no limit",
+      "itemsHint": "The employee's contract amount of each item × its % is added up and divided by the days of the month.",
+      "salaryItem": "Salary item",
+      "addItem": "Add salary item",
+      "needItem": "Add at least one salary item",
+      "example": "Day value = {{pct}} of the items ÷ {{days}}",
+      "empty": "No pay codes yet.",
+      "confirmDelete": "Delete the pay code {{name}}?"
+    },
+    "rule": {
+      "intro": "A rule matches an attendance event of a day (and its minutes) and says what each occurrence in the month costs.",
+      "add": "Add rule",
+      "edit": "Edit rule",
+      "name": "Rule",
+      "event": "Event",
+      "from": "From (minutes)",
+      "to": "To (minutes)",
+      "toHint": "Empty = no upper limit",
+      "payCode": "Pay code",
+      "steps": "Penalty per occurrence in the month",
+      "stepsHint": "1st, 2nd, … occurrence of this rule in the month. The last line applies to every later occurrence.",
+      "action": "Penalty",
+      "addStep": "Add next occurrence",
+      "occurrenceN": "Occurrence {{n}}",
+      "needCode": "Add an active pay code first.",
+      "empty": "No rules yet.",
+      "confirmDelete": "Delete the rule {{name}}?",
+      "minutesNote": {
+        "Late": "Late minutes are counted after the shift's grace and flexible start. When ranges overlap, the rule with the highest 'From' applies.",
+        "EarlyLeave": "Early leave minutes before the end of the shift (or the shortfall on a flexible shift).",
+        "Overtime": "Approved overtime minutes of the day.",
+        "OnCall": "Approved on-call minutes of the day."
+      }
+    },
+    "run": {
+      "intro": "Generated from the approved timesheets of the month. Review and adjust, approve, then send to D365 payroll.",
+      "year": "Year",
+      "month": "Month",
+      "generate": "Generate month",
+      "regenerate": "Regenerate",
+      "employees": "Employees",
+      "deductions": "Deductions",
+      "earnings": "Additions",
+      "erp": "Payroll (D365)",
+      "failedN": "{{n}} refused",
+      "empty": "No monthly payrolls in this year.",
+      "noLines": "No deductions or additions this month.",
+      "approve": "Approve",
+      "reopen": "Reopen",
+      "send": "Send to payroll",
+      "resend": "Send the rest",
+      "activate": "Activate in D365",
+      "generatedBy": "Generated by",
+      "approvedBy": "Approved by",
+      "confirmGenerate": "Generate the deductions and additions of {{month}} from the approved timesheets?",
+      "confirmRegenerate": "Regenerate {{month}}? Lines are rebuilt; amounts and exclusions you changed are kept.",
+      "confirmApprove": "Approve this month? Lines can't be changed after approval.",
+      "confirmReopen": "Reopen this month as a draft?",
+      "confirmDelete": "Delete the draft {{name}}?",
+      "confirmSend": "Send to D365 payroll? One document per pay code is created there, not activated.",
+      "confirmSendActivate": "Send to D365 payroll and activate the documents there?",
+      "generated": "Month generated",
+      "approved": "Approved",
+      "reopened": "Reopened",
+      "sent": "Sent to payroll",
+      "resultText": "{{employees}} employee(s), {{lines}} line(s). Changes kept from before: {{kept}}.",
+      "noSalary": "No contract salary ({{n}}):",
+      "noCode": "No employee code ({{n}}):",
+      "notApproved": "Timesheet not approved ({{n}}):"
+    },
+    "line": {
+      "employee": "Employee",
+      "events": "Events",
+      "qty": "Days / minutes",
+      "dayValue": "Day value",
+      "amount": "Amount",
+      "calculated": "Calculated",
+      "date": "Date",
+      "rule": "Rule",
+      "charge": "Charge",
+      "exclude": "Exclude from payroll",
+      "notes": "Notes",
+      "notesHint": "Sent with the line to D365",
+      "adjustedHint": "Changed from the calculated amount",
+      "useCalculated": "Use calculated amount",
+      "badAmount": "Enter an amount of 0 or more"
+    }
+  },
+  "assets": {
+    "all": "All",
+    "empty": "No assets",
+    "searchHint": "Number, name, serial, barcode…",
+    "employeeEmail": "Employee e-mail",
+    "syncFromErp": "Read from D365",
+    "confirmSync": "Read every asset from D365 now (classification, priority, delivery date, responsible employee)?",
+    "pendingChange": "Change waiting for approval",
+    "fields": {
+      "asset": "Asset",
+      "assetId": "Asset number",
+      "assetName": "Name",
+      "classification": "Classification",
+      "priority": "Priority",
+      "expectedDeliveryDate": "Expected delivery",
+      "responsible": "Responsible employee",
+      "workerCode": "Responsible employee code",
+      "location": "Location",
+      "roomNumber": "Room",
+      "barcode": "Barcode",
+      "serialNum": "Serial number",
+      "make": "Make",
+      "model": "Model",
+      "modelYear": "Model year",
+      "assetGroup": "Asset group",
+      "assetType": "Asset type",
+      "acquisitionDate": "Acquisition date",
+      "department": "Department",
+      "branch": "Branch"
+    },
+    "priority": {
+      "None": "None",
+      "Low": "Low",
+      "Medium": "Medium",
+      "High": "High",
+      "Critical": "Critical"
+    },
+    "status": {
+      "Pending": "Waiting for approval",
+      "Approved": "Approved",
+      "Rejected": "Rejected",
+      "Cancelled": "Cancelled"
+    },
+    "change": {
+      "Name": "Name",
+      "Location": "Location",
+      "Room": "Room",
+      "Barcode": "Barcode",
+      "Serial": "Serial number",
+      "Make": "Make",
+      "Model": "Model",
+      "ModelYear": "Model year",
+      "ResponsibleEmployee": "Responsible employee",
+      "Classification": "Classification",
+      "Priority": "Priority",
+      "ExpectedDeliveryDate": "Expected delivery"
+    },
+    "edit": {
+      "title": "Edit asset",
+      "note": "The change goes for approval first. After the final approval it is applied here and sent to D365. The asset number and the financial data (group, type, acquisition) can only be changed in D365.",
+      "workerCodeHint": "Employee code (empty = nobody)",
+      "locationHint": "D365 asset location code",
+      "reason": "Reason for the change",
+      "send": "Send for approval",
+      "sent": "The change was sent for approval"
+    },
+    "requests": {
+      "title": "Change requests",
+      "empty": "No change requests",
+      "confirmCancel": "Cancel change request #{{id}}?",
+      "cancelled": "The request was cancelled"
+    },
+    "approvals": {
+      "approverEmail": "Approver e-mail",
+      "mine": "Empty = my approvals",
+      "otherNote": "You are viewing another approver's list: only that approver can approve or reject.",
+      "empty": "No asset changes are waiting",
+      "requestedBy": "Requested by",
+      "step": "Step {{n}}",
+      "overdue": "Overdue",
+      "delegated": "Delegated to you",
+      "field": "Field",
+      "from": "From",
+      "to": "To",
+      "comment": "Comment",
+      "commentRequired": "Write the reason for the rejection",
+      "confirmApprove": "Approve the change of asset {{asset}}?",
+      "confirmReject": "Reject the change of asset {{asset}}?",
+      "approved": "Approved",
+      "rejected": "Rejected"
+    }
+  },
+  "erpSync": {
+    "intro": "Approved requests and asset changes are sent to D365 automatically every 10 minutes. Connection errors are retried; data problems (for example a loan or resignation type without an ERP code) wait here: fix the data, then Retry.",
+    "statusLabel": "Status",
+    "entity": "Request type",
+    "attempts": "Tries",
+    "when": "Time",
+    "next": "Next try",
+    "message": "D365 answer",
+    "runNow": "Send now",
+    "refresh": "Refresh",
+    "retry": "Retry",
+    "skip": "Do not send",
+    "confirmSkip": "This record will not be sent to D365. Continue?",
+    "queued": "Queued for sending",
+    "skipped": "Will not be sent",
+    "started": "Sending started in the background",
+    "empty": "Nothing here",
+    "enqueueTitle": "Send an older approved request",
+    "requestNo": "Request no.",
+    "enqueue": "Queue",
+    "enqueueHint": "For requests approved before this sync existed. A request D365 already has is not created again.",
+    "status": {
+      "Pending": "Waiting",
+      "Sent": "Sent",
+      "Failed": "Failed",
+      "Skipped": "Not sent"
+    },
+    "entities": {
+      "LeaveRequests": "Leave",
+      "LoanRequests": "Loan",
+      "ResignationRequests": "Resignation (end of service)",
+      "BankInstallationRequests": "Bank installation",
+      "ClearanceRequests": "Clearance",
+      "TravelRequests": "Business trip",
+      "AssetChangeRequests": "Asset change"
+    }
   }
 }

@@ -89,6 +89,10 @@ export const routes: Routes = [
         loadChildren: () => import('./pages/shifts/shifts.module').then((m) => m.ShiftsModule),
       },
       {
+        path: 'assets',
+        loadChildren: () => import('./pages/assets/assets.module').then((m) => m.AssetsModule),
+      },
+      {
         path: 'timesheet',
         loadChildren: () =>
           import('./pages/timesheet/timesheet.module').then((m) => m.TimesheetModule),

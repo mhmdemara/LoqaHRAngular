@@ -134,14 +134,16 @@ export const REQUEST_TYPES: Record<RequestTypeKey, RequestTypeDef> = {
     api: ResignationTypeController,
     navLabel: 'resignationTypes',
     nameKey: 'name',
-    fields: [NAME(100)],
+    // erpCode = D365 end-of-service type: approved resignations are sent to D365 as EOS requests
+    fields: [NAME(100), { key: 'erpCode', kind: 'text', maxLength: 20, default: '', column: true }],
   },
   loan: {
     key: 'loan',
     api: LoanTypeController,
     navLabel: 'loanTypes',
     nameKey: 'name',
-    fields: [NAME()],
+    // erpCode = D365 loan payroll code: approved loans are sent to D365
+    fields: [NAME(), { key: 'erpCode', kind: 'text', maxLength: 20, default: '', column: true }],
   },
   expense: {
     key: 'expense',
