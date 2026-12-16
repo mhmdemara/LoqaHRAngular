@@ -952,9 +952,7 @@
     "saveDraft": "Save draft",
     "download": "Download",
     "more": "More actions",
-    "close": "Close",
-    "show": "Show",
-    "hide": "Hide"
+    "close": "Close"
   },
   "errorMsg": {
     "This field is required": "This field is required",
@@ -1442,9 +1440,7 @@
       "repWorkforce": "Nationality & disability",
       "repHub": "Reports",
       "aiAssistantSetup": "AI recruitment assistant",
-      "inactiveApproval": "Approvals held by inactive users",
-      "attendancePayroll": "Attendance deductions",
-      "attendancePaySetup": "Attendance deduction rules"
+      "inactiveApproval": "Approvals held by inactive users"
     },
     "groups": {
       "myEvaluation": "My evaluations",
@@ -6120,157 +6116,24 @@
     "openResignation": "Open the end-of-service request",
     "noEos": "No end-of-service request is linked to this request."
   },
-  "attPay": {
-    "tabs": {
-      "payCodes": "Pay codes",
-      "rules": "Rules"
-    },
-    "min": "min",
-    "days": "days",
-    "payType": {
-      "Deduction": "Deduction",
-      "Earning": "Addition"
-    },
-    "event": {
-      "Late": "Late arrival",
-      "EarlyLeave": "Early leave",
-      "Absence": "Absence",
-      "MissingPunch": "Missing check-out",
-      "Overtime": "Overtime",
-      "OnCall": "On-call"
-    },
-    "action": {
-      "None": "Warning only (no amount)",
-      "DayPercent": "% of a day",
-      "Days": "Days",
-      "ActualMinutes": "Actual minutes × factor"
-    },
-    "actionText": {
-      "None": "warning",
-      "DayPercent": "{{v}}% of a day",
-      "Days": "{{v}} day(s)",
-      "ActualMinutes": "minutes × {{v}}"
-    },
-    "valueLabel": {
-      "DayPercent": "% of a day",
-      "Days": "Days",
-      "ActualMinutes": "Factor"
-    },
-    "status": {
-      "Draft": "Draft",
-      "Approved": "Approved",
-      "Sent": "Sent to payroll",
-      "PartiallySent": "Partly sent"
-    },
-    "erp": {
-      "NotSent": "Not sent",
-      "Sent": "Sent",
-      "Failed": "Refused",
-      "Skipped": "Not sent (excluded / zero)"
-    },
-    "code": {
-      "intro": "Each pay code is a D365 transaction type. Its salary items and their % make the day value deductions and additions are calculated on.",
-      "add": "Add pay code",
-      "edit": "Edit pay code",
-      "code": "Code (D365 transaction type)",
-      "codeHint": "Must exist in D365 payroll transaction setup",
-      "name": "Name",
-      "type": "Type",
-      "items": "Salary items",
-      "calc": "Calculation",
-      "calcText": "Day value = items ÷ {{days}} days, × {{rate}}",
-      "maxText": "Limit {{days}} day(s) a month",
-      "usedIn": "Rules",
-      "rate": "Rate (multiplier)",
-      "rateHint": "1 = as calculated; 1.5 for overtime",
-      "monthDays": "Days of the month",
-      "maxDays": "Monthly limit (days)",
-      "maxDaysHint": "Empty = no limit",
-      "itemsHint": "The employee's contract amount of each item × its % is added up and divided by the days of the month.",
-      "salaryItem": "Salary item",
-      "addItem": "Add salary item",
-      "needItem": "Add at least one salary item",
-      "example": "Day value = {{pct}} of the items ÷ {{days}}",
-      "empty": "No pay codes yet.",
-      "confirmDelete": "Delete the pay code {{name}}?"
-    },
-    "rule": {
-      "intro": "A rule matches an attendance event of a day (and its minutes) and says what each occurrence in the month costs.",
-      "add": "Add rule",
-      "edit": "Edit rule",
-      "name": "Rule",
-      "event": "Event",
-      "from": "From (minutes)",
-      "to": "To (minutes)",
-      "toHint": "Empty = no upper limit",
-      "payCode": "Pay code",
-      "steps": "Penalty per occurrence in the month",
-      "stepsHint": "1st, 2nd, … occurrence of this rule in the month. The last line applies to every later occurrence.",
-      "action": "Penalty",
-      "addStep": "Add next occurrence",
-      "occurrenceN": "Occurrence {{n}}",
-      "needCode": "Add an active pay code first.",
-      "empty": "No rules yet.",
-      "confirmDelete": "Delete the rule {{name}}?",
-      "minutesNote": {
-        "Late": "Late minutes are counted after the shift's grace and flexible start. When ranges overlap, the rule with the highest 'From' applies.",
-        "EarlyLeave": "Early leave minutes before the end of the shift (or the shortfall on a flexible shift).",
-        "Overtime": "Approved overtime minutes of the day.",
-        "OnCall": "Approved on-call minutes of the day."
-      }
-    },
-    "run": {
-      "intro": "Generated from the approved timesheets of the month. Review and adjust, approve, then send to D365 payroll.",
-      "year": "Year",
-      "month": "Month",
-      "generate": "Generate month",
-      "regenerate": "Regenerate",
-      "employees": "Employees",
-      "deductions": "Deductions",
-      "earnings": "Additions",
-      "erp": "Payroll (D365)",
-      "failedN": "{{n}} refused",
-      "empty": "No monthly payrolls in this year.",
-      "noLines": "No deductions or additions this month.",
-      "approve": "Approve",
-      "reopen": "Reopen",
-      "send": "Send to payroll",
-      "resend": "Send the rest",
-      "activate": "Activate in D365",
-      "generatedBy": "Generated by",
-      "approvedBy": "Approved by",
-      "confirmGenerate": "Generate the deductions and additions of {{month}} from the approved timesheets?",
-      "confirmRegenerate": "Regenerate {{month}}? Lines are rebuilt; amounts and exclusions you changed are kept.",
-      "confirmApprove": "Approve this month? Lines can't be changed after approval.",
-      "confirmReopen": "Reopen this month as a draft?",
-      "confirmDelete": "Delete the draft {{name}}?",
-      "confirmSend": "Send to D365 payroll? One document per pay code is created there, not activated.",
-      "confirmSendActivate": "Send to D365 payroll and activate the documents there?",
-      "generated": "Month generated",
-      "approved": "Approved",
-      "reopened": "Reopened",
-      "sent": "Sent to payroll",
-      "resultText": "{{employees}} employee(s), {{lines}} line(s). Changes kept from before: {{kept}}.",
-      "noSalary": "No contract salary ({{n}}):",
-      "noCode": "No employee code ({{n}}):",
-      "notApproved": "Timesheet not approved ({{n}}):"
-    },
-    "line": {
-      "employee": "Employee",
-      "events": "Events",
-      "qty": "Days / minutes",
-      "dayValue": "Day value",
-      "amount": "Amount",
-      "calculated": "Calculated",
-      "date": "Date",
-      "rule": "Rule",
-      "charge": "Charge",
-      "exclude": "Exclude from payroll",
-      "notes": "Notes",
-      "notesHint": "Sent with the line to D365",
-      "adjustedHint": "Changed from the calculated amount",
-      "useCalculated": "Use calculated amount",
-      "badAmount": "Enter an amount of 0 or more"
-    }
+  "approvalFilters": {
+    "type": "Request type",
+    "employee": "Employee",
+    "approver": "Approver",
+    "all": "All",
+    "search": "Search…",
+    "clear": "Clear filters"
+  },
+  "bulkApproval": {
+    "selected": "{{n}} requests selected",
+    "approve": "Approve selected",
+    "reject": "Reject selected",
+    "clear": "Clear selection",
+    "selectAll": "Select every request on the page",
+    "approveNote": "{{n}} requests will be approved with the same comment.",
+    "rejectNote": "{{n}} requests will be rejected with the same reason.",
+    "approvedAll": "{{n}} requests approved",
+    "rejectedAll": "{{n}} requests rejected",
+    "partial": "{{ok}} done, {{failed}} failed:"
   }
 }
