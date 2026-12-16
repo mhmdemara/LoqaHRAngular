@@ -13,6 +13,10 @@ export const WorkflowApprovalController = {
   reassignSteps: `${BaseURL}/WorkflowApproval/reassignSteps`,
   /** ?entity=&id= : done, waiting and expected approval steps of a request */
   requestSteps: `${BaseURL}/WorkflowApproval/requestSteps`,
+  /** approve / reject several waiting steps: { stepInstanceIds, action, comment } */
+  bulkAction: `${BaseURL}/WorkflowApproval/bulkAction`,
+  /** ?scope=mine|all|inactive : request types, employees, approvers in the list */
+  filterOptions: `${BaseURL}/WorkflowApproval/filterOptions`,
 };
 
 

@@ -74,3 +74,16 @@ $primary-Color: var(--brand-primary);
   color: var(--brand-danger);
   border-color: var(--brand-danger);
 }
+
+.bulk-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--brand-primary) 8%, transparent);
+}
+.bulk-count { font-weight: 700; margin-inline-end: 6px; }
+.select-col { width: 44px; }
