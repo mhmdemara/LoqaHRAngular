@@ -4364,6 +4364,18 @@
         "RotationMaxBackDays": {
           "label": "Rotations: start up to (days back)",
           "hint": "How far in the past a rotation assignment can start."
+        },
+        "DailyEmailEnabled": {
+          "label": "Daily attendance e-mail to managers",
+          "hint": "Every day, each manager receives his team's check-in / check-out of the previous day (table in the e-mail and an Excel file)."
+        },
+        "DailyEmailTime": {
+          "label": "Daily attendance e-mail time",
+          "hint": "In the company's time zone (General → Time zone). Sent once a day after this time."
+        },
+        "DailyEmailScope": {
+          "label": "Daily attendance e-mail scope",
+          "hint": "Direct reports only, or everyone under the manager at every level with each employee's direct manager."
         }
       },
       "Workflow": {
@@ -4579,6 +4591,12 @@
           "Anthropic": "Anthropic (Claude)",
           "OpenAI": "OpenAI",
           "AzureOpenAI": "Azure OpenAI"
+        }
+      },
+      "Attendance": {
+        "DailyEmailScope": {
+          "Direct": "Direct reports only",
+          "AllLevels": "All levels"
         }
       }
     }
