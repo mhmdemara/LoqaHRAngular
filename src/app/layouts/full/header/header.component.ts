@@ -19,6 +19,7 @@ import { LocalStorageEnum } from 'src/base/enums/LocalStorageEnum';
 import { RolesEnum } from 'src/base/enums/RolesEnum.enum';
 import { REQUEST_TYPES } from 'src/app/pages/ess-requests/ess-requests.config';
 import { CommandPaletteService } from '../command-palette/command-palette.component';
+import { NotificationBellComponent } from './notification-bell.component';
 
 @Component({
   selector: 'app-header',
@@ -31,6 +32,7 @@ import { CommandPaletteService } from '../command-palette/command-palette.compon
     MatButtonModule,
     TranslateModule,
     TablerIconsModule,
+    NotificationBellComponent,
   ],
   templateUrl: './header.component.html',
   encapsulation: ViewEncapsulation.None,

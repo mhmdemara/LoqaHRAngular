@@ -6456,27 +6456,10 @@
     "confirm": "تحويل",
     "done": "تم تحويل الموافقة"
   },
-  "myTeamToday": {
-    "title": "فريقي اليوم",
-    "directOnly": "فريقي المباشر فقط",
-    "history": "سجل حضور الفريق",
-    "notCheckedIn": "لم يسجّل حضوره بعد",
-    "present": "حاضر",
-    "away": "إجازة / راحة",
-    "total": "إجمالي الفريق",
-    "managerOf": "المدير: {{name}}",
-    "status": {
-      "OnLeave": "في إجازة",
-      "OffDay": "يوم راحة"
-    },
-    "empty": {
-      "NotCheckedIn": "الكل سجّل حضوره",
-      "Present": "لم يسجّل أحد حضوره بعد",
-      "OnLeave": "لا أحد في إجازة اليوم"
-    },
-    "showAll": "عرض الكل ({{count}})",
-    "upcoming": "إجازات الأيام السبعة القادمة",
-    "noUpcoming": "لا توجد إجازات قادمة",
-    "waiting": "بانتظار الاعتماد"
+  "notifications": {
+    "title": "الإشعارات",
+    "unread": "{{count}} غير مقروء",
+    "markAll": "تعليم الكل كمقروء",
+    "empty": "لا توجد إشعارات"
   }
 }

@@ -6456,27 +6456,10 @@
     "confirm": "Forward",
     "done": "Approval forwarded"
   },
-  "myTeamToday": {
-    "title": "My team today",
-    "directOnly": "Direct reports only",
-    "history": "Team attendance history",
-    "notCheckedIn": "Not checked in yet",
-    "present": "Present",
-    "away": "On leave / off",
-    "total": "Team size",
-    "managerOf": "Manager: {{name}}",
-    "status": {
-      "OnLeave": "On leave",
-      "OffDay": "Day off"
-    },
-    "empty": {
-      "NotCheckedIn": "Everyone has checked in",
-      "Present": "Nobody has checked in yet",
-      "OnLeave": "Nobody is away today"
-    },
-    "showAll": "Show all ({{count}})",
-    "upcoming": "Leaves in the next 7 days",
-    "noUpcoming": "No upcoming leaves",
-    "waiting": "Awaiting approval"
+  "notifications": {
+    "title": "Notifications",
+    "unread": "{{count}} unread",
+    "markAll": "Mark all as read",
+    "empty": "No notifications"
   }
 }
