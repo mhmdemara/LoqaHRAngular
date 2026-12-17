@@ -16,3 +16,14 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
+
+  # every ${BaseURL}/... route of src/base/APIs must exist in LoqaHRAPI (main)
+  api-routes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: mhmdemara/LoqaHRAPI
+          path: _api
+      - run: python3 tools/check_api_routes.py --api _api --web .
