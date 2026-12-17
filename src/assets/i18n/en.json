@@ -1517,17 +1517,19 @@
       "platform": "Platform"
     },
     "palette": {
-      "placeholder": "Search pages, actions or employees…",
+      "placeholder": "Search pages, actions, people, requests or assets…",
       "short": "Search…",
       "yourPages": "Your pages",
       "actions": "Actions",
       "pages": "Pages",
       "people": "Employees",
       "newRequest": "New request: {{type}}",
-      "searchingPeople": "Searching employees…",
+      "searchingPeople": "Searching…",
       "move": "move",
       "open": "open",
-      "anywhere": "from any page"
+      "anywhere": "from any page",
+      "approvals": "Waiting for your approval",
+      "assets": "Assets"
     }
   },
   "tableTools": {

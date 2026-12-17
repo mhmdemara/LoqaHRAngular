@@ -1517,17 +1517,19 @@
       "platform": "المنصة"
     },
     "palette": {
-      "placeholder": "ابحث عن صفحة أو إجراء أو موظف…",
+      "placeholder": "ابحث عن صفحة أو إجراء أو موظف أو طلب أو أصل…",
       "short": "بحث…",
       "yourPages": "صفحاتك",
       "actions": "إجراءات",
       "pages": "الصفحات",
       "people": "الموظفون",
       "newRequest": "طلب جديد: {{type}}",
-      "searchingPeople": "جارٍ البحث عن الموظفين…",
+      "searchingPeople": "جارٍ البحث…",
       "move": "للتنقل",
       "open": "للفتح",
-      "anywhere": "من أي صفحة"
+      "anywhere": "من أي صفحة",
+      "approvals": "طلبات بانتظار موافقتك",
+      "assets": "الأصول"
     }
   },
   "tableTools": {
