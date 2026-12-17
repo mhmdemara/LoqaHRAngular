@@ -33,7 +33,7 @@
       <app-table-tools (excel)="exportExcel()"></app-table-tools>
     </div>
     <div class="col-6 title-col add-container">
-      <img src="assets/images/actions/import-excel.png " matTooltip="{{'users.importUsers'|translate}}"
+      <img src="assets/images/actions/line/import-excel.svg" matTooltip="{{'users.importUsers'|translate}}"
         alt="Import Users" class="add" (click)="upload.click()">
 
       <div class="avatar-edit" style="display: none;">
@@ -43,7 +43,7 @@
         <label for="imageUpload"></label>
       </div>
 
-      <img src="assets/images/actions/add-user.png " matTooltip="{{'users.addUser'|translate}}" alt="Add User"
+      <img src="assets/images/actions/line/add-user.svg" matTooltip="{{'users.addUser'|translate}}" alt="Add User"
         class="add" (click)="createObject()">
     </div>
 
@@ -165,18 +165,18 @@
           <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-14"></th>
           <td mat-cell *matCellDef="let element" class="mat-body-1 actions">
             <div class="actions">
-              <img src="/assets/images/actions/assign-branches.png" matTooltip="{{'actions.assignBranches'|translate}}"
+              <img src="/assets/images/actions/line/assign-branches.svg" matTooltip="{{'actions.assignBranches'|translate}}"
                 alt="" class="img-action" (click)="assignBranches(element)">
-              <img src="/assets/images/actions/edit.png" (click)="editEmployee(element)"
+              <img src="/assets/images/actions/line/edit.svg" (click)="editEmployee(element)"
                 matTooltip="{{'actions.edit'|translate}}" alt="" class="img-action">
-              <img src="/assets/images/actions/assign-roles.png" alt="" matTooltip="{{'actions.assignRoles'|translate}}"
+              <img src="/assets/images/actions/line/assign-roles.svg" alt="" matTooltip="{{'actions.assignRoles'|translate}}"
                 class="img-action" (click)="assignRoles(element)">
 
               @if(element.status === 'Active') {
-              <img src="/assets/images/actions/block.png" alt="" matTooltip="{{'actions.block'|translate}}"
+              <img src="/assets/images/actions/line/block.svg" alt="" matTooltip="{{'actions.block'|translate}}"
                 class="img-action" (click)="blockUser(element)">
               }
-              <img src="/assets/images/actions/block.png" alt="" matTooltip="{{'actions.DeleteDevice'|translate}}"
+              <img src="/assets/images/actions/line/block.svg" alt="" matTooltip="{{'actions.DeleteDevice'|translate}}"
                 class="img-action" (click)="DeleteDevice(element.workerCodeID)">
             </div>
           </td>
