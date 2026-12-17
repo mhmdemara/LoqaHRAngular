@@ -18,8 +18,8 @@ const ERP_ADMINS = [RolesEnum.Admin, RolesEnum.SuperAdmin, RolesEnum.HR, RolesEn
 /**
  * Fixed assets and the D365 integration.
  *   /assets/list        assets (everyone: own assets; admin / ITSupport / HR: all, or one employee's by e-mail)
- *   /assets/approvals   asset changes waiting for an approver
- *   /assets/erp-sync    the D365 outbox: approved requests and asset changes sent / waiting / failed
+ *   /assets/approvals   assets waiting for an approver (new asset / branch change)
+ *   /assets/erp-sync    the D365 outbox: approved requests and edited assets sent / waiting / failed
  */
 const routes: Routes = [
   { path: 'list', component: AssetsListComponent },

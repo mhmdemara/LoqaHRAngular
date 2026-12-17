@@ -6386,7 +6386,7 @@
     }
   },
   "erpSync": {
-    "intro": "Approved requests and asset changes are sent to D365 automatically every 10 minutes. Connection errors are retried; data problems (for example a loan or resignation type without an ERP code) wait here: fix the data, then Retry.",
+    "intro": "Approved requests and edited assets are sent to D365 automatically every 10 minutes. Connection errors are retried; data problems (for example a loan or resignation type without an ERP code) wait here: fix the data, then Retry.",
     "statusLabel": "Status",
     "entity": "Request type",
     "attempts": "Tries",
