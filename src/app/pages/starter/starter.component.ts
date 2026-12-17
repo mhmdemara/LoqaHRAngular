@@ -43,11 +43,12 @@ export type ChartOptions = {
 };
 
 import { MyTasksComponent } from './my-tasks.component';
+import { SetupBannerComponent } from './setup-banner.component';
 
 @Component({
   selector: 'app-starter',
   standalone: true,
-  imports: [MaterialModule, TranslateModule, SharedModule, ChartComponent, MyTasksComponent],
+  imports: [MaterialModule, TranslateModule, SharedModule, ChartComponent, MyTasksComponent, SetupBannerComponent],
   templateUrl: './starter.component.html',
   styleUrls: ['./starter.component.scss'],
   encapsulation: ViewEncapsulation.None,
