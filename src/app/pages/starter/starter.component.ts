@@ -43,11 +43,12 @@ export type ChartOptions = {
 };
 
 import { MyTasksComponent } from './my-tasks.component';
+import { MyTeamTodayComponent } from './my-team-today.component';
 
 @Component({
   selector: 'app-starter',
   standalone: true,
-  imports: [MaterialModule, TranslateModule, SharedModule, ChartComponent, MyTasksComponent],
+  imports: [MaterialModule, TranslateModule, SharedModule, ChartComponent, MyTasksComponent, MyTeamTodayComponent],
   templateUrl: './starter.component.html',
   styleUrls: ['./starter.component.scss'],
   encapsulation: ViewEncapsulation.None,

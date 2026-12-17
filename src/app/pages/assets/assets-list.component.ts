@@ -1,3 +1,4 @@
+import { ActivatedRoute } from '@angular/router';
 import { Component, OnInit } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { PageEvent } from '@angular/material/paginator';
@@ -136,12 +137,15 @@ export class AssetsListComponent implements OnInit {
   readonly canSeeAll: boolean;
   readonly canEdit: boolean;
 
-  constructor(private http: HttpService, private alert: AlertService, private dialog: MatDialog, auth: AuthService) {
+  constructor(private http: HttpService, private alert: AlertService, private dialog: MatDialog, auth: AuthService, private route: ActivatedRoute) {
     this.canEdit = auth.checkIfRoleExists([RolesEnum.Admin, RolesEnum.SuperAdmin, RolesEnum.ITSupport]);
     this.canSeeAll = this.canEdit || auth.checkIfRoleExists([RolesEnum.HR]);
   }
 
   ngOnInit(): void {
+    // ?q= from the quick search opens the list on that asset
+    const q = this.route.snapshot.queryParamMap.get('q');
+    if (q) this.search = q;
     this.http.GET(AssetController.classifications).subscribe((res) => {
       this.classifications = res.isSuccess && Array.isArray(res.data) ? res.data : [];
     });

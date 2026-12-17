@@ -1519,17 +1519,19 @@
       "platform": "Platform"
     },
     "palette": {
-      "placeholder": "Search pages, actions or employees…",
+      "placeholder": "Search pages, actions, people, requests or assets…",
       "short": "Search…",
       "yourPages": "Your pages",
       "actions": "Actions",
       "pages": "Pages",
       "people": "Employees",
       "newRequest": "New request: {{type}}",
-      "searchingPeople": "Searching employees…",
+      "searchingPeople": "Searching…",
       "move": "move",
       "open": "open",
-      "anywhere": "from any page"
+      "anywhere": "from any page",
+      "approvals": "Waiting for your approval",
+      "assets": "Assets"
     }
   },
   "tableTools": {
@@ -4378,6 +4380,10 @@
         "DailyEmailScope": {
           "label": "Daily attendance e-mail scope",
           "hint": "Direct reports only, or everyone under the manager at every level with each employee's direct manager."
+        },
+        "HrDailyEmailRecipients": {
+          "label": "HR daily attendance report recipients",
+          "hint": "E-mails separated by commas. Every day they receive the whole company's attendance of the previous day, at the same time as the managers' e-mails. Leave empty to turn it off."
         }
       },
       "Workflow": {

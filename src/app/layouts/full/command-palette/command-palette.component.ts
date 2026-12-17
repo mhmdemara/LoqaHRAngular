@@ -5,17 +5,21 @@ import { MatDialog, MatDialogModule, MatDialogRef } from '@angular/material/dial
 import { Router } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { TablerIconsModule } from 'angular-tabler-icons';
-import { Subject, Subscription, debounceTime, distinctUntilChanged, switchMap, of } from 'rxjs';
+import { Subject, Subscription, catchError, debounceTime, distinctUntilChanged, forkJoin, map, switchMap, of } from 'rxjs';
 import { REQUEST_TYPES } from 'src/app/pages/ess-requests/ess-requests.config';
 import { AuthService } from 'src/app/services/business/auth.service';
 import { NavCatalogService, NavPage, normalizeSearch } from 'src/app/services/layout/nav-catalog.service';
 import { NavPrefsService } from 'src/app/services/layout/nav-prefs.service';
 import { WorkflowDelegationController } from 'src/base/APIs/WorkflowDelegationController';
+import { WorkflowApprovalController } from 'src/base/APIs/WorkflowApprovalController';
+import { AssetController } from 'src/base/APIs/AssetController';
 import { RolesEnum } from 'src/base/enums/RolesEnum.enum';
 import { HttpService } from 'src/base/services/http.service';
 
 interface PaletteEntry {
-  kind: 'page' | 'action' | 'person';
+  kind: 'page' | 'action' | 'person' | 'approval' | 'asset';
+  /** router state (an approval carries its row to the details page) */
+  state?: any;
   icon: string;
   /** already translated */
   label: string;
@@ -86,7 +90,9 @@ const MAX_PAGES = 8;
         background: var(--brand-surface-soft); color: var(--brand-text-muted);
         i-tabler { width: 18px; height: 18px; }
         &.k-action { background: color-mix(in srgb, var(--brand-primary) 12%, transparent); color: var(--brand-primary); }
-        &.k-person { background: color-mix(in srgb, var(--brand-warning) 15%, transparent); color: var(--brand-warning); } }
+        &.k-person { background: color-mix(in srgb, var(--brand-warning) 15%, transparent); color: var(--brand-warning); }
+        &.k-approval { background: color-mix(in srgb, var(--brand-danger) 12%, transparent); color: var(--brand-danger); }
+        &.k-asset { background: var(--brand-secondary-lighter); color: var(--brand-primary); } }
       .cp-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
       .cp-label { font-size: 14px; }
       .cp-hint { font-size: 12px; color: var(--brand-text-subtle); }
@@ -106,9 +112,12 @@ export class CommandPaletteComponent implements OnInit, OnDestroy {
   active = 0;
   loadingPeople = false;
   private people: PaletteEntry[] = [];
+  private approvals: PaletteEntry[] = [];
+  private assets: PaletteEntry[] = [];
   private people$ = new Subject<string>();
   private sub?: Subscription;
   private readonly canSearchPeople: boolean;
+  private readonly canSearchAssets: boolean;
 
   constructor(
     private ref: MatDialogRef<CommandPaletteComponent>,
@@ -120,6 +129,7 @@ export class CommandPaletteComponent implements OnInit, OnDestroy {
     auth: AuthService
   ) {
     this.canSearchPeople = auth.checkIfRoleExists([RolesEnum.Admin, RolesEnum.HR, RolesEnum.SuperAdmin]);
+    this.canSearchAssets = auth.checkIfRoleExists([RolesEnum.Admin, RolesEnum.HR, RolesEnum.SuperAdmin, RolesEnum.ITSupport]);
   }
 
   ngOnInit(): void {
@@ -129,18 +139,50 @@ export class CommandPaletteComponent implements OnInit, OnDestroy {
         distinctUntilChanged(),
         switchMap((q) => {
           this.loadingPeople = q.length >= 2;
-          return q.length >= 2 ? this.http.GET(WorkflowDelegationController.searchUsers, [{ key: 'search', value: q }]) : of(null);
+          if (q.length < 2) return of(null);
+          // people (HR / admin), the approvals waiting for me (everyone) and assets (asset roles), together
+          const safe = (o: any) => o.pipe(catchError(() => of(null)));
+          return forkJoin({
+            people: this.canSearchPeople ? safe(this.http.GET(WorkflowDelegationController.searchUsers, [{ key: 'search', value: q }])) : of(null),
+            approvals: safe(this.http.GET(WorkflowApprovalController.pendingForApprove, [
+              { key: 'SearchProperty', value: q as any },
+              { key: 'PageIndex', value: 1 as any },
+              { key: 'PageSize', value: 5 as any },
+            ])),
+            assets: this.canSearchAssets ? safe(this.http.GET(AssetController.getAll, [
+              { key: 'SearchProperty', value: q as any },
+              { key: 'PageIndex', value: 1 as any },
+              { key: 'PageSize', value: 5 as any },
+            ])) : of(null),
+          });
         })
       )
-      .subscribe((r) => {
+      .subscribe((r: any) => {
         this.loadingPeople = false;
-        const rows: any[] = r?.isSuccess && Array.isArray(r.data) ? r.data : [];
-        this.people = rows.slice(0, 6).map((u) => ({
+        const rows = (x: any): any[] => (x?.isSuccess && Array.isArray(x.data) ? x.data : []);
+        const t = (k: string) => this.translate.instant(k);
+        this.people = rows(r?.people).slice(0, 6).map((u) => ({
           kind: 'person' as const,
           icon: 'user',
           label: u.name,
           hint: [u.code, u.jobName].filter(Boolean).join(' · '),
           route: '/users/user/' + u.id,
+        }));
+        this.approvals = rows(r?.approvals).slice(0, 5).map((a) => ({
+          kind: 'approval' as const,
+          icon: 'checklist',
+          label: a.requestDetails?.title || a.requesterUserName || '#' + a.workflowInstance?.targetEntityId,
+          hint: [a.requesterUserName, a.workflowInstance?.targetEntity ? t('workflow.targetEntities.' + a.workflowInstance.targetEntity) : ''].filter((x: string) => x && !x.startsWith('workflow.targetEntities.')).join(' · '),
+          route: `/request-management/request-details/${a.workflowInstance?.targetEntity}/${a.workflowInstance?.targetEntityId}`,
+          state: { data: a },
+        }));
+        this.assets = rows(r?.assets).slice(0, 5).map((a) => ({
+          kind: 'asset' as const,
+          icon: 'device-laptop',
+          label: a.assetName,
+          hint: [a.assetId, a.workerName].filter(Boolean).join(' · '),
+          route: '/assets/list',
+          queryParams: { q: a.assetId },
         }));
         this.compose();
       });
@@ -158,8 +200,12 @@ export class CommandPaletteComponent implements OnInit, OnDestroy {
 
   search(): void {
     this.active = 0;
-    if (this.canSearchPeople) this.people$.next(this.query.trim());
-    if (this.query.trim().length < 2) this.people = [];
+    this.people$.next(this.query.trim());
+    if (this.query.trim().length < 2) {
+      this.people = [];
+      this.approvals = [];
+      this.assets = [];
+    }
     this.compose();
   }
 
@@ -179,7 +225,7 @@ export class CommandPaletteComponent implements OnInit, OnDestroy {
 
   open(e: PaletteEntry): void {
     this.ref.close();
-    this.router.navigate([e.route], { queryParams: e.queryParams });
+    this.router.navigate([e.route], { queryParams: e.queryParams, state: e.state });
   }
 
   private compose(): void {
@@ -224,7 +270,9 @@ export class CommandPaletteComponent implements OnInit, OnDestroy {
       const acts = actions.filter((a) => normalizeSearch(a.label).includes(q));
       if (acts.length) groups.push({ title: t('nav.palette.actions'), entries: acts });
       if (pages.length) groups.push({ title: t('nav.palette.pages'), entries: pages });
+      if (this.approvals.length) groups.push({ title: t('nav.palette.approvals'), entries: this.approvals });
       if (this.people.length) groups.push({ title: t('nav.palette.people'), entries: this.people });
+      if (this.assets.length) groups.push({ title: t('nav.palette.assets'), entries: this.assets });
     }
     this.groups = groups;
     this.flat = groups.flatMap((g) => g.entries);
