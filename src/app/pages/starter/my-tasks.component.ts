@@ -4,6 +4,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterModule } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import { TablerIconsModule } from 'angular-tabler-icons';
+import { SetupBannerComponent } from './setup-banner.component';
 import { Observable, catchError, map, of } from 'rxjs';
 import { AuthService } from 'src/app/services/business/auth.service';
 import { NavBadgeService } from 'src/app/services/layout/nav-badge.service';
@@ -29,8 +30,10 @@ interface TaskTile {
 @Component({
   selector: 'app-my-tasks',
   standalone: true,
-  imports: [CommonModule, RouterModule, TranslateModule, TablerIconsModule],
+  imports: [CommonModule, RouterModule, TranslateModule, TablerIconsModule, SetupBannerComponent],
   template: `
+    <!-- company admins: what the company still has to set up -->
+    <app-setup-banner></app-setup-banner>
     <section class="mt" [attr.aria-label]="'myTasks.title' | translate">
       <div class="mt-head">
         <h3>{{ 'myTasks.title' | translate }}</h3>
