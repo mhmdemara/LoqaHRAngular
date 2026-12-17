@@ -295,8 +295,10 @@
       "shiftEndTime": "نهاية الشيفت",
       "status": "الحالة",
       "approvedBy": "وُفق عليها بواسطة",
-      "approvedOn": "تاريخ الموافقة"
-    }
+      "approvedOn": "تاريخ الموافقة",
+      "managerName": "المدير المباشر"
+    },
+    "directOnly": "فريقي المباشر فقط"
   },
   "permissionRequest": {
     "NO.": "رقم",

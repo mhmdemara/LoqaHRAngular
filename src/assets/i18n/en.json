@@ -373,8 +373,10 @@
       "shiftEndTime": "Shift End",
       "status": "Status",
       "approvedBy": "Approved By",
-      "approvedOn": "Approved On"
-    }
+      "approvedOn": "Approved On",
+      "managerName": "Direct manager"
+    },
+    "directOnly": "My direct reports only"
   },
   "trainingRequest": {
     "NO.": "NO.",
