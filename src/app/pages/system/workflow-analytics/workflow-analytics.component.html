@@ -53,11 +53,11 @@
           <span class="l">{{ 'workflowAnalytics.onTime' | translate }}</span>
           <span class="sub" *ngIf="data.onTimePercent == null">{{ 'workflowAnalytics.noSla' | translate }}</span>
         </div>
-        <div class="kpi" [class.bad]="data.overdueNow > 0">
+        <a class="kpi kpi--link" [class.bad]="data.overdueNow > 0" routerLink="/request-management/all-pending-requests" [title]="'dash.source.open' | translate">
           <span class="v">{{ data.overdueNow }}</span>
           <span class="l">{{ 'workflowAnalytics.overdueNow' | translate }}</span>
           <span class="sub">{{ 'workflowAnalytics.escalationsN' | translate: { n: data.escalations } }}</span>
-        </div>
+        </a>
       </div>
 
       <!-- ------------------------------------------------ overdue now -->
@@ -69,7 +69,7 @@
         <table mat-table [dataSource]="data.overdue" class="w-100">
           <ng-container matColumnDef="type">
             <th mat-header-cell *matHeaderCellDef>{{ 'workflowAnalytics.type' | translate }}</th>
-            <td mat-cell *matCellDef="let o">{{ ('workflow.targetEntities.' + o.targetEntity) | translate }} <small class="muted-text">#{{ o.targetEntityId }}</small></td>
+            <td mat-cell *matCellDef="let o"><a class="drill-txt" routerLink="/request-management/all-pending-requests" [queryParams]="{ type: o.targetEntity }">{{ ('workflow.targetEntities.' + o.targetEntity) | translate }}</a> <small class="muted-text">#{{ o.targetEntityId }}</small></td>
           </ng-container>
           <ng-container matColumnDef="requester">
             <th mat-header-cell *matHeaderCellDef>{{ 'workflowAnalytics.requester' | translate }}</th>
@@ -108,7 +108,7 @@
         <table mat-table [dataSource]="data.byType" class="w-100">
           <ng-container matColumnDef="type">
             <th mat-header-cell *matHeaderCellDef>{{ 'workflowAnalytics.type' | translate }}</th>
-            <td mat-cell *matCellDef="let t">{{ ('workflow.targetEntities.' + t.targetEntity) | translate }}</td>
+            <td mat-cell *matCellDef="let t"><a class="drill-txt" routerLink="/request-management/all-pending-requests" [queryParams]="{ type: t.targetEntity }" [title]="'dash.source.openPending' | translate">{{ ('workflow.targetEntities.' + t.targetEntity) | translate }}</a></td>
           </ng-container>
           <ng-container matColumnDef="requests">
             <th mat-header-cell *matHeaderCellDef>{{ 'workflowAnalytics.requests' | translate }}</th>
@@ -157,7 +157,7 @@
         <table mat-table [dataSource]="data.approvers" class="w-100">
           <ng-container matColumnDef="name">
             <th mat-header-cell *matHeaderCellDef>{{ 'workflowAnalytics.approver' | translate }}</th>
-            <td mat-cell *matCellDef="let a">{{ a.name }}</td>
+            <td mat-cell *matCellDef="let a"><a class="drill-txt" routerLink="/request-management/all-pending-requests" [queryParams]="{ assignee: a.userId }" [title]="'dash.source.openPending' | translate">{{ a.name }}</a></td>
           </ng-container>
           <ng-container matColumnDef="decided">
             <th mat-header-cell *matHeaderCellDef>{{ 'workflowAnalytics.decided' | translate }}</th>
@@ -185,7 +185,7 @@
       </div>
       <ng-template #noData><div class="empty small">{{ 'workflowAnalytics.noData' | translate }}</div></ng-template>
 
-      <div class="ess-note m-t-16">{{ 'workflowAnalytics.howTo' | translate }}</div>
+      <div class="ess-note m-t-16">{{ 'workflowAnalytics.howTo' | translate }} {{ 'dash.source.workflowNote' | translate }}</div>
     </ng-container>
   </mat-card-content>
 </mat-card>

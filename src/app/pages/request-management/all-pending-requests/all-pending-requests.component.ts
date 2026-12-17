@@ -63,10 +63,19 @@ export class AllPendingRequestsComponent
   ngOnInit() {
     this.imageBaseUrl = BaseImageURL;
     this.initForm();
+    // opened from a dashboard: ?type=<request type> and / or ?assignee=<approver user id>
+    const q = this.activatedRoute?.snapshot.queryParamMap;
+    const assignee = Number(q?.get('assignee')) || null;
+    if (q?.get('type') || assignee) this.filters = { targetEntity: q?.get('type') || null, assignedToUserId: assignee };
     this.GetAll();
   }
 
-  ngAfterViewInit() { }
+  ngAfterViewInit() {
+    // show the dashboard's filter in the filter bar
+    if (this.filtersBar && (this.filters.targetEntity || this.filters.assignedToUserId)) {
+      setTimeout(() => (this.filtersBar!.v = { ...this.filtersBar!.v, ...this.filters }));
+    }
+  }
 
   initForm() {
     this.form = this.fb.group({

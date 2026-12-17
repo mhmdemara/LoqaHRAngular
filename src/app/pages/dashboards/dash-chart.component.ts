@@ -1,8 +1,9 @@
-import { Component, Input, OnChanges } from '@angular/core';
+import { Component, EventEmitter, Input, NgZone, OnChanges, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TranslateModule } from '@ngx-translate/core';
 import { NgApexchartsModule } from 'ng-apexcharts';
 import { BRAND_NEUTRALS, CHART_UI, chartColors } from 'src/base/config/brand';
+import { DashPick, DashSourceComponent, DrillLink } from './drill';
 
 export interface DashSeries {
   name: string;
@@ -12,9 +13,9 @@ export interface DashSeries {
 @Component({
   selector: 'app-dash-chart',
   standalone: true,
-  imports: [CommonModule, TranslateModule, NgApexchartsModule],
+  imports: [CommonModule, TranslateModule, NgApexchartsModule, DashSourceComponent],
   template: `
-    <section class="dc" [attr.aria-label]="title">
+    <section class="dc" [class.dc--pick]="clickable" [attr.aria-label]="title">
       <header class="dc__head">
         <div>
           <h3>{{ title }}</h3>
@@ -41,7 +42,9 @@ export interface DashSeries {
             <tbody>
               @for (c of categories; track $index; let i = $index) {
                 <tr>
-                  <th scope="row">{{ c }}</th>
+                  <th scope="row">
+                    @if (clickable) { <button type="button" class="dc__cat" (click)="emitPick(i, 0)">{{ c }}</button> } @else { {{ c }} }
+                  </th>
                   @for (s of series; track s.name) { <td>{{ format(s.data[i]) }}</td> }
                 </tr>
               }
@@ -65,6 +68,9 @@ export interface DashSeries {
           [markers]="markers"
         ></apx-chart>
       }
+      @if (sourceLabel) {
+        <app-dash-source [label]="sourceLabel" [link]="sourceLink" [hint]="clickable && hasData ? ('dash.source.clickHint' | translate) : ''"></app-dash-source>
+      }
     </section>
   `,
   styles: [
@@ -83,6 +89,8 @@ export interface DashSeries {
       th, td { padding: 7px 10px; border-bottom: 1px solid var(--brand-border-soft); text-align: start; white-space: nowrap; }
       thead th { color: var(--brand-text-muted); font-weight: 600; position: sticky; top: 0; background: var(--brand-surface); }
       td { font-variant-numeric: tabular-nums; }
+      .dc--pick ::ng-deep .apexcharts-series path, .dc--pick ::ng-deep .apexcharts-marker, .dc--pick ::ng-deep .apexcharts-bar-area { cursor: pointer; }
+      .dc__cat { border: 0; background: none; padding: 0; font: inherit; color: var(--brand-primary); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
     `,
   ],
 })
@@ -101,6 +109,25 @@ export class DashChartComponent implements OnChanges {
   /** suffix for tooltips / table, e.g. '%' or ' SAR' */
   @Input() unit = '';
   @Input() locale = 'ar';
+  /** "Source: …" line under the chart, and the link to all its records */
+  @Input() sourceLabel = '';
+  @Input() sourceLink: DrillLink | null = null;
+  /** a bar / point was clicked: open the records of that category */
+  @Output() pick = new EventEmitter<DashPick>();
+
+  constructor(private zone: NgZone) {}
+
+  get clickable(): boolean {
+    return this.pick.observed;
+  }
+
+  private lastPick = 0;
+  emitPick(index: number, series: number): void {
+    // apexcharts may report one click through two events
+    if (index < 0 || Date.now() - this.lastPick < 300) return;
+    this.lastPick = Date.now();
+    this.zone.run(() => this.pick.emit({ index, series: Math.max(series, 0) }));
+  }
 
   asTable = false;
   hasData = false;
@@ -138,6 +165,15 @@ export class DashChartComponent implements OnChanges {
       zoom: { enabled: false },
       fontFamily: 'inherit',
       animations: { enabled: false },
+      events: {
+        dataPointSelection: (_e: any, _c: any, cfg: any) => this.emitPick(cfg?.dataPointIndex ?? -1, cfg?.seriesIndex ?? 0),
+        markerClick: (_e: any, _c: any, cfg: any) => this.emitPick(cfg?.dataPointIndex ?? -1, cfg?.seriesIndex ?? 0),
+        // area / line: a click anywhere on the column of a point
+        click: (_e: any, _c: any, cfg: any) => {
+          if (this.type === 'area' || this.type === 'line') this.emitPick(cfg?.dataPointIndex ?? -1, cfg?.seriesIndex ?? 0);
+        },
+        xAxisLabelClick: (_e: any, _c: any, cfg: any) => this.emitPick(cfg?.labelIndex ?? -1, 0),
+      },
       parentHeightOffset: 0,
     };
     this.plotOptions = {

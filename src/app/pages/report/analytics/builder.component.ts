@@ -11,6 +11,7 @@ import {
   ReportFilter, ReportResult, blobErrorMessage, emptyConfig, saveBlob,
 } from './reports.models';
 import { RepChartType, RepSeries } from './rep-chart.component';
+import { DrillSpec, decodeDrill } from '../../dashboards/drill';
 
 /** translates field keys, operators and values of the builder (shared by the builder and the saved list) */
 export class BuilderText {
@@ -51,6 +52,17 @@ export class BuilderText {
   selector: 'app-rep-builder',
   template: `
     <app-page-header></app-page-header>
+    <!-- opened from a dashboard number: these are the records it was counted from -->
+    <div class="drill-banner" *ngIf="drill" role="status">
+      <mat-icon>manage_search</mat-icon>
+      <div class="db-text">
+        <b>{{ drill.title }}</b>
+        <span>{{ 'dash.source.builderNote' | translate: { n: result?.total ?? '…' } }}</span>
+      </div>
+      <a mat-stroked-button *ngIf="drill.back" [routerLink]="backPath" [queryParams]="backQuery">
+        <mat-icon>arrow_back</mat-icon>{{ 'dash.source.back' | translate }}
+      </a>
+    </div>
     <mat-card class="cardWithShadow theme-card">
       <mat-card-content>
         <div class="builder">
@@ -279,6 +291,8 @@ export class RepBuilderComponent implements OnInit {
   readonly chartTypes: ChartType[] = ['none', 'bar', 'line', 'pie'];
   text: BuilderText;
   byKey = (_: number, x: { key: string }) => x.key;
+  /** set when opened from a dashboard (?drill=) */
+  drill: DrillSpec | null = null;
 
   constructor(
     private http: HttpService,
@@ -295,10 +309,29 @@ export class RepBuilderComponent implements OnInit {
     this.http.GET(ReportsController.datasets).subscribe((res) => {
       this.datasets = listOf<Dataset>(res);
       const id = Number(this.route.snapshot.paramMap.get('id'));
+      this.drill = id ? null : decodeDrill(this.route.snapshot.queryParamMap.get('drill'));
       if (id) this.open(id);
+      else if (this.drill && this.datasets.some((d) => d.key === this.drill!.config.dataset)) this.openDrill(this.drill);
       else this.setDataset('employees');
     });
   }
+
+  /** a dashboard number: list its records with the dashboard's filters and run at once */
+  private openDrill(spec: DrillSpec): void {
+    this.mode = 'list';
+    this.setDataset(spec.config.dataset!);
+    const known = new Set((this.ds?.fields ?? []).map((f) => f.key));
+    const fields = (spec.config.fields ?? []).filter((f) => known.has(f));
+    if (fields.length) this.c.fields = fields;
+    this.c.filters = (spec.config.filters ?? []).filter((f) => known.has(f.field));
+    const [path, q] = (spec.back ?? '/').split('?');
+    this.backPath = path || '/';
+    this.backQuery = q ? Object.fromEntries(new URLSearchParams(q)) : {};
+    this.run();
+  }
+
+  backPath = '/';
+  backQuery: Record<string, string> = {};
 
   get ds(): Dataset | undefined {
     return this.datasets.find((d) => d.key === this.c.dataset);

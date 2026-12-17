@@ -1,3 +1,4 @@
+import { RouterModule } from '@angular/router';
 import { chartColors } from 'src/base/config/brand';
 import {
   Component,
@@ -48,7 +49,7 @@ import { MyTeamTodayComponent } from './my-team-today.component';
 @Component({
   selector: 'app-starter',
   standalone: true,
-  imports: [MaterialModule, TranslateModule, SharedModule, ChartComponent, MyTasksComponent, MyTeamTodayComponent],
+  imports: [MaterialModule, TranslateModule, SharedModule, RouterModule, ChartComponent, MyTasksComponent, MyTeamTodayComponent],
   templateUrl: './starter.component.html',
   styleUrls: ['./starter.component.scss'],
   encapsulation: ViewEncapsulation.None,

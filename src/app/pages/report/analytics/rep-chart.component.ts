@@ -1,4 +1,4 @@
-import { Component, Input, OnChanges } from '@angular/core';
+import { Component, EventEmitter, Input, NgZone, OnChanges, Output } from '@angular/core';
 import { CHART_UI, STATUS_COLORS, chartColors } from 'src/base/config/brand';
 
 export type RepChartType = 'bar' | 'hbar' | 'line' | 'donut' | 'combo' | 'stacked';
@@ -11,7 +11,7 @@ export interface RepSeries { name: string; data: number[]; type?: 'column' | 'li
 @Component({
   selector: 'app-rep-chart',
   template: `
-    <div class="rep-chart" *ngIf="ready; else empty">
+    <div class="rep-chart" [class.pick]="pick.observed" *ngIf="ready; else empty">
       <apx-chart
         [series]="opts.series"
         [chart]="opts.chart"
@@ -33,6 +33,7 @@ export interface RepSeries { name: string; data: number[]; type?: 'column' | 'li
   styles: [
     `
       .rep-chart { direction: ltr; min-height: 60px; }
+      .rep-chart.pick ::ng-deep .apexcharts-series path, .rep-chart.pick ::ng-deep .apexcharts-marker, .rep-chart.pick ::ng-deep .apexcharts-pie-area { cursor: pointer; }
       .rep-chart-empty { padding: 32px 8px; text-align: center; color: var(--brand-text-muted); font-size: 13px; }
     `,
   ],
@@ -49,8 +50,20 @@ export class RepChartComponent implements OnChanges {
   /** the line of a combo chart is a rate (second axis, suffix %) */
   @Input() lineSuffix = '%';
 
+  /** a bar / slice / point was clicked (index of the label, index of the series) */
+  @Output() pick = new EventEmitter<{ index: number; series: number }>();
+
   opts: any = {};
   ready = false;
+  private lastPick = 0;
+
+  constructor(private zone: NgZone) {}
+
+  private emitPick(index: number, series: number): void {
+    if (index == null || index < 0 || Date.now() - this.lastPick < 300) return;
+    this.lastPick = Date.now();
+    this.zone.run(() => this.pick.emit({ index, series: Math.max(series ?? 0, 0) }));
+  }
 
   ngOnChanges(): void {
     const hasData = this.series.some((s) => s.data.some((v) => v));
@@ -58,7 +71,13 @@ export class RepChartComponent implements OnChanges {
     if (!this.ready) return;
     const fmt = (suffix: string) => (v: number) => (v == null ? '' : `${Math.round(v * 10) / 10}${suffix}`);
     const base = {
-      chart: { type: 'bar', height: this.height, fontFamily: 'inherit', foreColor: CHART_UI.text, toolbar: { show: false }, animations: { enabled: false } },
+      chart: {
+        type: 'bar', height: this.height, fontFamily: 'inherit', foreColor: CHART_UI.text, toolbar: { show: false }, animations: { enabled: false },
+        events: {
+          dataPointSelection: (_e: any, _c: any, cfg: any) => this.emitPick(cfg?.dataPointIndex, cfg?.seriesIndex),
+          markerClick: (_e: any, _c: any, cfg: any) => this.emitPick(cfg?.dataPointIndex, cfg?.seriesIndex),
+        },
+      },
       grid: { borderColor: CHART_UI.grid, strokeDashArray: 3 },
       dataLabels: { enabled: false },
       legend: { show: this.series.length > 1, position: 'top', horizontalAlign: 'left' },

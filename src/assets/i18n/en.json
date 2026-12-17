@@ -1452,7 +1452,8 @@
       "fixedAssets": "Fixed assets",
       "erpSync": "D365 sync",
       "companySetup": "Company setup",
-      "emailServer": "E-mail server"
+      "emailServer": "E-mail server",
+      "dashboardsHub": "All dashboards & reports"
     },
     "groups": {
       "myEvaluation": "My evaluations",
@@ -3454,7 +3455,9 @@
       "noCycle": "No active review cycle",
       "expenses": "Approved expenses",
       "expensesPending": "{{n}} SAR awaiting approval",
-      "loans": "Approved loans"
+      "loans": "Approved loans",
+      "vacancies": "{{v}} vacancies,",
+      "applicants": "{{n}} applicants"
     },
     "charts": {
       "requestsTrend": "Requests per month by type",
@@ -3557,6 +3560,27 @@
       "plan": "Plan",
       "status": "Status",
       "joined": "Joined"
+    },
+    "source": {
+      "label": "Source",
+      "open": "Show records",
+      "back": "Back to the dashboard",
+      "builderNote": "These are the records the number was counted from ({{n}} records). Change the filters, save the report or export it.",
+      "clickHint": "Click a bar or a slice to see its records.",
+      "typeHint": "Click a type to open its list, or a status color to see those requests.",
+      "openAttendance": "Open the attendance report of this day",
+      "openPending": "Open the pending approvals",
+      "today": "Click a number to see the employees.",
+      "requests": "Self-service requests (by request date)",
+      "attendance": "Fingerprint logs (first check-in of each employee per day)",
+      "leavesApproved": "Approved leave requests",
+      "employees": "Employee file (active)",
+      "employeesFile": "Employee file (joining date and employee data)",
+      "applications": "Job applications (by application date)",
+      "approvals": "Pending approval steps",
+      "separations": "Separations (last working day)",
+      "workflowNote": "Click a request type or an approver to open the pending approvals.",
+      "pastDate": "Records open for today's date only. Pick today to click the numbers."
     }
   },
   "blog": {
@@ -5982,7 +6006,8 @@
       "source": "Source",
       "stage": "Stage",
       "appliedAt": "Applied on",
-      "stageChangedAt": "Stage changed on"
+      "stageChangedAt": "Stage changed on",
+      "team": "Team"
     },
     "fn": {
       "count": "Count",
@@ -6535,5 +6560,96 @@
     "test": "Send a test e-mail",
     "saveFirst": "Save the changes before testing.",
     "saved": "Saved"
+  },
+  "dashHub": {
+    "title": "Dashboards & reports",
+    "intro": "Every dashboard and report you can open, in one place. Each card says what it answers and where its numbers come from.",
+    "switcher": "Switch dashboard",
+    "all": "All dashboards",
+    "drillNote": "On every dashboard: click a number, a chart bar or a table row to see the records it was counted from.",
+    "groups": {
+      "me": "Mine",
+      "team": "My team",
+      "company": "Company",
+      "hrReports": "HR reports",
+      "platform": "Platform"
+    },
+    "items": {
+      "home": {
+        "title": "Dashboard",
+        "desc": "What waits for your action, your leave balance, absences this month and your team today.",
+        "source": "Your requests, attendance and leave balance"
+      },
+      "teamAttendance": {
+        "title": "Team attendance",
+        "desc": "Check-in and check-out of your whole team, every level, for a day or a period.",
+        "source": "Fingerprint logs, work schedules, approved leaves"
+      },
+      "teamAttendanceReport": {
+        "title": "Team attendance report",
+        "desc": "Lateness and absence of your team over a period.",
+        "source": "Fingerprint logs and work schedules"
+      },
+      "company": {
+        "title": "Company dashboard",
+        "desc": "Attendance today, pending approvals, requests, turnover, recruitment and expenses.",
+        "source": "Employee file, requests, fingerprint, recruitment, evaluation"
+      },
+      "attendanceDaily": {
+        "title": "Daily attendance report",
+        "desc": "Who came, who was late and who did not check in on a day.",
+        "source": "Fingerprint logs"
+      },
+      "workflows": {
+        "title": "Approval analytics",
+        "desc": "Time to decision, SLA compliance, overdue now and each approver's performance.",
+        "source": "Approval workflow steps"
+      },
+      "recruitment": {
+        "title": "Recruitment dashboard",
+        "desc": "Vacancies, applications, interviews, offers and hires.",
+        "source": "Job applications and openings"
+      },
+      "overview": {
+        "title": "Workforce",
+        "desc": "Headcount, Saudization, ages, years of service, contracts and gender.",
+        "source": "Employee file"
+      },
+      "turnover": {
+        "title": "Turnover",
+        "desc": "Hires and separations per month, turnover rate and reasons.",
+        "source": "Employee file and separations"
+      },
+      "nitaqat": {
+        "title": "Nitaqat",
+        "desc": "Saudization ratio, the company's band and what it takes to move up.",
+        "source": "Employee file (nationality, salary, disability)"
+      },
+      "payroll": {
+        "title": "Payroll",
+        "desc": "Salary cost by pay item, department and salary band.",
+        "source": "Employee file and contracts"
+      },
+      "learning": {
+        "title": "Learning & talent",
+        "desc": "Training hours, mandatory training compliance, talent and succession.",
+        "source": "Training records and talent reviews"
+      },
+      "leaveBalance": {
+        "title": "Leave balances",
+        "desc": "Each employee's balance of each leave type.",
+        "source": "Leave balances and approved requests"
+      },
+      "builder": {
+        "title": "Report builder",
+        "desc": "A custom report on any data with your own filters and columns, saved and exported.",
+        "source": "Employees, separations, contracts, leaves, training, penalties, recruitment"
+      },
+      "platform": {
+        "title": "Platform dashboard",
+        "desc": "Subscribed companies, usage, errors and background jobs.",
+        "source": "Every company on the platform"
+      }
+    }
   }
 }

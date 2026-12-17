@@ -16,6 +16,7 @@ import { PageTabsComponent } from './page-tabs/page-tabs.component';
 import { CommandPaletteService } from './command-palette/command-palette.component';
 import { DirectionService } from '../../services/layout/direction.service';
 import { HttpActivityService } from 'src/base/services/http-activity.service';
+import { DashSwitcherComponent } from 'src/app/pages/dashboards/dash-switcher.component';
 
 const MOBILE_VIEW = 'screen and (max-width: 768px)';
 const TABLET_VIEW = 'screen and (min-width: 769px) and (max-width: 1024px)';
@@ -36,6 +37,7 @@ const BELOWMONITOR = 'screen and (max-width: 1023px)';
     TablerIconsModule,
     HeaderComponent,
     PageTabsComponent,
+    DashSwitcherComponent,
   ],
   templateUrl: './full.component.html',
   styleUrls: [],

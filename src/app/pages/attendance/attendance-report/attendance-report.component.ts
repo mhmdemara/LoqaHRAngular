@@ -100,7 +100,8 @@ export class AttendanceReportComponent
   initForm() {
     this.form = this.fb.group({
       name: new FormControl<string>(''),
-      transDate: new FormControl<Date>(null),
+      // ?date=yyyy-MM-dd: opened from a dashboard (attendance of that day)
+      transDate: new FormControl<string | null>(this.activatedRoute?.snapshot.queryParamMap.get('date') || null),
       pageSize: new FormControl<number>(this.initialPageSize),
       sortKey: new FormControl<string>(''),
       sortDirection: new FormControl<string>(''),
@@ -176,8 +177,8 @@ export class AttendanceReportComponent
       value: '',
     };
     if (this.form.value['transDate']) {
-      transDate = this.form.value['transDate'];
-    } 
+      transDate = { key: 'transDate', value: this.form.value['transDate'] };
+    }
     queryParams.push(transDate);
 
     if (this.form.value['name']) {
