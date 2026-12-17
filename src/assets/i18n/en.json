@@ -6451,5 +6451,11 @@
     "reason": "Reason (required)",
     "confirm": "Forward",
     "done": "Approval forwarded"
+  },
+  "notifications": {
+    "title": "Notifications",
+    "unread": "{{count}} unread",
+    "markAll": "Mark all as read",
+    "empty": "No notifications"
   }
 }
