@@ -51,7 +51,7 @@
     <div class="row">
       <div class="col-4">
         <h5>{{'leaveRequestDetails.status' | translate}}</h5>
-        <span class="info">{{ defaults.status ? (('statuses.' + defaults.status) | translate) : '' }}</span>
+        <span class="info"><app-status-badge *ngIf="defaults.status" [status]="defaults.status"></app-status-badge></span>
       </div>
       <div class="col-4">
         <h5>{{'leaveRequestDetails.createdOn' | translate}}</h5>

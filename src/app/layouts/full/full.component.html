@@ -19,6 +19,8 @@
   <!-- Main Content -->
   <!-- ============================================================== -->
   <mat-sidenav-content class="contentWrapper" #content>
+    <!-- thin loading bar while an API call is slower than 250ms -->
+    <div class="http-bar" *ngIf="activity.busy()" role="progressbar" aria-busy="true"></div>
     <!-- ============================================================== -->
     <!-- VerticalHeader -->
     <!-- ============================================================== -->
