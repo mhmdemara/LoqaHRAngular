@@ -105,7 +105,7 @@
                 <h6 class="mat-subtitle-1 text-truncate-2 f-s-15 f-w-600">
                   {{element.lastName}} <!--{{element.firstName}}-->
                 </h6>
-                <span class="f-s-14 mat-body-1">{{ element.status ? (('statuses.' + element.status) | translate) : '' }}</span>
+                <span class="f-s-14 mat-body-1"><app-status-badge *ngIf="element.status" [status]="element.status"></app-status-badge></span>
               </div>
             </div>
           </td>

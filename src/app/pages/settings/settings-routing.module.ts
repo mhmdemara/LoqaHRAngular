@@ -18,6 +18,22 @@ const routes: Routes = [
       import('./company-settings/company-settings.component').then((m) => m.CompanySettingsComponent),
   },
   {
+    // what the company still has to configure
+    path: 'setup',
+    canActivate: [roleGuard],
+    data: { roles: [RolesEnum.Admin, RolesEnum.SuperAdmin] },
+    loadComponent: () =>
+      import('./company-setup/company-setup.component').then((m) => m.CompanySetupComponent),
+  },
+  {
+    // the company's e-mail server (SMTP)
+    path: 'email',
+    canActivate: [roleGuard],
+    data: { roles: [RolesEnum.Admin, RolesEnum.SuperAdmin] },
+    loadComponent: () =>
+      import('./email-server/email-server.component').then((m) => m.EmailServerComponent),
+  },
+  {
     path: 'basic-settings',
     component: BasicSettingsComponent,
   },

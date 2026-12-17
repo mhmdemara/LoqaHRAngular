@@ -300,7 +300,9 @@ export const navSections: NavSection[] = [
     workspace: 'admin',
     roles: HR,
     items: [
+      { label: 'companySetup', icon: 'checklist', route: '/settings/setup', roles: ADMINS, hub: 'settings', hubGroup: 'company', keywords: 'setup onboarding إعداد' },
       { label: 'companySettings', icon: 'adjustments-horizontal', route: '/settings/company', roles: ADMINS, hub: 'settings', hubGroup: 'company', keywords: 'erp dynamics' },
+      { label: 'emailServer', icon: 'mail-cog', route: '/settings/email', roles: ADMINS, hub: 'settings', hubGroup: 'company', keywords: 'smtp email mail بريد' },
       { label: 'basicSettings', icon: 'settings', route: '/settings/basic-settings', hub: 'settings', hubGroup: 'company' },
       { label: 'branches', icon: 'building', route: '/branches/branches-list', hub: 'settings', hubGroup: 'company' },
       { label: 'dashboardSettings', icon: 'layout-board', route: '/settings/dashboard-settings', hub: 'settings', hubGroup: 'company' },
