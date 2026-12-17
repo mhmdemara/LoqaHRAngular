@@ -22,7 +22,7 @@ import { ExportService } from 'src/app/services/business/export.service';
 import { AlertService } from 'src/base/services/alert.service';
 import { ActionCommentDialogComponent } from '../action-comment-dialog/action-comment-dialog.component';
 
-import { ApprovalFilters, ApprovalFiltersComponent, approvalFilterParams } from '../approval-shared/approval-shared';
+import { ApprovalFilters, ApprovalFiltersComponent, approvalFilterParams, openForwardDialog } from '../approval-shared/approval-shared';
 import { NavBadgeService } from 'src/app/services/layout/nav-badge.service';
 
 @Component({
@@ -185,6 +185,16 @@ export class PendingRequestsForActionComponent
           this.GetAll();
         });
       });
+  }
+
+  /** The approver hands his own waiting step to someone else (reason required). */
+  async forward(row: any): Promise<void> {
+    const label = [row?.requestDetails?.title, row?.requesterUserName].filter((x: any) => x).join(' · ');
+    if (await openForwardDialog(this.dialog, { id: row.id, label })) {
+      this.selected.delete(row.id);
+      this.navBadges.refresh();
+      this.GetAll();
+    }
   }
 
   viewDetails(dto: any) {

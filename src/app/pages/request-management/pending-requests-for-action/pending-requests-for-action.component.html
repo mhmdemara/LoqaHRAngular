@@ -147,6 +147,10 @@
                 <mat-icon>close</mat-icon>
                 {{ 'actions.reject' | translate }}
               </button>
+              <button mat-icon-button *ngIf="element.canForward" [disabled]="busyId === element.id || bulkBusy"
+                [matTooltip]="'approvalForward.action' | translate" (click)="forward(element)">
+                <mat-icon>forward</mat-icon>
+              </button>
             </div>
           </td>
         </ng-container>

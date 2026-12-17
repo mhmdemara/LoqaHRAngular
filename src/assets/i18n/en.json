@@ -6421,5 +6421,15 @@
       "TravelRequests": "Business trip",
       "Assets": "Asset (edited values)"
     }
+  },
+  "approvalForward": {
+    "action": "Forward to someone else",
+    "title": "Forward approval",
+    "hint": "The request moves from you to the person you choose, who will approve or reject it. The reason shows in the request's steps.",
+    "to": "Forward to",
+    "searchHint": "Type a name or employee number",
+    "reason": "Reason (required)",
+    "confirm": "Forward",
+    "done": "Approval forwarded"
   }
 }
