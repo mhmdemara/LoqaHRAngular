@@ -4,12 +4,12 @@ import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { AssetController } from 'src/base/APIs/AssetController';
 import { AlertService } from 'src/base/services/alert.service';
 import { HttpService } from 'src/base/services/http.service';
-import { ASSET_PRIORITIES, Asset, AssetClassification, AssetUpdateRequest } from './assets.models';
+import { ASSET_PRIORITIES, Asset, AssetBranch, AssetClassification, AssetUpdateRequest } from './assets.models';
 
 /**
- * Request an edit of an asset (admin / ITSupport). Every field can change except the asset number;
+ * Correct an asset's values (admin / ITSupport). Every field can change except the asset number;
  * the financial fields (group, type, acquisition date) are D365 only and shown read-only.
- * The request goes to the approval workflow; after the final approval it is applied and sent to D365.
+ * Saved directly on the asset, then sent to D365. A change of the branch sends the asset for approval again.
  */
 @Component({
   selector: 'app-asset-edit-dialog',
@@ -24,13 +24,19 @@ import { ASSET_PRIORITIES, Asset, AssetClassification, AssetUpdateRequest } from
         <div><small>{{ 'assets.fields.assetType' | translate }}</small><span>{{ data.asset.assetType || '—' }}</span></div>
         <div><small>{{ 'assets.fields.acquisitionDate' | translate }}</small><span>{{ data.asset.acquisitionDate | date: 'yyyy-MM-dd' }}</span></div>
         <div><small>{{ 'assets.fields.department' | translate }}</small><span>{{ data.asset.departmentCode || '—' }}</span></div>
-        <div><small>{{ 'assets.fields.branch' | translate }}</small><span>{{ data.asset.branchCode || '—' }}</span></div>
       </div>
 
       <div class="grid-2">
         <mat-form-field appearance="outline" subscriptSizing="dynamic">
           <mat-label>{{ 'assets.fields.assetName' | translate }}</mat-label>
           <input matInput formControlName="assetName" maxlength="120" required />
+        </mat-form-field>
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>{{ 'assets.fields.branch' | translate }}</mat-label>
+          <mat-select formControlName="branchCode">
+            <mat-option *ngFor="let b of branches" [value]="b.code"><span dir="ltr">{{ b.code }}</span><ng-container *ngIf="b.name !== b.code"> · {{ b.name }}</ng-container></mat-option>
+          </mat-select>
+          <mat-hint *ngIf="branchChanged" style="color:#b45309">{{ 'assets.edit.branchHint' | translate }}</mat-hint>
         </mat-form-field>
         <mat-form-field appearance="outline" subscriptSizing="dynamic">
           <mat-label>{{ 'assets.fields.classification' | translate }}</mat-label>
@@ -84,15 +90,11 @@ import { ASSET_PRIORITIES, Asset, AssetClassification, AssetUpdateRequest } from
           <input matInput formControlName="modelYear" maxlength="20" dir="ltr" />
         </mat-form-field>
       </div>
-      <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-100">
-        <mat-label>{{ 'assets.edit.reason' | translate }}</mat-label>
-        <textarea matInput formControlName="reason" maxlength="500" rows="2"></textarea>
-      </mat-form-field>
     </mat-dialog-content>
     <mat-dialog-actions align="end">
       <button mat-button type="button" mat-dialog-close>{{ 'actions.cancel' | translate }}</button>
       <button mat-flat-button color="primary" type="button" (click)="save()" [disabled]="busy || form.invalid">
-        <mat-icon>send</mat-icon>{{ 'assets.edit.send' | translate }}
+        <mat-icon>save</mat-icon>{{ 'actions.save' | translate }}
       </button>
     </mat-dialog-actions>
   `,
@@ -101,6 +103,7 @@ import { ASSET_PRIORITIES, Asset, AssetClassification, AssetUpdateRequest } from
 export class AssetEditDialogComponent implements OnInit {
   readonly priorities = ASSET_PRIORITIES;
   classifications: AssetClassification[] = [];
+  branches: AssetBranch[] = [];
   busy = false;
   form: FormGroup;
 
@@ -114,6 +117,7 @@ export class AssetEditDialogComponent implements OnInit {
     const a = data.asset;
     this.form = this.fb.group({
       assetName: [a.assetName ?? '', [Validators.required, Validators.maxLength(120)]],
+      branchCode: [a.branchCode || null],
       classification: [a.classification ?? null],
       priority: [a.priority ?? 'None'],
       expectedDeliveryDate: [a.expectedDeliveryDate ? String(a.expectedDeliveryDate).substring(0, 10) : null],
@@ -125,11 +129,20 @@ export class AssetEditDialogComponent implements OnInit {
       make: [a.make ?? ''],
       model: [a.model ?? ''],
       modelYear: [a.modelYear ?? ''],
-      reason: [''],
     });
   }
 
+  get branchChanged(): boolean {
+    const v = this.form.value.branchCode;
+    return !!v && (v || '').toLowerCase() !== (this.data.asset.branchCode || '').toLowerCase();
+  }
+
   ngOnInit(): void {
+    this.http.GET(AssetController.branches).subscribe((res) => {
+      this.branches = res.isSuccess && Array.isArray(res.data) ? res.data : [];
+      const cur = this.data.asset.branchCode;
+      if (cur && !this.branches.some((b) => b.code.toLowerCase() === cur.toLowerCase())) this.branches = [{ code: cur, name: cur }, ...this.branches];
+    });
     this.http.GET(AssetController.classifications).subscribe((res) => {
       this.classifications = res.isSuccess && Array.isArray(res.data) ? res.data : [];
       // keep the current value selectable even when D365 does not list it
@@ -148,9 +161,13 @@ export class AssetEditDialogComponent implements OnInit {
       expectedDeliveryDate: v.expectedDeliveryDate ? `${v.expectedDeliveryDate}T00:00:00` : null,
     };
     this.busy = true;
-    this.http.POST(AssetController.requestUpdate, body).subscribe((res) => {
+    this.http.POST(AssetController.update, body).subscribe((res) => {
       this.busy = false;
-      if (this.alert.fromResponse(res, 'assets.edit.sent')) this.ref.close(true);
+      if (!this.alert.fromResponse(res)) return;
+      const d: any = res.data || {};
+      if (d.branchChanged && d.workflowError) this.alert.error('assets.edit.workflowNotStarted', [d.workflowError]);
+      else this.alert.success(d.branchChanged ? 'assets.edit.savedBranch' : 'assets.edit.saved');
+      this.ref.close(true);
     });
   }
 }
