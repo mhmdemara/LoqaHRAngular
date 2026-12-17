@@ -6,6 +6,7 @@ import { TranslateModule } from '@ngx-translate/core';
 import { MaterialModule } from 'src/app/material.module';
 import { AuthService } from 'src/app/services/business/auth.service';
 import { WorkflowApprovalController } from 'src/base/APIs/WorkflowApprovalController';
+import { WorkflowDelegationController } from 'src/base/APIs/WorkflowDelegationController';
 import { REQUEST_STATUS_COLORS } from 'src/base/config/brand';
 import { RolesEnum } from 'src/base/enums/RolesEnum.enum';
 import { AlertService } from 'src/base/services/alert.service';
@@ -87,6 +88,106 @@ export class ReassignApprovalDialogComponent {
       if (this.alert.fromResponse(res, 'approvalReassign.done')) this.ref.close(true);
     });
   }
+}
+
+/**
+ * The approver hands his own waiting step to someone else: any employee (search by name or number) and a
+ * required reason. Closes with true when done. (HR / admin use the reassign dialog for anyone's steps.)
+ */
+@Component({
+  selector: 'app-forward-approval-dialog',
+  template: `
+    <h2 mat-dialog-title>{{ 'approvalForward.title' | translate }}</h2>
+    <mat-dialog-content>
+      <div class="ess-note">
+        <mat-icon>info</mat-icon>
+        <span>{{ 'approvalForward.hint' | translate }}</span>
+      </div>
+      <div class="fw-label" *ngIf="data.label"><b>{{ data.label }}</b></div>
+      <mat-form-field appearance="outline" class="w-100 m-t-12">
+        <mat-label>{{ 'approvalForward.to' | translate }}</mat-label>
+        <input matInput [matAutocomplete]="auto" [(ngModel)]="text" (ngModelChange)="typed($event)" [placeholder]="'approvalForward.searchHint' | translate" />
+        <mat-icon matSuffix>search</mat-icon>
+        <mat-autocomplete #auto="matAutocomplete" (optionSelected)="person = $event.option.value" [displayWith]="show">
+          <mat-option *ngFor="let p of results" [value]="p">{{ p.name }} <small class="fw-muted">{{ p.code }} {{ p.jobName }}</small></mat-option>
+        </mat-autocomplete>
+      </mat-form-field>
+      <mat-form-field appearance="outline" class="w-100">
+        <mat-label>{{ 'approvalForward.reason' | translate }}</mat-label>
+        <textarea matInput rows="3" maxlength="200" [(ngModel)]="reason" required></textarea>
+        <mat-hint align="end">{{ reason.length }}/200</mat-hint>
+      </mat-form-field>
+    </mat-dialog-content>
+    <mat-dialog-actions align="end">
+      <button mat-button mat-dialog-close>{{ 'actions.cancel' | translate }}</button>
+      <button mat-flat-button color="primary" [disabled]="!person || !reason.trim() || busy" (click)="save()">
+        <mat-icon>forward</mat-icon>{{ 'approvalForward.confirm' | translate }}
+      </button>
+    </mat-dialog-actions>
+  `,
+  styles: [
+    `
+      .w-100 { width: 100%; }
+      .m-t-12 { margin-top: 12px; }
+      .fw-label { margin-top: 12px; font-size: 13px; }
+      .fw-muted { color: var(--brand-text-muted); margin-inline-start: 6px; }
+    `,
+  ],
+})
+export class ForwardApprovalDialogComponent {
+  person: { id: number; name: string; code?: string; jobName?: string } | null = null;
+  text: any = '';
+  results: any[] = [];
+  reason = '';
+  busy = false;
+  private timer: any;
+
+  constructor(
+    @Inject(MAT_DIALOG_DATA) public data: ReassignTarget,
+    private ref: MatDialogRef<ForwardApprovalDialogComponent>,
+    private http: HttpService,
+    private alert: AlertService,
+  ) {}
+
+  show = (p: any): string => (typeof p === 'string' ? p : p?.name ?? '');
+
+  typed(v: any): void {
+    if (typeof v !== 'string') return;
+    this.person = null;
+    clearTimeout(this.timer);
+    const q = v.trim();
+    if (q.length < 2) {
+      this.results = [];
+      return;
+    }
+    this.timer = setTimeout(
+      () =>
+        this.http.GET(WorkflowDelegationController.searchUsers, [{ key: 'search', value: q }]).subscribe((res) => {
+          this.results = res?.isSuccess && Array.isArray(res.data) ? res.data : [];
+        }),
+      300,
+    );
+  }
+
+  save(): void {
+    if (!this.person || !this.reason.trim()) return;
+    this.busy = true;
+    const body = { stepInstanceId: this.data.id, newAssigneeUserId: this.person.id, reason: this.reason.trim() };
+    this.http.POST(WorkflowApprovalController.forwardStep, body).subscribe((res) => {
+      this.busy = false;
+      if (this.alert.fromResponse(res, 'approvalForward.done')) this.ref.close(true);
+    });
+  }
+}
+
+/** Opens the forward dialog for the user's own waiting step; resolves true when it was forwarded. */
+export function openForwardDialog(dialog: MatDialog, target: ReassignTarget): Promise<boolean> {
+  return new Promise((resolve) =>
+    dialog
+      .open(ForwardApprovalDialogComponent, { width: '560px', maxWidth: '95vw', data: target })
+      .afterClosed()
+      .subscribe((ok) => resolve(!!ok)),
+  );
 }
 
 /** Opens the reassign dialog; resolves true when the steps were moved. */
@@ -407,8 +508,8 @@ export function approvalFilterParams(f: ApprovalFilters | null | undefined): { k
 }
 
 @NgModule({
-  declarations: [ReassignApprovalDialogComponent, ApprovalStepsComponent, RequestPreviewDialogComponent, ApprovalFiltersComponent],
+  declarations: [ReassignApprovalDialogComponent, ForwardApprovalDialogComponent, ApprovalStepsComponent, RequestPreviewDialogComponent, ApprovalFiltersComponent],
   imports: [CommonModule, FormsModule, TranslateModule, MaterialModule, SharedModule, PerfSharedModule],
-  exports: [ReassignApprovalDialogComponent, ApprovalStepsComponent, RequestPreviewDialogComponent, ApprovalFiltersComponent],
+  exports: [ReassignApprovalDialogComponent, ForwardApprovalDialogComponent, ApprovalStepsComponent, RequestPreviewDialogComponent, ApprovalFiltersComponent],
 })
 export class ApprovalSharedModule {}

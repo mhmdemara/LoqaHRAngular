@@ -103,6 +103,11 @@
     {{'actions.reject'|translate}}
   </button>
 
+  <button mat-stroked-button color="primary" *ngIf="!canReassign && request?.canForward" [disabled]="busy" (click)="forward()">
+    <mat-icon>forward</mat-icon>
+    {{'approvalForward.action'|translate}}
+  </button>
+
   <button mat-stroked-button color="primary" *ngIf="canReassign" [disabled]="busy" (click)="reassign()">
     <mat-icon>swap_horiz</mat-icon>
     {{'approvalReassign.action'|translate}}
