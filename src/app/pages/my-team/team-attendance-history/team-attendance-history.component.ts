@@ -49,6 +49,7 @@ export class TeamAttendanceHistoryComponent
     'NO.',
     'workerCodeID',
     'workerName',
+    'managerName',
     'date',
     'day',
     'checkInTime',
@@ -108,6 +109,7 @@ export class TeamAttendanceHistoryComponent
       year: new FormControl<any>(this.years[0]),
       pageIndex: new FormControl<number>(1),
       day: new FormControl<number>(0),
+      directOnly: new FormControl<boolean>(false),
       pageSize: new FormControl<number>(this.initialPageSize),
       sortKey: new FormControl<string>(''),
       sortDirection: new FormControl<string>(''),
@@ -206,6 +208,9 @@ export class TeamAttendanceHistoryComponent
       };
       queryParams.push(name);
     }
+
+    // default: the whole team under the manager, every level
+    if (this.form.value['directOnly']) queryParams.push({ key: 'DirectOnly', value: true as any });
 
     if (this.form.value['day']) {
       var day: QueryParamDTO = {

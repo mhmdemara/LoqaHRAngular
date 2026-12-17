@@ -53,6 +53,10 @@
                 </mat-select>
               </mat-form-field>
 
+              <mat-form-field *ngSwitchCase="'Time'" appearance="outline" subscriptSizing="dynamic" class="f-num">
+                <input matInput type="time" [(ngModel)]="f.edit" (ngModelChange)="onEdit(f)" dir="ltr" />
+              </mat-form-field>
+
               <ng-container *ngSwitchCase="'TimeZone'">
                 <mat-form-field appearance="outline" subscriptSizing="dynamic" class="f-wide">
                   <input matInput [(ngModel)]="f.edit" (ngModelChange)="onEdit(f)" [matAutocomplete]="tz" dir="ltr" [maxlength]="f.maxLength" />
