@@ -8,4 +8,10 @@ export const CompanySettingsController = {
   save: `${BaseURL}/CompanySettings/save`,
   /** Signs in to Dynamics 365 with the saved ERP settings */
   testErp: `${BaseURL}/CompanySettings/testErp`,
+  /** { items: [{ key, ok, count, route, optional }], done, total } */
+  setupChecklist: `${BaseURL}/CompanySettings/setupChecklist`,
+  /** GET / POST { companyName, from, smtpServer, port, userName, password (write only), emailCC, enableSsl } */
+  emailServer: `${BaseURL}/CompanySettings/emailServer`,
+  /** sends a test e-mail to the signed-in user */
+  testEmail: `${BaseURL}/CompanySettings/testEmail`,
 };

@@ -1450,7 +1450,9 @@
       "myAssets": "My assets",
       "assetApprovals": "Asset approvals",
       "fixedAssets": "Fixed assets",
-      "erpSync": "D365 sync"
+      "erpSync": "D365 sync",
+      "companySetup": "Company setup",
+      "emailServer": "E-mail server"
     },
     "groups": {
       "myEvaluation": "My evaluations",
@@ -6458,10 +6460,80 @@
     "confirm": "Forward",
     "done": "Approval forwarded"
   },
-  "notifications": {
-    "title": "Notifications",
-    "unread": "{{count}} unread",
-    "markAll": "Mark all as read",
-    "empty": "No notifications"
+  "companySetup": {
+    "title": "Company setup",
+    "intro": "What the company needs to set up for the system to behave. Each step opens the screen that completes it.",
+    "allDone": "The company setup is complete.",
+    "optional": "(optional)",
+    "done": "Done",
+    "todo": "To do",
+    "banner": "Finish the company setup: {{done}} of {{total}}",
+    "bannerAction": "Continue",
+    "items": {
+      "timeZone": {
+        "title": "Time zone",
+        "todo": "Still UTC: e-mails and reports run on Greenwich time.",
+        "ok": "Set."
+      },
+      "email": {
+        "title": "E-mail server",
+        "todo": "Not set: no e-mail is sent.",
+        "ok": "Set."
+      },
+      "branches": {
+        "title": "Branches and their D365 codes",
+        "todo": "{{count}} branch(es) without a D365 code (or no branches).",
+        "ok": "Every branch has a code."
+      },
+      "leaveTypes": {
+        "title": "Leave types",
+        "todo": "No leave types.",
+        "ok": "{{count}} type(s)."
+      },
+      "holidays": {
+        "title": "This year's public holidays",
+        "todo": "No holidays for this year yet.",
+        "ok": "{{count}} holiday(s)."
+      },
+      "workflows": {
+        "title": "Approval workflows",
+        "todo": "No approval workflow for leaves.",
+        "ok": "{{count}} active workflow(s)."
+      },
+      "schedules": {
+        "title": "Work schedules",
+        "todo": "{{count}} employee(s) without a work schedule.",
+        "ok": "Every employee has a schedule."
+      },
+      "managers": {
+        "title": "Direct managers",
+        "todo": "{{count}} employee(s) without a direct manager.",
+        "ok": "Every employee has a manager."
+      },
+      "hrReport": {
+        "title": "Daily attendance report recipients",
+        "todo": "Nobody receives the company's daily attendance report.",
+        "ok": "Set."
+      }
+    }
+  },
+  "emailServer": {
+    "title": "E-mail server (SMTP)",
+    "intro": "Used for approval, report and alert e-mails. The password is stored encrypted and never shown again.",
+    "smtpServer": "SMTP server",
+    "port": "Port",
+    "portHint": "Usually 587 (TLS) or 465 (SSL)",
+    "from": "Sender (From)",
+    "companyName": "Company name in e-mails",
+    "userName": "User name",
+    "password": "Password",
+    "passwordKept": "Stored. Leave empty to keep it.",
+    "passwordNone": "No password stored.",
+    "cc": "Copy of every e-mail (optional)",
+    "ccHint": "An address that receives a hidden copy of every e-mail",
+    "ssl": "Secure connection (SSL/TLS)",
+    "test": "Send a test e-mail",
+    "saveFirst": "Save the changes before testing.",
+    "saved": "Saved"
   }
 }
