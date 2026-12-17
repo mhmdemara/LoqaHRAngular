@@ -36,7 +36,8 @@ import { AssetPendingApproval } from './assets.models';
               <div class="muted-text"><small>{{ 'assets.approvals.requestedBy' | translate }} {{ s.requesterName || s.request?.requesterName }} · {{ s.request?.createdAt | date: 'short' }}</small></div>
             </div>
             <div class="nowrap">
-              <span class="ess-chip muted">{{ 'assets.approvals.step' | translate: { n: s.stepOrder } }}</span>
+              <span class="ess-chip success" *ngIf="s.request?.isNewAsset">{{ 'assets.newAsset' | translate }}</span>
+              <span class="ess-chip muted m-l-8">{{ 'assets.approvals.step' | translate: { n: s.stepOrder } }}</span>
               <span class="ess-chip danger m-l-8" *ngIf="s.isOverdue">{{ 'assets.approvals.overdue' | translate }}</span>
               <span class="ess-chip m-l-8" *ngIf="s.isDelegated">{{ 'assets.approvals.delegated' | translate }}</span>
             </div>
@@ -49,7 +50,7 @@ import { AssetPendingApproval } from './assets.models';
               <td class="to">{{ c.to || '—' }}</td>
             </tr>
           </table>
-          <div class="muted-text m-t-8" *ngIf="s.request?.reason">{{ s.request?.reason }}</div>
+          <div class="muted-text m-t-8" *ngIf="s.request?.reason && !s.request?.isNewAsset">{{ s.request?.reason }}</div>
           <div class="acts" *ngIf="!viewingOther">
             <mat-form-field appearance="outline" subscriptSizing="dynamic" class="flex-1">
               <mat-label>{{ 'assets.approvals.comment' | translate }}</mat-label>

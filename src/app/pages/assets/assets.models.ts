@@ -58,6 +58,8 @@ export interface AssetChangeRequest {
   assetName: string;
   status: 'Pending' | 'Approved' | 'Rejected' | 'Cancelled';
   reason?: string | null;
+  /** the approval of a newly created asset (not an edit) */
+  isNewAsset?: boolean;
   userId: number;
   requesterName?: string | null;
   createdAt: string;

@@ -36,6 +36,7 @@ import { Asset, AssetChangeRequest } from './assets.models';
               <strong>#{{ r.id }}</strong> · {{ r.requesterName }} · <small class="muted-text">{{ r.createdAt | date: 'short' }}</small>
             </div>
             <div class="nowrap">
+              <span class="ess-chip success m-l-8" *ngIf="r.isNewAsset">{{ 'assets.newAsset' | translate }}</span>
               <span class="ess-chip" [ngClass]="statusClass(r.status)">{{ 'assets.status.' + r.status | translate }}</span>
               <span class="ess-chip m-l-8" *ngIf="r.erpStatus" [ngClass]="erpClass(r.erpStatus)">D365: {{ 'erpSync.status.' + r.erpStatus | translate }}</span>
               <button mat-button color="warn" type="button" *ngIf="r.status === 'Pending'" (click)="cancel(r)">{{ 'actions.cancel' | translate }}</button>
@@ -48,7 +49,7 @@ import { Asset, AssetChangeRequest } from './assets.models';
               <td class="to">{{ c.to || '—' }}</td>
             </tr>
           </table>
-          <div class="muted-text m-t-8" *ngIf="r.reason">{{ r.reason }}</div>
+          <div class="muted-text m-t-8" *ngIf="r.reason && !r.isNewAsset">{{ r.reason }}</div>
           <div class="error-text m-t-8" *ngIf="r.erpError">{{ r.erpError }}</div>
         </div>
       </ng-container>
