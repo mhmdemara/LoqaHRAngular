@@ -491,3 +491,17 @@
     padding: 12px;
   }
 }
+
+// ---------------------------------------------------------------- row actions
+// line icons (assets/images/actions/line) in the old 40px image slots: same size, padded, with a hover tint
+img[src*='/actions/line/']:not([src*='/add-']):not([src*='/import-']) {
+  box-sizing: border-box;
+  padding: 8px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background-color 0.15s;
+
+  &:hover {
+    background-color: color-mix(in srgb, var(--brand-primary) 10%, transparent);
+  }
+}

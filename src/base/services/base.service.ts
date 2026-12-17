@@ -20,7 +20,7 @@ export class BaseService {
   public printIcon: string = 'assets/images/actions/print.png';
   public excelIcon: string = 'assets/images/actions/excel.png';
   public pdfIcon: string = 'assets/images/actions/pdf.png';
-  public editIcon: string = '/assets/images/actions/edit.png';
+  public editIcon: string = '/assets/images/actions/line/edit.svg';
 
   public pending: string = 'Pending';
   public pendingApproval: string = 'PendingApproval';
