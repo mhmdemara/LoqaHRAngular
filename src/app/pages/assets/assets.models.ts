@@ -24,13 +24,28 @@ export interface Asset {
   classificationName?: string | null;
   priority?: AssetPriority | null;
   expectedDeliveryDate?: string | null;
-  pendingChangeRequestId?: number | null;
+  /** Edited here and not in D365 yet. */
+  needsErpUpdate?: boolean;
+  valuesUpdatedAt?: string | null;
+  valuesUpdatedByName?: string | null;
+  erpUpdatedAt?: string | null;
+  erpStatus?: ErpOutboxStatus | null;
+  erpError?: string | null;
+  /** Approval of the asset (new asset / branch change); null = never sent for approval. */
+  workflowStatus?: AssetWorkflowStatus | null;
+  workflowReason?: AssetWorkflowReason;
+  previousBranchCode?: string | null;
 }
 
-/** Editable values (the asset number identifies the asset and is never changed). */
+export type AssetWorkflowStatus = 'Pending' | 'Approved' | 'Rejected' | 'Cancelled';
+export type AssetWorkflowReason = 'None' | 'NewAsset' | 'BranchChanged';
+
+/** Corrected values, saved directly on the asset (the asset number identifies it and is never changed). */
 export interface AssetUpdateRequest {
   assetId: string;
   assetName: string;
+  /** D365 branch code; a change sends the asset for approval again. */
+  branchCode?: string | null;
   location?: string | null;
   roomNumber?: string | null;
   barcode?: string | null;
@@ -42,33 +57,9 @@ export interface AssetUpdateRequest {
   classification?: string | null;
   priority: AssetPriority;
   expectedDeliveryDate?: string | null;
-  reason?: string | null;
 }
 
-export interface AssetChangeField {
-  field: string;
-  from?: string | null;
-  to?: string | null;
-}
-
-export interface AssetChangeRequest {
-  id: number;
-  assetModelId: number;
-  assetId: string;
-  assetName: string;
-  status: 'Pending' | 'Approved' | 'Rejected' | 'Cancelled';
-  reason?: string | null;
-  userId: number;
-  requesterName?: string | null;
-  createdAt: string;
-  approvedOn?: string | null;
-  appliedAt?: string | null;
-  erpStatus?: 'Pending' | 'Sent' | 'Failed' | 'Skipped' | null;
-  erpError?: string | null;
-  changes: AssetChangeField[];
-  values: AssetUpdateRequest;
-}
-
+/** An approval step waiting for the approver: a new asset or an asset moved to another branch. */
 export interface AssetPendingApproval {
   stepId: number;
   workflowInstanceId: number;
@@ -77,7 +68,13 @@ export interface AssetPendingApproval {
   isOverdue: boolean;
   isDelegated: boolean;
   requesterName?: string | null;
-  request?: AssetChangeRequest | null;
+  createdAt?: string | null;
+  asset?: Asset | null;
+}
+
+export interface AssetBranch {
+  code: string;
+  name: string;
 }
 
 export interface AssetClassification {
@@ -107,5 +104,5 @@ export const ERP_ENTITIES = [
   'BankInstallationRequests',
   'ClearanceRequests',
   'TravelRequests',
-  'AssetChangeRequests',
+  'Assets',
 ];

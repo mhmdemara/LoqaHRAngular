@@ -12,7 +12,8 @@ import { ASSET_PRIORITIES, Asset, AssetClassification } from './assets.models';
 
 /**
  * /assets/list — fixed assets from D365. Admin / ITSupport / HR see every asset (or one employee's by e-mail);
- * other employees see the assets they are responsible for. Admin / ITSupport can request an edit.
+ * other employees see the assets they are responsible for. Admin / ITSupport correct the values directly
+ * (sent to D365 afterwards); a new asset and a branch change go to approval.
  */
 @Component({
   selector: 'app-assets-list',
@@ -42,6 +43,21 @@ import { ASSET_PRIORITIES, Asset, AssetClassification } from './assets.models';
             <mat-select [(ngModel)]="priority" (selectionChange)="reload()">
               <mat-option [value]="null">{{ 'assets.all' | translate }}</mat-option>
               <mat-option *ngFor="let p of priorities" [value]="p">{{ 'assets.priority.' + p | translate }}</mat-option>
+            </mat-select>
+          </mat-form-field>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic" class="narrow" *ngIf="canSeeAll">
+            <mat-label>D365</mat-label>
+            <mat-select [(ngModel)]="erpFilter" (selectionChange)="reload()">
+              <mat-option [value]="null">{{ 'assets.all' | translate }}</mat-option>
+              <mat-option [value]="true">{{ 'assets.erp.waiting' | translate }}</mat-option>
+              <mat-option [value]="false">{{ 'assets.erp.upToDate' | translate }}</mat-option>
+            </mat-select>
+          </mat-form-field>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic" class="narrow" *ngIf="canSeeAll">
+            <mat-label>{{ 'assets.workflow.title' | translate }}</mat-label>
+            <mat-select [(ngModel)]="workflowFilter" (selectionChange)="reload()">
+              <mat-option [value]="null">{{ 'assets.all' | translate }}</mat-option>
+              <mat-option *ngFor="let s of workflowStatuses" [value]="s">{{ 'assets.status.' + s | translate }}</mat-option>
             </mat-select>
           </mat-form-field>
           <button mat-flat-button color="primary" type="button" (click)="reload()"><mat-icon>search</mat-icon>{{ 'actions.search' | translate }}</button>
@@ -81,9 +97,12 @@ import { ASSET_PRIORITIES, Asset, AssetClassification } from './assets.models';
             <ng-container matColumnDef="actions">
               <th mat-header-cell *matHeaderCellDef></th>
               <td mat-cell *matCellDef="let a" class="nowrap" (click)="$event.stopPropagation()">
-                <span class="ess-chip muted" *ngIf="a.pendingChangeRequestId">{{ 'assets.pendingChange' | translate }}</span>
+                <span class="ess-chip" *ngIf="a.workflowStatus === 'Pending'" [matTooltip]="'assets.workflow.reason.' + (a.workflowReason || 'NewAsset') | translate">{{ 'assets.status.Pending' | translate }}</span>
+                <span class="ess-chip m-l-8" [ngClass]="a.erpStatus === 'Failed' ? 'danger' : 'muted'" *ngIf="a.needsErpUpdate" [matTooltip]="a.erpError || ''">
+                  {{ (a.erpStatus === 'Failed' ? 'assets.erp.failed' : 'assets.erp.waiting') | translate }}
+                </span>
                 <button mat-icon-button type="button" (click)="view(a)" [matTooltip]="'actions.view' | translate"><mat-icon>visibility</mat-icon></button>
-                <button mat-icon-button type="button" *ngIf="canEdit" [disabled]="!!a.pendingChangeRequestId" (click)="edit(a)" [matTooltip]="'assets.edit.title' | translate"><mat-icon>edit</mat-icon></button>
+                <button mat-icon-button type="button" *ngIf="canEdit" (click)="edit(a)" [matTooltip]="'assets.edit.title' | translate"><mat-icon>edit</mat-icon></button>
               </td>
             </ng-container>
             <tr mat-header-row *matHeaderRowDef="cols"></tr>
@@ -109,6 +128,9 @@ export class AssetsListComponent implements OnInit {
   email = '';
   classification: string | null = null;
   priority: string | null = null;
+  erpFilter: boolean | null = null;
+  workflowFilter: string | null = null;
+  readonly workflowStatuses = ['Pending', 'Approved', 'Rejected'];
   loading = false;
   busy = false;
   readonly canSeeAll: boolean;
@@ -146,6 +168,8 @@ export class AssetsListComponent implements OnInit {
     if (this.canSeeAll && this.email.trim()) params.push({ key: 'Email', value: this.email.trim() as any });
     if (this.classification) params.push({ key: 'Classification', value: this.classification as any });
     if (this.priority) params.push({ key: 'Priority', value: this.priority as any });
+    if (this.erpFilter !== null) params.push({ key: 'NeedsErpUpdate', value: this.erpFilter as any });
+    if (this.workflowFilter) params.push({ key: 'WorkflowStatus', value: this.workflowFilter as any });
     this.loading = true;
     this.http.GET(AssetController.getAll, params).subscribe((res) => {
       this.loading = false;

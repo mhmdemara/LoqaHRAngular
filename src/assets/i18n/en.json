@@ -6304,8 +6304,7 @@
     "searchHint": "Number, name, serial, barcode…",
     "employeeEmail": "Employee e-mail",
     "syncFromErp": "Read from D365",
-    "confirmSync": "Read every asset from D365 now (classification, priority, delivery date, responsible employee)?",
-    "pendingChange": "Change waiting for approval",
+    "confirmSync": "Read every asset from D365 now? New assets are sent for approval; assets edited here and not sent yet are kept.",
     "fields": {
       "asset": "Asset",
       "assetId": "Asset number",
@@ -6341,40 +6340,21 @@
       "Rejected": "Rejected",
       "Cancelled": "Cancelled"
     },
-    "change": {
-      "Name": "Name",
-      "Location": "Location",
-      "Room": "Room",
-      "Barcode": "Barcode",
-      "Serial": "Serial number",
-      "Make": "Make",
-      "Model": "Model",
-      "ModelYear": "Model year",
-      "ResponsibleEmployee": "Responsible employee",
-      "Classification": "Classification",
-      "Priority": "Priority",
-      "ExpectedDeliveryDate": "Expected delivery"
-    },
     "edit": {
       "title": "Edit asset",
-      "note": "The change goes for approval first. After the final approval it is applied here and sent to D365. The asset number and the financial data (group, type, acquisition) can only be changed in D365.",
+      "note": "An edit corrects the current values: it is saved on the asset directly and then sent to D365. Changing the branch sends the asset for approval again. The asset number and the financial data (group, type, acquisition) change in D365 only.",
       "workerCodeHint": "Employee code (empty = nobody)",
       "locationHint": "D365 asset location code",
-      "reason": "Reason for the change",
-      "send": "Send for approval",
-      "sent": "The change was sent for approval"
-    },
-    "requests": {
-      "title": "Change requests",
-      "empty": "No change requests",
-      "confirmCancel": "Cancel change request #{{id}}?",
-      "cancelled": "The request was cancelled"
+      "branchHint": "Changing the branch sends the asset for approval again",
+      "saved": "Saved; it will be sent to D365",
+      "savedBranch": "Saved, and the asset was sent for approval for the branch change",
+      "workflowNotStarted": "Saved, but the approval did not start"
     },
     "approvals": {
       "approverEmail": "Approver e-mail",
       "mine": "Empty = my approvals",
       "otherNote": "You are viewing another approver's list: only that approver can approve or reject.",
-      "empty": "No asset changes are waiting",
+      "empty": "No assets waiting for approval",
       "requestedBy": "Requested by",
       "step": "Step {{n}}",
       "overdue": "Overdue",
@@ -6384,14 +6364,29 @@
       "to": "To",
       "comment": "Comment",
       "commentRequired": "Write the reason for the rejection",
-      "confirmApprove": "Approve the change of asset {{asset}}?",
-      "confirmReject": "Reject the change of asset {{asset}}?",
+      "confirmApprove": "Approve asset {{asset}}?",
+      "confirmReject": "Reject asset {{asset}}?",
       "approved": "Approved",
       "rejected": "Rejected"
+    },
+    "erp": {
+      "waiting": "Waiting to be sent to D365",
+      "failed": "Sending to D365 failed",
+      "upToDate": "Up to date in D365",
+      "editedBy": "Last edit: {{name}} · {{date}}",
+      "sentAt": "Sent to D365: {{date}}"
+    },
+    "workflow": {
+      "title": "Approval",
+      "reason": {
+        "NewAsset": "New asset",
+        "BranchChanged": "Branch change",
+        "None": "Asset"
+      }
     }
   },
   "erpSync": {
-    "intro": "Approved requests and asset changes are sent to D365 automatically every 10 minutes. Connection errors are retried; data problems (for example a loan or resignation type without an ERP code) wait here: fix the data, then Retry.",
+    "intro": "Approved requests and edited assets are sent to D365 automatically every 10 minutes. Connection errors are retried; data problems (for example a loan or resignation type without an ERP code) wait here: fix the data, then Retry.",
     "statusLabel": "Status",
     "entity": "Request type",
     "attempts": "Tries",
@@ -6424,7 +6419,7 @@
       "BankInstallationRequests": "Bank installation",
       "ClearanceRequests": "Clearance",
       "TravelRequests": "Business trip",
-      "AssetChangeRequests": "Asset change"
+      "Assets": "Asset (edited values)"
     }
   }
 }

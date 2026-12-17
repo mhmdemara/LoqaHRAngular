@@ -8,9 +8,9 @@ import { HttpService } from 'src/base/services/http.service';
 import { AssetPendingApproval } from './assets.models';
 
 /**
- * /assets/approvals — asset changes waiting for an approver (the approvers come from the workflow
- * "Asset change request"). Everyone sees what waits for him; admin / ITSupport / HR can look up any approver by e-mail.
- * Approve / reject use the normal workflow steps, so the request also shows in "Pending approvals".
+ * /assets/approvals — assets waiting for an approver (workflow "Asset": a new asset, or an asset moved to
+ * another branch). Everyone sees what waits for him; admin / ITSupport / HR can look up any approver by e-mail.
+ * Approve / reject use the normal workflow steps, so the asset also shows in "Pending approvals".
  */
 @Component({
   selector: 'app-asset-approvals',
@@ -32,8 +32,9 @@ import { AssetPendingApproval } from './assets.models';
         <div class="approval-card" *ngFor="let s of rows">
           <div class="head">
             <div>
-              <strong dir="ltr">{{ s.request?.assetId }}</strong> {{ s.request?.assetName }}
-              <div class="muted-text"><small>{{ 'assets.approvals.requestedBy' | translate }} {{ s.requesterName || s.request?.requesterName }} · {{ s.request?.createdAt | date: 'short' }}</small></div>
+              <span class="ess-chip m-r-8">{{ 'assets.workflow.reason.' + (s.asset?.workflowReason || 'NewAsset') | translate }}</span>
+              <strong dir="ltr">{{ s.asset?.assetId }}</strong> {{ s.asset?.assetName }}
+              <div class="muted-text"><small>{{ 'assets.approvals.requestedBy' | translate }} {{ s.requesterName }} · {{ s.createdAt | date: 'short' }}</small></div>
             </div>
             <div class="nowrap">
               <span class="ess-chip muted">{{ 'assets.approvals.step' | translate: { n: s.stepOrder } }}</span>
@@ -41,15 +42,23 @@ import { AssetPendingApproval } from './assets.models';
               <span class="ess-chip m-l-8" *ngIf="s.isDelegated">{{ 'assets.approvals.delegated' | translate }}</span>
             </div>
           </div>
-          <table class="changes" *ngIf="s.request">
+          <table class="changes" *ngIf="s.asset?.workflowReason === 'BranchChanged'">
             <tr><th>{{ 'assets.approvals.field' | translate }}</th><th>{{ 'assets.approvals.from' | translate }}</th><th>{{ 'assets.approvals.to' | translate }}</th></tr>
-            <tr *ngFor="let c of s.request.changes">
-              <td>{{ 'assets.change.' + c.field | translate }}</td>
-              <td class="from">{{ c.from || '—' }}</td>
-              <td class="to">{{ c.to || '—' }}</td>
+            <tr>
+              <td>{{ 'assets.fields.branch' | translate }}</td>
+              <td class="from" dir="ltr">{{ s.asset?.previousBranchCode || '—' }}</td>
+              <td class="to" dir="ltr">{{ s.asset?.branchCode || '—' }}</td>
             </tr>
           </table>
-          <div class="muted-text m-t-8" *ngIf="s.request?.reason">{{ s.request?.reason }}</div>
+          <div class="readonly-grid m-t-8" *ngIf="s.asset as a">
+            <div *ngIf="a.workflowReason !== 'BranchChanged'"><small>{{ 'assets.fields.branch' | translate }}</small><span dir="ltr">{{ a.branchCode || '—' }}</span></div>
+            <div><small>{{ 'assets.fields.assetGroup' | translate }}</small><span dir="ltr">{{ a.assetGroup || '—' }}</span></div>
+            <div><small>{{ 'assets.fields.assetType' | translate }}</small>{{ a.assetType || '—' }}</div>
+            <div><small>{{ 'assets.fields.responsible' | translate }}</small>{{ a.workerName || '—' }} <span dir="ltr">{{ a.workerCode }}</span></div>
+            <div><small>{{ 'assets.fields.location' | translate }}</small>{{ a.location || '—' }}</div>
+            <div><small>{{ 'assets.fields.serialNum' | translate }}</small><span dir="ltr">{{ a.serialNum || '—' }}</span></div>
+            <div><small>{{ 'assets.fields.acquisitionDate' | translate }}</small>{{ a.acquisitionDate | date: 'yyyy-MM-dd' }}</div>
+          </div>
           <div class="acts" *ngIf="!viewingOther">
             <mat-form-field appearance="outline" subscriptSizing="dynamic" class="flex-1">
               <mat-label>{{ 'assets.approvals.comment' | translate }}</mat-label>
@@ -107,7 +116,7 @@ export class AssetApprovalsComponent implements OnInit {
       this.alert.error('assets.approvals.commentRequired');
       return;
     }
-    if (!(await this.alert.confirm(approve ? 'assets.approvals.confirmApprove' : 'assets.approvals.confirmReject', { asset: s.request?.assetId }, 'actions.confirm', !approve))) return;
+    if (!(await this.alert.confirm(approve ? 'assets.approvals.confirmApprove' : 'assets.approvals.confirmReject', { asset: s.asset?.assetId }, 'actions.confirm', !approve))) return;
     this.busy = true;
     const url = approve ? WorkflowApprovalController.approveStep : WorkflowApprovalController.rejectStep;
     this.http.POST(url, { stepInstanceId: s.stepId, comment }).subscribe((res) => {
