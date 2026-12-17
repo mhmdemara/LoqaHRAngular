@@ -10,6 +10,7 @@ const TONES: Record<string, string> = {
   // purple
   Submitted: 'primary', Scheduled: 'primary', Sent: 'primary', Viewed: 'primary', Launched: 'primary',
   // grey
+  Forwarded: 'primary', Reassigned: 'primary', Delegated: 'primary', Escalated: 'warning',
   Skipped: 'muted', Closed: 'muted', Superseded: 'muted', Waived: 'muted', Expired: 'muted', NotSubmitted: 'muted', InActive: 'muted', AutoCheckedOut: 'muted',
 };
 

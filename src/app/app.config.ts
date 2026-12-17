@@ -38,6 +38,7 @@ import {
 } from 'ngx-permissions';
 
 import { HTTP_INTERCEPTORS } from '@angular/common/http';
+import { HttpActivityInterceptor } from 'src/base/services/http-activity.service';
 
 import {
   MsalModule,
@@ -116,5 +117,6 @@ export const appConfig: ApplicationConfig = {
       useClass: MsalInterceptor,
       multi: true,
     },
+    { provide: HTTP_INTERCEPTORS, useClass: HttpActivityInterceptor, multi: true },
   ],
 };

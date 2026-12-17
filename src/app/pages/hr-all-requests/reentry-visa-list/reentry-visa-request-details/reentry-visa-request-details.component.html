@@ -42,7 +42,7 @@
                 <h6 class="mat-subtitle-1 text-truncate-2 f-s-15 f-w-600">
                   {{ 'reentryVisaRequest.details.status' |translate }}
                 </h6>
-                <span class="f-s-14 mat-body-1">{{ request?.workflowState ? (('statuses.' + request?.workflowState) | translate) : '' }}</span>
+                <span class="f-s-14 mat-body-1"><app-status-badge *ngIf="request?.workflowState" [status]="request?.workflowState"></app-status-badge></span>
               </div>
             </div>
           </div>
@@ -112,26 +112,7 @@
             <span class="workflow-title-status">
               <span class="workflow-text">{{ step.assignedToUserName }}</span>
 
-              @if(step.status == rejected) {
-              <span class="bg-light-error text-error rounded f-w-600 p-6 p-y-4 f-s-12">
-                {{ ('statuses.' + step.status) |translate}}
-              </span>
-              }
-              @else if(step.status == approved) {
-              <span class="bg-light-success text-success rounded f-w-600 p-6 p-y-4 f-s-12">
-                {{ ('statuses.' + step.status) |translate}}
-              </span>
-              }
-              @else if(step.status == pending || step.status == pendingApproval) {
-              <span class="bg-light-warning text-warning rounded f-w-600 p-6 p-y-4 f-s-12">
-                {{ ('statuses.' + step.status)|translate}}
-              </span>
-              }
-              @else if(step.status ==submitted) {
-              <span class="bg-light-primary text-primary rounded f-w-600 p-6 p-y-4 f-s-12">
-                {{ ('statuses.' + step.status)|translate}}
-              </span>
-              }
+              <app-status-badge [status]="step.status"></app-status-badge>
             </span>
 
           </div>

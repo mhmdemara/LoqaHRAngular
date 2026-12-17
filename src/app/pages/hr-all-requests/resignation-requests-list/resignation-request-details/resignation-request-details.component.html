@@ -42,7 +42,7 @@
                 <h6 class="mat-subtitle-1 text-truncate-2 f-s-15 f-w-600">
                   {{ 'resignationRequests.details.status' |translate }}
                 </h6>
-                <span class="f-s-14 mat-body-1">{{ request?.status ? (('statuses.' + request?.status) | translate) : '' }}</span>
+                <span class="f-s-14 mat-body-1"><app-status-badge *ngIf="request?.status" [status]="request?.status"></app-status-badge></span>
               </div>
             </div>
           </div>

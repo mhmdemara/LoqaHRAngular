@@ -15,6 +15,7 @@ import { HeaderComponent } from './header/header.component';
 import { PageTabsComponent } from './page-tabs/page-tabs.component';
 import { CommandPaletteService } from './command-palette/command-palette.component';
 import { DirectionService } from '../../services/layout/direction.service';
+import { HttpActivityService } from 'src/base/services/http-activity.service';
 
 const MOBILE_VIEW = 'screen and (max-width: 768px)';
 const TABLET_VIEW = 'screen and (min-width: 769px) and (max-width: 1024px)';
@@ -75,7 +76,8 @@ export class FullComponent implements OnInit {
     private breakpointObserver: BreakpointObserver,
     private navService: NavService,
     public directionService: DirectionService,
-    private palette: CommandPaletteService
+    private palette: CommandPaletteService,
+    public activity: HttpActivityService
   ) {
     this.htmlElement = document.querySelector('html')!;
     this.htmlElement.classList.add('light-theme');
