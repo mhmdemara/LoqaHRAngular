@@ -42,10 +42,11 @@ const COLORS = CHART_PALETTE;
 
     <ng-container *ngIf="d">
       <div class="rec-kpis">
-        <div class="rec-kpi" *ngFor="let k of kpis" [ngClass]="k.tone" [matTooltip]="k.hint ? (k.hint | translate) : ''">
+        <a class="rec-kpi" *ngFor="let k of kpis" [ngClass]="k.tone" [class.rec-kpi--link]="k.route" [routerLink]="k.route ?? null" [queryParams]="k.query ?? null"
+          [matTooltip]="k.hint ? (k.hint | translate) : ''">
           <mat-icon>{{ k.icon }}</mat-icon>
           <div><div class="rec-kpi-value">{{ k.value }}</div><div class="rec-kpi-label">{{ k.label | translate }}</div></div>
-        </div>
+        </a>
       </div>
 
       <div class="rec-chart-grid">
@@ -181,7 +182,8 @@ export class RecruitmentDashboardComponent implements OnInit {
   recruiter: number | null = null;
   byBranch = false;
   loading = false;
-  kpis: { icon: string; value: string; label: string; tone?: string; hint?: string }[] = [];
+  /** route / query: the list each number comes from (dashboard drill-down) */
+  kpis: { icon: string; value: string; label: string; tone?: string; hint?: string; route?: string; query?: Record<string, any> }[] = [];
   kinds = ReportKinds;
   kind = 'openings';
   rows?: ReportRows;
@@ -237,18 +239,18 @@ export class RecruitmentDashboardComponent implements OnInit {
   private build(): void {
     const d = this.d!;
     this.kpis = [
-      { icon: 'work', value: this.n(d.openVacancies), label: 'recruitment.dashboard.kpi.openVacancies', hint: 'recruitment.dashboard.kpi.openVacanciesHint' },
-      { icon: 'campaign', value: this.n(d.openOpenings), label: 'recruitment.dashboard.kpi.openOpenings' },
-      { icon: 'pending_actions', value: this.n(d.pendingRequisitions), label: 'recruitment.dashboard.kpi.pendingRequisitions', tone: d.pendingRequisitions ? 'warn' : '' },
-      { icon: 'groups', value: this.n(d.activeApplications), label: 'recruitment.dashboard.kpi.activeApplications' },
-      { icon: 'person_add', value: this.n(d.newApplications), label: 'recruitment.dashboard.kpi.newApplications' },
-      { icon: 'event', value: this.n(d.upcomingInterviews), label: 'recruitment.dashboard.kpi.upcomingInterviews' },
-      { icon: 'description', value: this.n(d.offersPending), label: 'recruitment.dashboard.kpi.offersPending' },
-      { icon: 'verified', value: this.n(d.hires), label: 'recruitment.dashboard.kpi.hires', tone: 'good' },
+      { icon: 'work', value: this.n(d.openVacancies), label: 'recruitment.dashboard.kpi.openVacancies', hint: 'recruitment.dashboard.kpi.openVacanciesHint', route: '/recruitment/openings' },
+      { icon: 'campaign', value: this.n(d.openOpenings), label: 'recruitment.dashboard.kpi.openOpenings', route: '/recruitment/openings' },
+      { icon: 'pending_actions', value: this.n(d.pendingRequisitions), label: 'recruitment.dashboard.kpi.pendingRequisitions', tone: d.pendingRequisitions ? 'warn' : '', route: '/recruitment/requisitions', query: { tab: 'open' } },
+      { icon: 'groups', value: this.n(d.activeApplications), label: 'recruitment.dashboard.kpi.activeApplications', route: '/recruitment/applications' },
+      { icon: 'person_add', value: this.n(d.newApplications), label: 'recruitment.dashboard.kpi.newApplications', route: '/recruitment/applications' },
+      { icon: 'event', value: this.n(d.upcomingInterviews), label: 'recruitment.dashboard.kpi.upcomingInterviews', route: '/recruitment/applications' },
+      { icon: 'description', value: this.n(d.offersPending), label: 'recruitment.dashboard.kpi.offersPending', route: '/recruitment/applications' },
+      { icon: 'verified', value: this.n(d.hires), label: 'recruitment.dashboard.kpi.hires', tone: 'good', route: '/recruitment/applications' },
       { icon: 'handshake', value: this.n(d.offerAcceptanceRate, '%'), label: 'recruitment.dashboard.kpi.acceptance', hint: 'recruitment.dashboard.def.acceptance' },
       { icon: 'hourglass_bottom', value: this.n(d.avgTimeToFillDays), label: 'recruitment.dashboard.kpi.timeToFill', hint: 'recruitment.dashboard.def.timeToFill' },
       { icon: 'timer', value: this.n(d.avgTimeToHireDays), label: 'recruitment.dashboard.kpi.timeToHire', hint: 'recruitment.dashboard.def.timeToHire' },
-      { icon: 'how_to_reg', value: this.n(d.onboardingProgress, '%'), label: 'recruitment.dashboard.kpi.onboarding', tone: d.onboardingOverdueTasks ? 'warn' : '' },
+      { icon: 'how_to_reg', value: this.n(d.onboardingProgress, '%'), label: 'recruitment.dashboard.kpi.onboarding', tone: d.onboardingOverdueTasks ? 'warn' : '', route: '/recruitment/onboarding' },
     ];
     if (d.integrationFailures) this.kpis.push({ icon: 'sync_problem', value: this.n(d.integrationFailures), label: 'recruitment.dashboard.kpi.integrationFailures', tone: 'bad' });
 

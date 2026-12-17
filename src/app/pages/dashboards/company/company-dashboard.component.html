@@ -38,10 +38,10 @@
             @if (data.today.isHoliday) { <span class="tag tag--gold">{{ 'dash.today.holiday' | translate }}</span> }
           </div>
           <div class="today__nums">
-            <div><b>{{ n(data.today.present) }}</b><span><i class="sw sw--present"></i>{{ 'dash.today.present' | translate }}</span></div>
-            <div><b>{{ n(data.today.onLeave) }}</b><span><i class="sw sw--leave"></i>{{ 'dash.today.onLeave' | translate }}</span></div>
-            <div><b>{{ n(data.today.notCheckedIn) }}</b><span><i class="sw sw--none"></i>{{ 'dash.today.notCheckedIn' | translate }}</span></div>
-            <div class="minor"><b>{{ n(data.today.onPermission) }}</b><span>{{ 'dash.today.onPermission' | translate }}</span></div>
+            <a class="drill" [routerLink]="attendanceToday.route" [queryParams]="attendanceToday.query" [title]="'dash.source.openAttendance' | translate"><b>{{ n(data.today.present) }}</b><span><i class="sw sw--present"></i>{{ 'dash.today.present' | translate }}</span></a>
+            <a class="drill" [routerLink]="onLeaveToday.route" [queryParams]="onLeaveToday.query" [title]="'dash.source.open' | translate"><b>{{ n(data.today.onLeave) }}</b><span><i class="sw sw--leave"></i>{{ 'dash.today.onLeave' | translate }}</span></a>
+            <a class="drill" [routerLink]="attendanceToday.route" [queryParams]="attendanceToday.query" [title]="'dash.source.openAttendance' | translate"><b>{{ n(data.today.notCheckedIn) }}</b><span><i class="sw sw--none"></i>{{ 'dash.today.notCheckedIn' | translate }}</span></a>
+            <a class="drill minor" routerLink="/hr/all-excuse" [title]="'dash.source.open' | translate"><b>{{ n(data.today.onPermission) }}</b><span>{{ 'dash.today.onPermission' | translate }}</span></a>
           </div>
           <!-- proportion of the active workforce -->
           <div class="today__bar" role="img"
@@ -50,7 +50,7 @@
             <span class="sw--leave" [style.width.%]="pct(data.today.onLeave, todayTotal)" [title]="('dash.today.onLeave' | translate) + ': ' + data.today.onLeave"></span>
             <span class="sw--none" [style.width.%]="pct(data.today.notCheckedIn, todayTotal)" [title]="('dash.today.notCheckedIn' | translate) + ': ' + data.today.notCheckedIn"></span>
           </div>
-          <small class="today__note">{{ 'dash.today.note' | translate: { n: n(data.workforce.activeEmployees) } }}</small>
+          <small class="today__note">{{ 'dash.today.note' | translate: { n: n(data.workforce.activeEmployees) } }} {{ 'dash.source.today' | translate }}</small>
         </div>
 
         <a class="today__approvals" routerLink="/request-management/all-pending-requests">
@@ -67,36 +67,38 @@
 
       <!-- ============ KPI tiles ============ -->
       <section class="tiles">
-        <div class="tile">
+        <div class="tile tile--link">
+          <a class="tile__cover" [routerLink]="activeEmployees.route" [queryParams]="activeEmployees.query" [attr.aria-label]="('dash.kpi.activeEmployees' | translate) + ': ' + ('dash.source.open' | translate)"></a>
           <span class="tile__lbl">{{ 'dash.kpi.activeEmployees' | translate }}</span>
           <b class="tile__val">{{ n(data.workforce.activeEmployees) }}</b>
           <span class="tile__sub">
-            @if (data.workforce.joiners) { +{{ n(data.workforce.joiners) }} {{ 'dash.kpi.joiners' | translate }} }
-            @if (data.workforce.leavers) { <span class="sep"></span>−{{ n(data.workforce.leavers) }} {{ 'dash.kpi.leavers' | translate }} }
+            @if (data.workforce.joiners) { <a class="tile__in" [routerLink]="joiners.route" [queryParams]="joiners.query">+{{ n(data.workforce.joiners) }} {{ 'dash.kpi.joiners' | translate }}</a> }
+            @if (data.workforce.leavers) { <span class="sep"></span><a class="tile__in" routerLink="/hr/all-resignation">−{{ n(data.workforce.leavers) }} {{ 'dash.kpi.leavers' | translate }}</a> }
             @if (!data.workforce.joiners && !data.workforce.leavers) { {{ 'dash.kpi.noChange' | translate }} }
           </span>
         </div>
-        <div class="tile">
+        <a class="tile tile--link" routerLink="/reports/turnover">
           <span class="tile__lbl">{{ 'dash.kpi.turnover' | translate }}</span>
           <b class="tile__val">{{ n(data.workforce.turnoverRate, 1) }}<small>%</small></b>
           <span class="tile__sub">{{ 'dash.kpi.turnoverHint' | translate }}</span>
-        </div>
-        <div class="tile">
+        </a>
+        <a class="tile tile--link" routerLink="/hub/hrRequests">
           <span class="tile__lbl">{{ 'dash.kpi.requests' | translate }}</span>
           <b class="tile__val">{{ n(requestsTotal) }}</b>
           <span class="tile__sub">{{ 'dash.kpi.approvalRate' | translate: { n: n(data.approvals.approvalRate, 1) } }}</span>
-        </div>
-        <div class="tile">
+        </a>
+        <div class="tile tile--link">
+          <a class="tile__cover" routerLink="/recruitment/openings" [attr.aria-label]="('dash.kpi.openJobs' | translate) + ': ' + ('dash.source.open' | translate)"></a>
           <span class="tile__lbl">{{ 'dash.kpi.openJobs' | translate }}</span>
           <b class="tile__val">{{ n(data.recruitment.openJobs) }}</b>
-          <span class="tile__sub">{{ 'dash.kpi.vacanciesApps' | translate: { v: n(data.recruitment.openVacancies), a: n(data.recruitment.applications) } }}</span>
+          <span class="tile__sub">{{ 'dash.kpi.vacancies' | translate: { v: n(data.recruitment.openVacancies) } }} <a class="tile__in" [routerLink]="applications.route" [queryParams]="applications.query">{{ 'dash.kpi.applicants' | translate: { n: n(data.recruitment.applications) } }}</a></span>
         </div>
-        <div class="tile">
+        <a class="tile tile--link" [routerLink]="hires.route" [queryParams]="hires.query">
           <span class="tile__lbl">{{ 'dash.kpi.hires' | translate }}</span>
           <b class="tile__val">{{ n(data.recruitment.hires) }}</b>
           <span class="tile__sub">{{ 'dash.kpi.inPeriod' | translate }}</span>
-        </div>
-        <div class="tile">
+        </a>
+        <a class="tile" [class.tile--link]="evaluation" [routerLink]="evaluation?.route ?? null">
           <span class="tile__lbl">{{ 'dash.kpi.evaluation' | translate }}</span>
           @if (data.evaluation.cycleId) {
             <b class="tile__val">{{ n(data.evaluation.completionRate, 0) }}<small>%</small></b>
@@ -108,12 +110,12 @@
             <b class="tile__val tile__val--muted">–</b>
             <span class="tile__sub">{{ 'dash.kpi.noCycle' | translate }}</span>
           }
-        </div>
-        <div class="tile">
+        </a>
+        <a class="tile tile--link" routerLink="/hr/all-expenses">
           <span class="tile__lbl">{{ 'dash.kpi.expenses' | translate }}</span>
           <b class="tile__val">{{ n(data.money.expensesApproved) }}<small> {{ 'dash.sar' | translate }}</small></b>
           <span class="tile__sub">{{ 'dash.kpi.expensesPending' | translate: { n: n(data.money.expensesPending) } }}</span>
-        </div>
+        </a>
         <div class="tile">
           <span class="tile__lbl">{{ 'dash.kpi.loans' | translate }}</span>
           <b class="tile__val">{{ n(data.money.loansApproved) }}<small> {{ 'dash.sar' | translate }}</small></b>
@@ -128,6 +130,7 @@
           [subtitle]="'dash.charts.last12' | translate"
           type="bar" [stacked]="true" [height]="300" [locale]="lang"
           [categories]="trend.categories" [series]="trend.series"
+          [sourceLabel]="'dash.source.requests' | translate" [sourceLink]="{ route: '/hub/hrRequests' }" (pick)="pickTrend($event)"
         ></app-dash-chart>
 
         <section class="panel" [attr.aria-label]="'dash.charts.byType' | translate">
@@ -145,13 +148,17 @@
             @for (r of data.requests; track r.type) {
               @if (r.total > 0) {
                 <li>
-                  <span class="types__name">{{ 'dash.requestTypes.' + r.type | translate }}</span>
+                  @if (requestList(r.type); as l) {
+                    <a class="types__name drill-txt" [routerLink]="l.route" [queryParams]="l.query">{{ 'dash.requestTypes.' + r.type | translate }}</a>
+                  } @else {
+                    <span class="types__name">{{ 'dash.requestTypes.' + r.type | translate }}</span>
+                  }
                   <span class="types__bar" [style.width.%]="pct(r.total, maxRequests)">
                     @if (r.hasStatus) {
-                      <i [style.flex]="r.approved" [style.background]="statusColors.good" [title]="('dash.status.approved' | translate) + ': ' + r.approved"></i>
-                      <i [style.flex]="r.pending" [style.background]="statusColors.warning" [title]="('dash.status.pending' | translate) + ': ' + r.pending"></i>
-                      <i [style.flex]="r.rejected" [style.background]="statusColors.critical" [title]="('dash.status.rejected' | translate) + ': ' + r.rejected"></i>
-                      <i [style.flex]="r.cancelled" [style.background]="statusColors.neutral" [title]="('dash.status.cancelled' | translate) + ': ' + r.cancelled"></i>
+                      <i class="pickable" (click)="go(requestStatus(r.type, 'Approved'))" [style.flex]="r.approved" [style.background]="statusColors.good" [title]="('dash.status.approved' | translate) + ': ' + r.approved"></i>
+                      <i class="pickable" (click)="go(requestStatus(r.type, 'Pending'))" [style.flex]="r.pending" [style.background]="statusColors.warning" [title]="('dash.status.pending' | translate) + ': ' + r.pending"></i>
+                      <i class="pickable" (click)="go(requestStatus(r.type, 'Rejected'))" [style.flex]="r.rejected" [style.background]="statusColors.critical" [title]="('dash.status.rejected' | translate) + ': ' + r.rejected"></i>
+                      <i class="pickable" (click)="go(requestStatus(r.type, 'Cancelled'))" [style.flex]="r.cancelled" [style.background]="statusColors.neutral" [title]="('dash.status.cancelled' | translate) + ': ' + r.cancelled"></i>
                     } @else {
                       <i [style.flex]="1" [style.background]="statusColors.neutral"></i>
                     }
@@ -162,6 +169,7 @@
             }
             @if (!requestsTotal) { <li class="empty">{{ 'dash.noRequests' | translate }}</li> }
           </ul>
+          <app-dash-source [label]="'dash.source.requests' | translate" [hint]="'dash.source.typeHint' | translate" [link]="{ route: '/hub/hrRequests' }"></app-dash-source>
         </section>
       </section>
 
@@ -172,18 +180,21 @@
           [subtitle]="'dash.charts.last30' | translate"
           type="area" [height]="260" [locale]="lang"
           [categories]="attendance.categories" [series]="attendance.series"
+          [sourceLabel]="'dash.source.attendance' | translate" [sourceLink]="attendanceToday" (pick)="pickAttendance($event)"
         ></app-dash-chart>
         <app-dash-chart
           [title]="'dash.charts.leaveDays' | translate"
           [subtitle]="'dash.charts.inPeriod' | translate"
           type="hbar" [height]="260" [locale]="lang" [unit]="' ' + ('dash.days' | translate)"
           [categories]="leaveTypes.categories" [series]="leaveTypes.series"
+          [sourceLabel]="'dash.source.leavesApproved' | translate" [sourceLink]="leaveDays" (pick)="pickLeaveType($event)"
         ></app-dash-chart>
         <app-dash-chart
           [title]="'dash.charts.teams' | translate"
           [subtitle]="genderText"
           type="hbar" [height]="260" [locale]="lang"
           [categories]="teams.categories" [series]="teams.series"
+          [sourceLabel]="'dash.source.employees' | translate" [sourceLink]="headcount" (pick)="pickTeam($event)"
         ></app-dash-chart>
       </section>
 
@@ -195,6 +206,7 @@
           [emptyText]="'dash.noApplications' | translate"
           type="hbar" [height]="260" [locale]="lang"
           [categories]="funnel.categories" [series]="funnel.series"
+          [sourceLabel]="'dash.source.applications' | translate" [sourceLink]="applications" (pick)="pickStage($event)"
         ></app-dash-chart>
 
         <section class="panel">
@@ -215,6 +227,7 @@
           } @else {
             <p class="empty">{{ 'dash.upcoming.empty' | translate }}</p>
           }
+          <app-dash-source [label]="'dash.source.leavesApproved' | translate" [link]="upcoming"></app-dash-source>
         </section>
 
         <section class="panel">
@@ -228,7 +241,7 @@
             <ul class="rank">
               @for (p of data.approvals.pendingByType.slice(0, 7); track p.key) {
                 <li>
-                  <span>{{ p.label }}</span>
+                  <a class="drill-txt" [routerLink]="pendingOfType(p.key).route" [queryParams]="pendingOfType(p.key).query">{{ p.label }}</a>
                   <span class="rank__bar"><i [style.width.%]="pct(p.value, data.approvals.pendingByType[0].value)"></i></span>
                   <b>{{ n(p.value) }}</b>
                 </li>
@@ -237,6 +250,7 @@
           } @else {
             <p class="empty">{{ 'dash.approvals.none' | translate }}</p>
           }
+          <app-dash-source [label]="'dash.source.approvals' | translate" [link]="{ route: '/request-management/all-pending-requests' }"></app-dash-source>
         </section>
       </section>
 

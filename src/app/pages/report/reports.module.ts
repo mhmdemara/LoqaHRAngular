@@ -23,6 +23,7 @@ import {
   RepHubComponent, RepLearningTalentComponent, RepNitaqatComponent, RepOverviewComponent, RepPayrollComponent, RepTurnoverComponent,
 } from './analytics/standard-reports.component';
 import { RepWorkforceComponent } from './analytics/workforce.component';
+import { DashSourceComponent } from '../dashboards/drill';
 
 @NgModule({
   declarations: [
@@ -60,6 +61,7 @@ import { RepWorkforceComponent } from './analytics/workforce.component';
     SharedModule,
     NgApexchartsModule,
     RouterModule,
+    DashSourceComponent,
   ],
   providers: [DatePipe],
 })

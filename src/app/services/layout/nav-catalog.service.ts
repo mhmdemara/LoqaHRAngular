@@ -127,8 +127,15 @@ export class NavCatalogService {
     return best;
   }
 
+  /**
+   * A menu route is active on its own pages and the pages under it, unless one of those has its own menu line
+   * (/dashboard is not active on /dashboard/company or /dashboard/all, /requests stays active on /requests/leave).
+   */
   isActive(route: string): boolean {
-    return this.router.isActive(route, MATCH);
+    if (!this.router.isActive(route, MATCH)) return false;
+    return !this.pages.some(
+      (p) => !p.hidden && !p.hub && p.route !== route && p.route.startsWith(route + '/') && this.router.isActive(p.route, MATCH)
+    );
   }
 
   /** Same route in two sections (e.g. probation in "my team" and "employee records"): the role section wins. */

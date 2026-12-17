@@ -31,6 +31,7 @@
 @if(mainDashboardData){
 <div class="row">
   <div class="col-lg-3 col-md-3 col-sm-6 col-12">
+    <a class="kpi-link" routerLink="/request-management/pending-requests-list">
     <mat-card class="work-card">
       <mat-card-content>
         <div class="hstack align-items-center p-b-4">
@@ -53,8 +54,10 @@
         </div>
       </mat-card-content>
     </mat-card>
+    </a>
   </div>
   <div class="col-lg-3 col-md-3 col-sm-6 col-12">
+    <a class="kpi-link" routerLink="/attendance/attendance-list">
     <mat-card class="attendance-card">
       <mat-card-content>
         <div class="hstack align-items-center p-b-4">
@@ -78,9 +81,11 @@
         </div>
       </mat-card-content>
     </mat-card>
+    </a>
   </div>
 
   <div class="col-lg-3 col-md-3 col-sm-6 col-12">
+    <a class="kpi-link" routerLink="/requests/leave">
     <mat-card class="leave-card">
       <mat-card-content>
         <div class="hstack align-items-center p-b-4">
@@ -105,9 +110,11 @@
         </div>
       </mat-card-content>
     </mat-card>
+    </a>
   </div>
 
   <div class="col-lg-3 col-md-3 col-sm-6 col-12">
+    <a class="kpi-link" routerLink="/employee-records/mine">
     <mat-card class="service-card">
       <mat-card-content>
         <div class="hstack align-items-center p-b-4">
@@ -122,6 +129,7 @@
         </div>
       </mat-card-content>
     </mat-card>
+    </a>
   </div>
 </div>
 }

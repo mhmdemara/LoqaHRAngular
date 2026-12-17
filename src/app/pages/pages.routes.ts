@@ -16,6 +16,11 @@ export const PagesRoutes: Routes = [
     },
   },
   {
+    // every dashboard the user can open, with what each answers and where its numbers come from
+    path: 'all',
+    loadComponent: () => import('./dashboards/dashboards-hub.component').then((m) => m.DashboardsHubComponent),
+  },
+  {
     // company dashboard (HR / admin): GET api/v1/dashboard/company
     path: 'company',
     canActivate: [roleGuard],

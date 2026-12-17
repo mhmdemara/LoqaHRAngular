@@ -22,7 +22,11 @@ export const navSections: NavSection[] = [
     id: 'home',
     workspace: 'me',
     noCaption: true,
-    items: [{ label: 'dashboard', icon: 'layout-dashboard', route: '/dashboard', roles: ALL }],
+    items: [
+      { label: 'dashboard', icon: 'layout-dashboard', route: '/dashboard', roles: ALL },
+      // all dashboards and analytics in one place (each card filtered by what the user can open)
+      { label: 'dashboardsHub', icon: 'chart-dots', route: '/dashboard/all', keywords: 'dashboards analytics reports kpi لوحات مؤشرات تقارير تحليلات' },
+    ],
   },
   {
     id: 'myRequests',
